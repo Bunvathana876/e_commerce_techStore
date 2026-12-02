@@ -183,24 +183,24 @@ export default function SellersPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold text-gray-900">Sellers</h1>
+            <h1 className="text-2xl font-bold text-[#14171F]">Sellers</h1>
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
               PostgreSQL Live
             </span>
             {isAdmin ? (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium bg-blue-50 text-[#7699F0] rounded-lg">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium bg-[#F1F0FF] text-[#5B4FE9] rounded-lg">
                 <Shield size={12} />
                 Admin Access
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium bg-gray-100 text-gray-500 rounded-lg">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium bg-gray-100 text-[#8C93A3] rounded-lg">
                 <Lock size={12} />
                 View & Edit Only
               </span>
             )}
           </div>
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="text-sm text-[#8C93A3] mt-1">
             {loading ? "Loading sellers from database..." : `${filtered.length} seller${filtered.length !== 1 ? "s" : ""} found in pgAdmin4`}
             {!isAdmin && (
               <span className="ml-2 text-gray-400">
@@ -217,13 +217,13 @@ export default function SellersPage() {
             className="p-2.5 rounded-xl bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 transition shadow-sm"
             title="Refresh database records"
           >
-            <RefreshCw size={16} className={refreshing ? "animate-spin text-[#7699F0]" : ""} />
+            <RefreshCw size={16} className={refreshing ? "animate-spin text-[#5B4FE9]" : ""} />
           </button>
 
           {isAdmin ? (
             <Link
               href="/admin/sellers/create"
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#7699F0] rounded-xl hover:bg-blue-600 transition shadow-sm"
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#5B4FE9] rounded-xl hover:bg-[#4E43DC] transition shadow-sm"
             >
               <Plus size={16} />
               Add Seller
@@ -241,7 +241,7 @@ export default function SellersPage() {
       </div>
 
       {/* ── Search + Filters ─────────────────────────────────────────────── */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 space-y-4">
+      <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-4 space-y-4">
         <div className="relative">
           <Search
             className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
@@ -255,7 +255,7 @@ export default function SellersPage() {
               setSearch(e.target.value);
               setPage(1);
             }}
-            className="w-full pl-11 pr-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0] transition"
+            className="w-full pl-11 pr-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9] transition"
           />
         </div>
 
@@ -269,7 +269,7 @@ export default function SellersPage() {
               }}
               className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-all ${
                 statusFilter === status
-                  ? "bg-[#7699F0] text-white shadow-sm"
+                  ? "bg-[#5B4FE9] text-white shadow-sm"
                   : "bg-gray-50 text-gray-600 hover:bg-gray-100"
               }`}
             >
@@ -280,17 +280,17 @@ export default function SellersPage() {
       </div>
 
       {/* ── Sellers Table ─────────────────────────────────────────────────── */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] overflow-hidden">
         {loading ? (
           <div className="py-20 text-center space-y-3">
-            <RefreshCw className="animate-spin text-[#7699F0] mx-auto" size={32} />
-            <p className="text-gray-500 text-sm">Querying sellers from PostgreSQL...</p>
+            <RefreshCw className="animate-spin text-[#5B4FE9] mx-auto" size={32} />
+            <p className="text-[#8C93A3] text-sm">Querying sellers from PostgreSQL...</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-gray-500 bg-gray-50/70 border-b border-gray-100">
+                <tr className="text-left text-[#8C93A3] bg-[#F8F9FB] border-b border-[#ECEDF2]">
                   <th className="font-medium px-6 py-4">Store</th>
                   <th className="font-medium px-6 py-4">Owner</th>
                   <th className="font-medium px-6 py-4">Products</th>
@@ -301,7 +301,7 @@ export default function SellersPage() {
                   <th className="font-medium px-6 py-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-[#F0F1F5]">
                 {paginated.map((seller) => (
                   <tr
                     key={seller.id}
@@ -319,12 +319,12 @@ export default function SellersPage() {
                             }}
                           />
                         ) : (
-                          <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#7699F0] flex items-center justify-center font-bold">
+                          <div className="w-10 h-10 rounded-xl bg-[#F1F0FF] text-[#5B4FE9] flex items-center justify-center font-bold">
                             <Store size={18} />
                           </div>
                         )}
                         <div>
-                          <p className="font-medium text-gray-900">
+                          <p className="font-medium text-[#14171F]">
                             {seller.name}
                           </p>
                           <p className="text-xs text-gray-400">ID: #{seller.id}</p>
@@ -382,7 +382,7 @@ export default function SellersPage() {
                         {seller.status}
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-gray-500 text-xs">
+                    <td className="px-6 py-4 text-[#8C93A3] text-xs">
                       {formatDate(seller.created_at)}
                     </td>
                     <td className="px-6 py-4">
@@ -390,7 +390,7 @@ export default function SellersPage() {
                         {/* View Profile */}
                         <Link
                           href={`/admin/sellers/${seller.id}`}
-                          className="p-2 rounded-lg text-gray-400 hover:text-[#7699F0] hover:bg-blue-50 transition"
+                          className="p-2 rounded-lg text-gray-400 hover:text-[#5B4FE9] hover:bg-[#F1F0FF] transition"
                           title="View Profile"
                         >
                           <Eye size={16} />
@@ -400,7 +400,7 @@ export default function SellersPage() {
                         {canEdit && (
                           <Link
                             href={`/admin/sellers/${seller.id}?edit=1`}
-                            className="p-2 rounded-lg text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition"
+                            className="p-2 rounded-lg text-gray-400 hover:text-[#5B4FE9] hover:bg-[#F1F0FF] transition"
                             title="Edit Profile"
                           >
                             <Edit size={16} />
@@ -441,8 +441,8 @@ export default function SellersPage() {
         )}
 
         {!loading && filtered.length > 0 && (
-          <div className="flex items-center justify-between px-6 py-4 border-t border-gray-100">
-            <p className="text-sm text-gray-500">
+          <div className="flex items-center justify-between px-6 py-4 border-t border-[#ECEDF2]">
+            <p className="text-sm text-[#8C93A3]">
               Showing{" "}
               <span className="font-medium">
                 {Math.min((page - 1) * PAGE_SIZE + 1, filtered.length)}–
@@ -482,14 +482,14 @@ export default function SellersPage() {
                 <AlertTriangle size={24} />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-gray-900">Delete Seller</h3>
-                <p className="text-xs text-gray-500">This action will remove the record from PostgreSQL.</p>
+                <h3 className="text-lg font-bold text-[#14171F]">Delete Seller</h3>
+                <p className="text-xs text-[#8C93A3]">This action will remove the record from PostgreSQL.</p>
               </div>
             </div>
 
             <p className="text-sm text-gray-600 mb-6 leading-relaxed">
               Are you sure you want to delete store{" "}
-              <strong className="text-gray-900">{sellerToDelete.name}</strong> (Owner: {sellerToDelete.owner_name})? This cannot be undone.
+              <strong className="text-[#14171F]">{sellerToDelete.name}</strong> (Owner: {sellerToDelete.owner_name})? This cannot be undone.
             </p>
 
             <div className="flex items-center justify-end gap-3">

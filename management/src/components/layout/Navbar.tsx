@@ -7,18 +7,29 @@ import {
   Bell,
   Search,
   Menu,
-  User,
-  PanelLeftClose,
   PanelLeftOpen,
   Package,
   Sparkles,
   ShoppingBag,
   ExternalLink,
+  Globe,
+  ChevronDown,
+  ListFilter,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { notificationsApi, type ApiNotification } from "@/lib/api";
-import { getAccessToken, getCurrentUserId, getSessionEpoch } from "@/lib/auth";
+import {
+  notificationsApi,
+  statsApi,
+  type ApiNotification,
+  type DashboardStats,
+} from "@/lib/api";
+import {
+  getAccessToken,
+  getCurrentUser,
+  getCurrentUserId,
+  getSessionEpoch,
+} from "@/lib/auth";
 import {
   isSameAdminNotificationSession,
   isUnreadPersonalAdminNotification,
@@ -42,8 +53,29 @@ export default function Navbar({
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [recentNotifications, setRecentNotifications] = useState<ApiNotification[]>([]);
   const [notificationError, setNotificationError] = useState<string | null>(null);
+  const [headerStats, setHeaderStats] = useState<DashboardStats | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [userName, setUserName] = useState("Admin");
+
   const dropdownRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
+
+  useEffect(() => {
+    const u = getCurrentUser();
+    if (u?.name) setUserName(u.name);
+    let active = true;
+    statsApi
+      .getOverview()
+      .then((res) => {
+        if (active && res?.data) setHeaderStats(res.data);
+      })
+      .catch(() => {
+        // Optional header ticker metrics degrade gracefully when offline
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleNotificationClick = async (notif: ApiNotification) => {
     const sessionToken = getAccessToken();
@@ -55,7 +87,9 @@ export default function Navbar({
         if (sessionToken !== getAccessToken() || sessionUserId !== getCurrentUserId()) return;
         await loadNotifications();
       } catch (error) {
-        setNotificationError(error instanceof Error ? error.message : "Could not mark notification as read.");
+        setNotificationError(
+          error instanceof Error ? error.message : "Could not mark notification as read."
+        );
         return;
       }
     }
@@ -67,7 +101,6 @@ export default function Navbar({
     router.push(target);
   };
 
-  // Fetch unread count & recent notifications
   const loadNotifications = useCallback(async () => {
     const sessionToken = getAccessToken();
     const sessionUserId = getCurrentUserId();
@@ -77,9 +110,12 @@ export default function Navbar({
       return;
     }
     const session = { epoch: getSessionEpoch(), token: sessionToken, userId: sessionUserId };
-    const isSameSession = () => isSameAdminNotificationSession(session, {
-      epoch: getSessionEpoch(), token: getAccessToken(), userId: getCurrentUserId(),
-    });
+    const isSameSession = () =>
+      isSameAdminNotificationSession(session, {
+        epoch: getSessionEpoch(),
+        token: getAccessToken(),
+        userId: getCurrentUserId(),
+      });
     try {
       const [countRes, feed] = await Promise.all([
         notificationsApi.getUnreadCount(),
@@ -87,18 +123,24 @@ export default function Navbar({
       ]);
       if (!isSameSession()) return;
       if (!countRes.success || feed.status !== "ready") {
-        throw new Error(feed.status === "error" ? feed.error : "Could not load notifications.");
+        throw new Error(
+          feed.status === "error" ? feed.error : "Could not load notifications."
+        );
       }
       setUnreadCount(countRes.unread_count);
-      setRecentNotifications(feed.notifications.map((notification) =>
-        notification.user_id === null ? { ...notification, read: true } : notification
-      ));
+      setRecentNotifications(
+        feed.notifications.map((notification) =>
+          notification.user_id === null ? { ...notification, read: true } : notification
+        )
+      );
       setNotificationError(null);
     } catch (error) {
       if (!isSameSession()) return;
       setUnreadCount(0);
       setRecentNotifications([]);
-      setNotificationError(error instanceof Error ? error.message : "Could not load notifications.");
+      setNotificationError(
+        error instanceof Error ? error.message : "Could not load notifications."
+      );
     }
   }, []);
 
@@ -120,7 +162,6 @@ export default function Navbar({
     };
   }, [loadNotifications]);
 
-  // Close dropdown on outside click
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
@@ -131,93 +172,166 @@ export default function Navbar({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const getIcon = (type: string) => {
-    switch (type.toLowerCase()) {
-      case "order":
-        return <ShoppingBag className="w-4 h-4 text-blue-600" />;
-      case "delivery":
-        return <Package className="w-4 h-4 text-emerald-600" />;
-      case "promo":
-        return <Sparkles className="w-4 h-4 text-purple-600" />;
-      default:
-        return <Bell className="w-4 h-4 text-amber-600" />;
+  const handleGlobalSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = searchQuery.trim();
+    if (!q) return;
+    if (q.toLowerCase().startsWith("#ord") || /^\d+$/.test(q)) {
+      router.push("/admin/orders");
+    } else {
+      router.push("/admin/products");
     }
   };
 
+  const getIcon = (type: string) => {
+    switch (type.toLowerCase()) {
+      case "order":
+        return <ShoppingBag className="w-4 h-4 text-[#5B4FE9]" />;
+      case "delivery":
+        return <Package className="w-4 h-4 text-[#12A150]" />;
+      case "promo":
+        return <Sparkles className="w-4 h-4 text-[#7C3AED]" />;
+      default:
+        return <Bell className="w-4 h-4 text-[#EA7626]" />;
+    }
+  };
+
+  const revenueDisplay =
+    headerStats !== null
+      ? `$${Number(headerStats.total_revenue || 0).toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        })}`
+      : "$0.00";
+
   return (
-    <header className="sticky top-0 z-30 flex items-center justify-between h-17 px-4 md:px-6 xl:px-8 bg-white/92 backdrop-blur-xl border-b border-slate-200/80">
-      {/* Left side */}
-      <div className="flex items-center gap-3">
-        {/* Mobile Menu Button */}
+    <header
+      aria-label={title}
+      className="sticky top-0 z-30 flex items-center justify-between h-16 px-4 md:px-6 xl:px-7 bg-white border-b border-[#ECEDF2] gap-4 shrink-0"
+    >
+      {/* ========== Left: Mobile Trigger & Context / Storefront Link ========== */}
+      <div className="flex items-center gap-2.5 shrink-0">
         <button
+          type="button"
           onClick={onMenuClick}
-          className="p-2.5 rounded-xl hover:bg-slate-100 text-slate-700 lg:hidden transition"
+          aria-label="Open navigation menu"
+          className="p-2 rounded-[10px] hover:bg-[#F6F7FA] text-[#374151] lg:hidden cursor-pointer"
         >
-          <Menu size={20} />
+          <Menu size={19} aria-hidden="true" />
         </button>
 
-        {/* Desktop Collapse Button */}
-        <button
-          onClick={onToggleCollapse}
-          className="hidden lg:flex p-2.5 rounded-xl hover:bg-slate-100 text-slate-600 transition"
-        >
-          {isCollapsed ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
-        </button>
+        {isCollapsed && onToggleCollapse && (
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            aria-label="Expand sidebar"
+            className="hidden lg:flex p-2 rounded-[10px] hover:bg-[#F6F7FA] text-[#525866] cursor-pointer"
+          >
+            <PanelLeftOpen size={18} aria-hidden="true" />
+          </button>
+        )}
 
-        <h1 className="text-lg font-extrabold tracking-tight text-slate-950 hidden sm:block">
-          {title}
-        </h1>
-      </div>
-
-      {/* Search */}
-      <div className="hidden md:flex items-center max-w-md w-full mx-4">
-        <div className="relative w-full">
-          <Search
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
-            size={18}
-          />
-          <input
-            type="text"
-            placeholder="Search orders, products, customers…"
-            className="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-100/80 border border-transparent rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-500 focus:bg-white transition"
-          />
-        </div>
-      </div>
-
-      {/* Right side */}
-      <div className="flex items-center gap-2">
         <a
           href={STOREFRONT_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-950 text-white hover:bg-blue-600 text-xs font-bold transition"
+          className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-[10px] text-[13px] font-medium text-[#374151] hover:bg-[#F6F7FA] transition-colors"
         >
-          <ShoppingBag size={14} />
-          Visit Storefront
+          <Globe size={15} className="text-[#525866]" aria-hidden="true" />
+          <span className="hidden sm:inline">English (United States)</span>
+          <span className="sm:hidden">Storefront</span>
+          <ChevronDown size={14} className="text-[#8C93A3]" aria-hidden="true" />
         </a>
+      </div>
+
+      {/* ========== Center: Zentra Pill Search ========== */}
+      <form
+        onSubmit={handleGlobalSearch}
+        className="hidden md:flex items-center max-w-[360px] w-full mx-auto"
+      >
+        <div className="relative flex items-center w-full rounded-[12px] bg-[#F6F7FA] border border-[#EEEFF4] focus-within:bg-white focus-within:border-[#635BFF]/60 transition-colors">
+          <Search
+            className="ml-3.5 text-[#8C93A3] shrink-0"
+            size={15}
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search orders, products & stores..."
+            aria-label="Search orders, products and stores"
+            className="w-full px-2.5 py-2 text-[12.5px] bg-transparent text-[#14171F] placeholder:text-[#9CA3AF] focus:outline-none"
+          />
+          <Link
+            href="/admin/products"
+            aria-label="Filter catalog"
+            className="mr-3 text-[#6B7280] hover:text-[#14171F] shrink-0"
+          >
+            <ListFilter size={15} aria-hidden="true" />
+          </Link>
+        </div>
+      </form>
+
+      {/* ========== Right: Live Tickers, Notifications & User Capsule ========== */}
+      <div className="flex items-center gap-3.5 shrink-0">
+        {/* Live Ticker Metrics (Matches Zentra Top-Right Dual Metric Strip) */}
+        <div className="hidden xl:flex items-center gap-5 mr-1">
+          <div className="text-right">
+            <div className="flex items-center justify-end gap-1.5">
+              <span className="text-[13px] font-bold text-[#14171F] tabular-nums">
+                {revenueDisplay}
+              </span>
+              <span className="px-1.5 py-0.5 rounded-full bg-[#E6F7EF] text-[#12A150] text-[10.5px] font-semibold">
+                Live
+              </span>
+            </div>
+            <p className="text-[10.5px] text-[#9CA3AF] mt-0.5">
+              Gross Sales, USD
+            </p>
+          </div>
+
+          <div className="text-right">
+            <div className="flex items-center justify-end gap-1.5">
+              <span className="text-[13px] font-bold text-[#14171F] tabular-nums">
+                {headerStats?.total_orders ?? 0}
+              </span>
+              <span className="px-1.5 py-0.5 rounded-full bg-[#E6F7EF] text-[#12A150] text-[10.5px] font-semibold tabular-nums">
+                {headerStats?.pending_orders_count ?? 0} open
+              </span>
+            </div>
+            <p className="text-[10.5px] text-[#9CA3AF] mt-0.5">
+              Orders Pipeline
+            </p>
+          </div>
+        </div>
 
         {/* Notifications Popover Dropdown */}
         <div className="relative" ref={dropdownRef}>
           <button
+            type="button"
             onClick={() => setDropdownOpen(!dropdownOpen)}
-            className="relative p-2.5 rounded-xl hover:bg-slate-100 transition-colors focus:outline-none"
-            title="Notifications"
+            aria-label="Notifications"
+            aria-expanded={dropdownOpen}
+            className="relative p-2 rounded-[11px] bg-[#F6F7FA] hover:bg-[#ECEEF4] border border-[#EEEFF4] transition-colors cursor-pointer"
           >
-            <Bell size={20} className="text-slate-600" />
+            <Bell size={17} className="text-[#374151]" aria-hidden="true" />
             {unreadCount > 0 && (
-              <span className="absolute top-1 right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold text-white bg-red-500 rounded-full border-2 border-white animate-pulse">
+              <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-[17px] h-[17px] px-1 text-[10px] font-bold text-white bg-[#5B4FE9] rounded-full border-2 border-white tabular-nums">
                 {unreadCount > 9 ? "9+" : unreadCount}
               </span>
             )}
           </button>
 
           {dropdownOpen && (
-            <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-100 py-2 z-50 animate-in fade-in zoom-in-95 duration-150">
-              <div className="flex items-center justify-between px-4 py-2 border-b border-slate-100">
+            <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-[18px] shadow-[0_18px_50px_rgba(15,23,42,0.12)] border border-[#ECEDF2] py-2 z-50 origin-top-right">
+              <div className="flex items-center justify-between px-4 py-2.5 border-b border-[#F0F1F5]">
                 <div className="flex items-center gap-2">
-                  <span className="font-semibold text-slate-900 text-sm">Notifications</span>
+                  <span className="font-semibold text-[#14171F] text-sm">
+                    Notifications
+                  </span>
                   {unreadCount > 0 && (
-                    <span className="bg-red-50 text-red-600 text-xs font-semibold px-2 py-0.5 rounded-full">
+                    <span className="bg-[#F1F0FF] text-[#5B4FE9] text-xs font-semibold px-2 py-0.5 rounded-full tabular-nums">
                       {unreadCount} new
                     </span>
                   )}
@@ -225,48 +339,65 @@ export default function Navbar({
                 <Link
                   href="/admin/notifications"
                   onClick={() => setDropdownOpen(false)}
-                  className="text-xs text-blue-600 hover:text-blue-700 font-medium flex items-center gap-1"
+                  className="text-xs text-[#5B4FE9] hover:text-[#4E43DC] font-semibold flex items-center gap-1"
                 >
-                  View all <ExternalLink size={12} />
+                  View all <ExternalLink size={12} aria-hidden="true" />
                 </Link>
               </div>
 
-              <div className="max-h-80 overflow-y-auto divide-y divide-slate-50">
+              <div className="zentra-scroll max-h-80 divide-y divide-[#F3F4F7]">
                 {notificationError && (
-                  <div role="alert" className="p-3 text-xs text-red-700 bg-red-50">
+                  <div role="alert" className="p-3 text-xs text-rose-700 bg-rose-50">
                     {notificationError}
-                    <button onClick={() => void loadNotifications()} className="ml-2 font-semibold underline">Retry</button>
+                    <button
+                      type="button"
+                      onClick={() => void loadNotifications()}
+                      className="ml-2 font-semibold underline cursor-pointer"
+                    >
+                      Retry
+                    </button>
                   </div>
                 )}
                 {recentNotifications.length === 0 ? (
-                  <div className="p-6 text-center text-slate-500 text-sm">
-                    {notificationError ? "Notifications unavailable" : "No recent notifications"}
+                  <div className="p-6 text-center text-[#8C93A3] text-sm">
+                    {notificationError
+                      ? "Notifications unavailable"
+                      : "No recent notifications"}
                   </div>
                 ) : (
                   recentNotifications.map((notif) => (
                     <button
+                      type="button"
                       key={notif.id}
                       onClick={() => handleNotificationClick(notif)}
-                      className={`w-full text-left p-3.5 hover:bg-slate-100/70 transition-all flex gap-3 cursor-pointer ${
-                        !notif.read ? "bg-blue-50/40" : ""
+                      className={`w-full text-left p-3.5 hover:bg-[#F8F9FB] transition-colors flex gap-3 cursor-pointer ${
+                        !notif.read ? "bg-[#F6F5FF]/70" : ""
                       }`}
                     >
-                      <div className="p-2 rounded-xl bg-slate-100 h-fit shrink-0">
+                      <div className="p-2 rounded-[10px] bg-[#F6F7FA] border border-[#EEEFF4] h-fit shrink-0">
                         {getIcon(notif.type)}
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-1 mb-1">
-                          <p className={`text-xs truncate ${!notif.read ? "text-slate-900 font-bold" : "text-slate-700 font-medium"}`}>
+                          <p
+                            className={`text-xs truncate ${
+                              !notif.read
+                                ? "text-[#14171F] font-bold"
+                                : "text-[#374151] font-medium"
+                            }`}
+                          >
                             {notif.title}
                           </p>
                           {!notif.read && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0"></span>
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#5B4FE9] shrink-0" />
                           )}
                           {notif.user_id === null && (
-                            <span className="text-[10px] font-medium text-slate-500">Shared</span>
+                            <span className="text-[10px] font-medium text-[#8C93A3]">
+                              Shared
+                            </span>
                           )}
                         </div>
-                        <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
+                        <p className="text-xs text-[#6B7280] line-clamp-2 leading-relaxed">
                           {notif.message}
                         </p>
                       </div>
@@ -275,11 +406,11 @@ export default function Navbar({
                 )}
               </div>
 
-              <div className="p-2 border-t border-slate-100 bg-slate-50/50 rounded-b-2xl">
+              <div className="p-2 border-t border-[#F0F1F5] bg-[#F8F9FB] rounded-b-[18px]">
                 <Link
                   href="/admin/notifications"
                   onClick={() => setDropdownOpen(false)}
-                  className="block w-full py-2 text-center text-xs font-semibold text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-xl transition-colors"
+                  className="block w-full py-2 text-center text-xs font-semibold text-[#5B4FE9] hover:text-[#4E43DC] hover:bg-[#F1F0FF] rounded-[10px] transition-colors"
                 >
                   Manage All Notifications
                 </Link>
@@ -288,14 +419,17 @@ export default function Navbar({
           )}
         </div>
 
-        <button className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-slate-100 transition">
-          <div className="w-8 h-8 rounded-xl bg-linear-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white shadow-sm">
-            <User size={16} />
-          </div>
-          <span className="hidden sm:block text-sm font-semibold text-slate-700">
-            Admin
+        {/* User Profile Capsule (Matches Zentra Dark Top-Right Avatar Capsule) */}
+        <Link
+          href="/admin/profile"
+          aria-label={`Account profile (${userName})`}
+          className="flex items-center gap-2 p-1 pr-2.5 rounded-full bg-[#18181B] hover:bg-[#27272A] text-white transition-colors shadow-xs"
+        >
+          <span className="w-7 h-7 rounded-full bg-linear-to-br from-[#635BFF] to-[#8B83FF] flex items-center justify-center text-white text-xs font-bold shrink-0">
+            {userName.charAt(0).toUpperCase()}
           </span>
-        </button>
+          <Menu size={14} className="text-white/85" aria-hidden="true" />
+        </Link>
       </div>
     </header>
   );

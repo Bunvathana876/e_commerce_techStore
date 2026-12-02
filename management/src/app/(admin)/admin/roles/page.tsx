@@ -13,7 +13,7 @@ import {
 import { settingsApi, type ApiRoleDefinition } from "@/lib/api";
 
 const ROLE_COLORS: Record<string, string> = {
-  admin: "from-[#7699F0] to-blue-600",
+  admin: "from-[#5B4FE9] to-[#6E63FF]",
   seller: "from-emerald-500 to-teal-600",
   customer: "from-indigo-500 to-violet-600",
   staff: "from-amber-500 to-orange-600",
@@ -55,14 +55,14 @@ export default function RolesPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Roles & Permissions</h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <h1 className="text-2xl font-bold text-[#14171F]">Roles & Permissions</h1>
+          <p className="text-sm text-[#8C93A3] mt-1">
             Backend-enforced RBAC permission groups and live assigned user counts
           </p>
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
+      <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-4">
         <div className="relative">
           <Search
             size={18}
@@ -74,7 +74,7 @@ export default function RolesPage() {
             placeholder="Search roles by title or capability..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+            className="w-full pl-10 pr-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
           />
         </div>
       </div>
@@ -87,9 +87,9 @@ export default function RolesPage() {
       )}
 
       {loading ? (
-        <div className="py-20 flex flex-col items-center justify-center text-[#7699F0]">
+        <div className="py-20 flex flex-col items-center justify-center text-[#5B4FE9]">
           <Loader2 size={32} className="animate-spin mb-2" />
-          <p className="text-sm font-medium text-gray-500">
+          <p className="text-sm font-medium text-[#8C93A3]">
             Loading roles & permissions from backend…
           </p>
         </div>
@@ -98,7 +98,7 @@ export default function RolesPage() {
           {filtered.map((role) => (
             <div
               key={role.id}
-              className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-4 hover:shadow-md transition group"
+              className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-6 space-y-4 hover:shadow-md transition group"
             >
               <div className="flex items-start justify-between">
                 <div
@@ -116,17 +116,17 @@ export default function RolesPage() {
               </div>
 
               <div>
-                <h2 className="text-lg font-bold text-gray-900 group-hover:text-[#7699F0] transition">
+                <h2 className="text-lg font-bold text-[#14171F] group-hover:text-[#5B4FE9] transition">
                   {role.name}
                 </h2>
-                <p className="text-sm text-gray-500 mt-1 line-clamp-2">
+                <p className="text-sm text-[#8C93A3] mt-1 line-clamp-2">
                   {role.description}
                 </p>
               </div>
 
-              <div className="flex items-center justify-between pt-4 border-t border-gray-100 text-xs text-gray-500">
-                <span className="flex items-center gap-1.5 font-medium text-gray-900">
-                  <Users size={14} className="text-[#7699F0]" />
+              <div className="flex items-center justify-between pt-4 border-t border-[#ECEDF2] text-xs text-[#8C93A3]">
+                <span className="flex items-center gap-1.5 font-medium text-[#14171F]">
+                  <Users size={14} className="text-[#5B4FE9]" />
                   {role.users_count} user(s)
                 </span>
                 <span>{role.permissions_count} permissions</span>
@@ -134,7 +134,7 @@ export default function RolesPage() {
 
               <Link
                 href={`/admin/roles/${role.id}`}
-                className="flex items-center justify-between w-full pt-2 text-sm font-semibold text-[#7699F0] hover:underline"
+                className="flex items-center justify-between w-full pt-2 text-sm font-semibold text-[#5B4FE9] hover:underline"
               >
                 <span>Inspect Role & Users</span>
                 <ChevronRight size={16} />

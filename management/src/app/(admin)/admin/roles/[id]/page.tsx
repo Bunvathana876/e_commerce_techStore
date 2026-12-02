@@ -47,9 +47,9 @@ export default function RoleDetailPage() {
 
   if (loading) {
     return (
-      <div className="max-w-4xl mx-auto py-20 flex flex-col items-center justify-center text-[#7699F0]">
+      <div className="max-w-4xl mx-auto py-20 flex flex-col items-center justify-center text-[#5B4FE9]">
         <Loader2 size={28} className="animate-spin mb-2" />
-        <p className="text-xs text-gray-500">Loading role definition…</p>
+        <p className="text-xs text-[#8C93A3]">Loading role definition…</p>
       </div>
     );
   }
@@ -59,7 +59,7 @@ export default function RoleDetailPage() {
       <div className="max-w-xl mx-auto py-16 text-center space-y-4">
         <AlertCircle size={32} className="text-rose-500 mx-auto" />
         <p className="text-sm text-gray-700">{error || "Role unavailable."}</p>
-        <Link href="/admin/roles" className="text-sm font-semibold text-[#7699F0] hover:underline">
+        <Link href="/admin/roles" className="text-sm font-semibold text-[#5B4FE9] hover:underline">
           ← Back to Roles
         </Link>
       </div>
@@ -77,34 +77,34 @@ export default function RoleDetailPage() {
           <ArrowLeft size={18} />
         </Link>
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">{role.name} Role</h1>
-          <p className="text-sm text-gray-500 mt-0.5">
+          <h1 className="text-2xl font-bold text-[#14171F]">{role.name} Role</h1>
+          <p className="text-sm text-[#8C93A3] mt-0.5">
             {role.users_count} user(s) assigned · {role.permissions_count} backend permission(s)
           </p>
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-2">
+      <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-6 space-y-2">
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-blue-50 text-[#7699F0] flex items-center justify-center">
+          <div className="w-12 h-12 rounded-2xl bg-[#F1F0FF] text-[#5B4FE9] flex items-center justify-center">
             <Shield size={24} />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-gray-900">{role.name}</h2>
-            <p className="text-xs text-gray-500">{role.description}</p>
+            <h2 className="text-lg font-bold text-[#14171F]">{role.name}</h2>
+            <p className="text-xs text-[#8C93A3]">{role.description}</p>
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-4">
+      <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-6 space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="font-semibold text-gray-900 flex items-center gap-2">
-            <Users size={18} className="text-[#7699F0]" />
+          <h2 className="font-semibold text-[#14171F] flex items-center gap-2">
+            <Users size={18} className="text-[#5B4FE9]" />
             Assigned Users ({role.users.length})
           </h2>
           <Link
             href="/admin/customers"
-            className="text-xs font-semibold text-[#7699F0] hover:underline"
+            className="text-xs font-semibold text-[#5B4FE9] hover:underline"
           >
             Manage User Roles →
           </Link>
@@ -115,15 +115,15 @@ export default function RoleDetailPage() {
             No users currently assigned to &quot;{role.name}&quot;.
           </p>
         ) : (
-          <div className="divide-y divide-gray-100">
+          <div className="divide-y divide-[#F0F1F5]">
             {role.users.map((u) => (
               <div key={u.id} className="py-3 flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-full bg-blue-50 text-[#7699F0] flex items-center justify-center font-bold text-xs">
+                  <div className="w-9 h-9 rounded-full bg-[#F1F0FF] text-[#5B4FE9] flex items-center justify-center font-bold text-xs">
                     {u.name.charAt(0).toUpperCase()}
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-gray-900">{u.name}</p>
+                    <p className="text-sm font-semibold text-[#14171F]">{u.name}</p>
                     <p className="text-xs text-gray-400 flex items-center gap-1">
                       <Mail size={11} /> {u.email}
                     </p>
@@ -140,7 +140,7 @@ export default function RoleDetailPage() {
                   </span>
                   <Link
                     href={`/admin/customers/${u.id}`}
-                    className="text-xs font-semibold text-[#7699F0] hover:underline"
+                    className="text-xs font-semibold text-[#5B4FE9] hover:underline"
                   >
                     View →
                   </Link>
@@ -151,8 +151,8 @@ export default function RoleDetailPage() {
         )}
       </div>
 
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-4">
-        <h2 className="font-semibold text-gray-900">Enforced Permissions</h2>
+      <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-6 space-y-4">
+        <h2 className="font-semibold text-[#14171F]">Enforced Permissions</h2>
         <div className="space-y-4">
           {role.permission_groups.map((group) => (
             <div key={group.module} className="border border-gray-100 rounded-xl p-4">

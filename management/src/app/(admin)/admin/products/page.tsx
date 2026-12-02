@@ -77,8 +77,8 @@ export default function ProductsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Products</h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <h1 className="text-2xl font-bold text-[#14171F]">Products</h1>
+          <p className="text-sm text-[#8C93A3] mt-1">
             {filteredProducts.length} products found in database
           </p>
         </div>
@@ -93,7 +93,7 @@ export default function ProductsPage() {
           </button>
           <Link
             href="/admin/products/create"
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#7699F0] text-white text-sm font-semibold rounded-xl hover:bg-blue-600 transition-all shadow-sm hover:shadow-md"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#5B4FE9] text-white text-sm font-semibold rounded-xl hover:bg-[#4E43DC] transition-all shadow-sm hover:shadow-md"
           >
             <Plus size={18} />
             Add Product
@@ -102,7 +102,7 @@ export default function ProductsPage() {
       </div>
 
       {/* Search + Status Filters */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 space-y-4">
+      <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-4 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div className="relative md:col-span-2">
             <Search
@@ -114,7 +114,7 @@ export default function ProductsPage() {
               placeholder="Search by product name..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-11 pr-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0] transition"
+              className="w-full pl-11 pr-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9] transition"
             />
           </div>
 
@@ -122,7 +122,7 @@ export default function ProductsPage() {
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0] transition"
+              className="w-full px-3.5 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9] transition"
             >
               <option value="All">All Categories</option>
               {categories.map((c) => (
@@ -141,7 +141,7 @@ export default function ProductsPage() {
               onClick={() => setStatusFilter(status)}
               className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-all ${
                 statusFilter === status
-                  ? "bg-[#7699F0] text-white shadow-sm"
+                  ? "bg-[#5B4FE9] text-white shadow-sm"
                   : "bg-gray-50 text-gray-600 hover:bg-gray-100"
               }`}
             >
@@ -152,17 +152,17 @@ export default function ProductsPage() {
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] overflow-hidden">
         {loading ? (
           <div className="py-20 text-center">
-            <div className="w-8 h-8 border-3 border-[#7699F0] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-            <p className="text-sm text-gray-500">Loading products from backend...</p>
+            <div className="w-8 h-8 border-3 border-[#5B4FE9] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+            <p className="text-sm text-[#8C93A3]">Loading products from backend...</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-gray-500 bg-gray-50/70">
+                <tr className="text-left text-[#8C93A3] bg-[#F8F9FB]">
                   <th className="font-medium px-6 py-4">Product</th>
                   <th className="font-medium px-6 py-4">Category</th>
                   <th className="font-medium px-6 py-4">Seller / Store</th>
@@ -172,7 +172,7 @@ export default function ProductsPage() {
                   <th className="font-medium px-6 py-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-[#F0F1F5]">
                 {filteredProducts.map((product) => {
                   const price = typeof product.price === "number" ? product.price : parseFloat(product.price || "0");
                   const rating = typeof product.rating === "number" ? product.rating : parseFloat(product.rating || "0");
@@ -204,7 +204,7 @@ export default function ProductsPage() {
                             )}
                           </div>
                           <div className="min-w-0">
-                            <p className="font-medium text-gray-900 truncate max-w-50">
+                            <p className="font-medium text-[#14171F] truncate max-w-50">
                               {product.name}
                             </p>
                             <p className="text-xs text-gray-400 mt-0.5">#{product.id}</p>
@@ -218,16 +218,16 @@ export default function ProductsPage() {
                         {product.seller ? (
                           <Link
                             href={`/admin/sellers/${product.seller.id}`}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-medium hover:bg-blue-100 transition"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F1F0FF] text-blue-700 text-xs font-medium hover:bg-[#E5E2FF] transition"
                           >
-                            <Store size={12} className="text-[#7699F0]" />
+                            <Store size={12} className="text-[#5B4FE9]" />
                             <span>{product.seller.name}</span>
                           </Link>
                         ) : (
                           <span className="text-xs text-gray-400">Direct Store</span>
                         )}
                       </td>
-                      <td className="px-6 py-4 font-semibold text-gray-900">
+                      <td className="px-6 py-4 font-semibold text-[#14171F]">
                         ${price.toFixed(2)}
                       </td>
                       <td className="px-6 py-4">
@@ -252,14 +252,14 @@ export default function ProductsPage() {
                         <div className="flex items-center justify-end gap-1">
                           <Link
                             href={`/admin/products/${product.id}`}
-                            className="p-2 rounded-lg text-gray-400 hover:text-[#7699F0] hover:bg-blue-50 transition-all"
+                            className="p-2 rounded-lg text-gray-400 hover:text-[#5B4FE9] hover:bg-[#F1F0FF] transition-all"
                             title="View Product"
                           >
                             <Eye size={16} />
                           </Link>
                           <Link
                             href={`/admin/products/${product.id}?edit=true`}
-                            className="p-2 rounded-lg text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition-all"
+                            className="p-2 rounded-lg text-gray-400 hover:text-[#5B4FE9] hover:bg-[#F1F0FF] transition-all"
                             title="Edit Product"
                           >
                             <Edit size={16} />
@@ -297,8 +297,8 @@ export default function ProductsPage() {
 
         {/* Pagination */}
         {!loading && filteredProducts.length > 0 && (
-          <div className="flex items-center justify-between px-6 py-4 border-t border-gray-100">
-            <p className="text-sm text-gray-500">
+          <div className="flex items-center justify-between px-6 py-4 border-t border-[#ECEDF2]">
+            <p className="text-sm text-[#8C93A3]">
               Showing <span className="font-medium">1–{filteredProducts.length}</span> of{" "}
               <span className="font-medium">{filteredProducts.length}</span>
             </p>

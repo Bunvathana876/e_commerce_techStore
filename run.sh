@@ -27,15 +27,16 @@ fi
 
 # Build and start services in background
 echo -e "\n${YELLOW}[1/3] Building and starting Docker containers...${NC}"
-COMPOSE_ARGS=()
+GLOBAL_ARGS=()
+SERVICE_ARGS=()
 for arg in "$@"; do
     if [ "$arg" = "--container-db" ]; then
-        COMPOSE_ARGS+=("--profile" "container-db")
+        GLOBAL_ARGS+=("--profile" "container-db")
     else
-        COMPOSE_ARGS+=("$arg")
+        SERVICE_ARGS+=("$arg")
     fi
 done
-docker compose "${COMPOSE_ARGS[@]}" up --build -d
+docker compose "${GLOBAL_ARGS[@]}" up --build -d "${SERVICE_ARGS[@]}"
 
 echo -e "\n${YELLOW}[2/3] Waiting for services to become healthy...${NC}"
 

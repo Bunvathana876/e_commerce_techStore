@@ -94,7 +94,7 @@ export default function EmployeesPage() {
       case "super_admin":
         return "bg-violet-50 text-violet-700";
       case "manager":
-        return "bg-blue-50 text-blue-700";
+        return "bg-[#F1F0FF] text-blue-700";
       case "employee":
       case "staff":
         return "bg-emerald-50 text-emerald-700";
@@ -108,14 +108,14 @@ export default function EmployeesPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Employees & Staff</h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <h1 className="text-2xl font-bold text-[#14171F]">Employees & Staff</h1>
+          <p className="text-sm text-[#8C93A3] mt-1">
             Manage your internal team members and administration roles in PostgreSQL
           </p>
         </div>
         <Link
           href="/admin/employees/create"
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#7699F0] text-white rounded-xl text-sm font-semibold hover:bg-blue-600 transition shadow-sm"
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#5B4FE9] text-white rounded-xl text-sm font-semibold hover:bg-[#4E43DC] transition shadow-sm"
         >
           <Plus size={18} />
           Add Employee
@@ -144,12 +144,12 @@ export default function EmployeesPage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-blue-50 flex items-center justify-center text-[#7699F0]">
+            <div className="w-11 h-11 rounded-xl bg-[#F1F0FF] flex items-center justify-center text-[#5B4FE9]">
               <Users size={20} />
             </div>
             <div>
-              <p className="text-sm text-gray-500">Total Staff</p>
-              <p className="text-xl font-bold text-gray-900">{employees.length}</p>
+              <p className="text-sm text-[#8C93A3]">Total Staff</p>
+              <p className="text-xl font-bold text-[#14171F]">{employees.length}</p>
             </div>
           </div>
         </div>
@@ -160,8 +160,8 @@ export default function EmployeesPage() {
               <Shield size={20} />
             </div>
             <div>
-              <p className="text-sm text-gray-500">Active</p>
-              <p className="text-xl font-bold text-gray-900">
+              <p className="text-sm text-[#8C93A3]">Active</p>
+              <p className="text-xl font-bold text-[#14171F]">
                 {employees.filter((e) => e.is_active).length}
               </p>
             </div>
@@ -174,8 +174,8 @@ export default function EmployeesPage() {
               <Shield size={20} />
             </div>
             <div>
-              <p className="text-sm text-gray-500">Admins</p>
-              <p className="text-xl font-bold text-gray-900">
+              <p className="text-sm text-[#8C93A3]">Admins</p>
+              <p className="text-xl font-bold text-[#14171F]">
                 {employees.filter((e) => e.role === "admin" || e.role === "super_admin").length}
               </p>
             </div>
@@ -188,8 +188,8 @@ export default function EmployeesPage() {
               <Users size={20} />
             </div>
             <div>
-              <p className="text-sm text-gray-500">Managers/Staff</p>
-              <p className="text-xl font-bold text-gray-900">
+              <p className="text-sm text-[#8C93A3]">Managers/Staff</p>
+              <p className="text-xl font-bold text-[#14171F]">
                 {employees.filter((e) => e.role !== "admin" && e.role !== "super_admin").length}
               </p>
             </div>
@@ -198,7 +198,7 @@ export default function EmployeesPage() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
+      <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-4">
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
             <Search
@@ -210,7 +210,7 @@ export default function EmployeesPage() {
               placeholder="Search employee by name, email..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+              className="w-full pl-10 pr-4 py-2 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
             />
           </div>
 
@@ -218,7 +218,7 @@ export default function EmployeesPage() {
             <select
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value)}
-              className="px-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+              className="px-3 py-2 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
             >
               {roleFilters.map((r) => (
                 <option key={r} value={r}>
@@ -230,7 +230,7 @@ export default function EmployeesPage() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+              className="px-3 py-2 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
             >
               {statusFilters.map((s) => (
                 <option key={s} value={s}>
@@ -243,11 +243,11 @@ export default function EmployeesPage() {
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] overflow-hidden">
         {loading ? (
-          <div className="py-20 flex flex-col items-center justify-center text-[#7699F0]">
+          <div className="py-20 flex flex-col items-center justify-center text-[#5B4FE9]">
             <Loader2 size={32} className="animate-spin mb-2" />
-            <p className="text-sm font-medium text-gray-500">
+            <p className="text-sm font-medium text-[#8C93A3]">
               Loading employees from PostgreSQL...
             </p>
           </div>
@@ -259,7 +259,7 @@ export default function EmployeesPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-gray-50 text-gray-500 text-xs font-semibold uppercase border-b border-gray-100">
+              <thead className="bg-gray-50 text-[#8C93A3] text-xs font-semibold uppercase border-b border-[#ECEDF2]">
                 <tr>
                   <th className="px-6 py-4">Employee</th>
                   <th className="px-6 py-4">Contact</th>
@@ -269,22 +269,22 @@ export default function EmployeesPage() {
                   <th className="px-6 py-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-[#F0F1F5]">
                 {filtered.map((emp) => (
                   <tr key={emp.id} className="hover:bg-gray-50 transition">
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-blue-100 text-[#7699F0] flex items-center justify-center font-bold text-sm">
+                        <div className="w-10 h-10 rounded-full bg-[#E8E6FF] text-[#5B4FE9] flex items-center justify-center font-bold text-sm">
                           {emp.name.charAt(0).toUpperCase()}
                         </div>
                         <div>
-                          <p className="font-semibold text-gray-900">{emp.name}</p>
+                          <p className="font-semibold text-[#14171F]">{emp.name}</p>
                           <p className="text-xs text-gray-400">ID: #{emp.id}</p>
                         </div>
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <p className="text-gray-900">{emp.email}</p>
+                      <p className="text-[#14171F]">{emp.email}</p>
                       <p className="text-xs text-gray-400">{emp.phone || "No phone"}</p>
                     </td>
                     <td className="px-6 py-4">
@@ -312,14 +312,14 @@ export default function EmployeesPage() {
                         {emp.is_active ? "Active" : "Inactive"}
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-gray-500 text-xs">
+                    <td className="px-6 py-4 text-[#8C93A3] text-xs">
                       {new Date(emp.created_at).toLocaleDateString()}
                     </td>
                     <td className="px-6 py-4 text-right">
                       <div className="flex items-center justify-end gap-2">
                         <Link
                           href={`/admin/employees/${emp.id}`}
-                          className="p-1.5 text-gray-400 hover:text-[#7699F0] hover:bg-blue-50 rounded-lg transition"
+                          className="p-1.5 text-gray-400 hover:text-[#5B4FE9] hover:bg-[#F1F0FF] rounded-lg transition"
                         >
                           <Eye size={16} />
                         </Link>

@@ -94,7 +94,7 @@ export default function TransactionDetailPage() {
             </div>
             <div>
               <span className="text-xs text-slate-500 block">Order</span>
-              <Link href={`/admin/orders/${payment.order_id}`} className="font-semibold text-blue-600 hover:underline">
+              <Link href={`/admin/orders/${payment.order_id}`} className="font-semibold text-[#5B4FE9] hover:underline">
                 Order #{payment.order_id}
               </Link>
             </div>
@@ -128,7 +128,7 @@ export default function TransactionDetailPage() {
             </div>
             <div>
               <span className="text-xs text-slate-500 block">Order</span>
-              <Link href={`/admin/orders/${refund.order_id}`} className="font-semibold text-blue-600 hover:underline">
+              <Link href={`/admin/orders/${refund.order_id}`} className="font-semibold text-[#5B4FE9] hover:underline">
                 Order #{refund.order_id}
               </Link>
             </div>
@@ -136,7 +136,7 @@ export default function TransactionDetailPage() {
               <span className="text-xs text-slate-500 block">Accounting Journal Entries</span>
               <Link
                 href={`/admin/refunds/${encodeURIComponent(refund.refund_number)}`}
-                className="font-semibold text-blue-600 hover:underline"
+                className="font-semibold text-[#5B4FE9] hover:underline"
               >
                 Inspect {refund.ledger_entries.length} ledger postings →
               </Link>

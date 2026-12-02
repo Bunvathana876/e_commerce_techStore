@@ -26,7 +26,7 @@ import {
 
 const STATUS_BADGE: Record<string, string> = {
   requested: "bg-amber-50 text-amber-700 border-amber-200",
-  approved: "bg-blue-50 text-blue-700 border-blue-200",
+  approved: "bg-[#F1F0FF] text-blue-700 border-blue-200",
   processed: "bg-emerald-50 text-emerald-700 border-emerald-200",
   rejected: "bg-rose-50 text-rose-700 border-rose-200",
 };
@@ -197,7 +197,7 @@ export default function RefundsPage() {
           <button
             type="button"
             onClick={() => setShowCreateForm((v) => !v)}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-[#5B4FE9] hover:bg-[#4E43DC] text-white rounded-xl text-sm font-semibold cursor-pointer"
           >
             <Plus size={16} />
             New Refund Request
@@ -244,7 +244,7 @@ export default function RefundsPage() {
                 required
                 value={createForm.order_id}
                 onChange={(e) => setCreateForm({ ...createForm, order_id: e.target.value })}
-                className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                className="w-full px-3.5 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
               >
                 <option value="">Select Order</option>
                 {orders.map((o) => (
@@ -265,7 +265,7 @@ export default function RefundsPage() {
                 value={createForm.amount}
                 onChange={(e) => setCreateForm({ ...createForm, amount: e.target.value })}
                 placeholder="Full order total"
-                className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                className="w-full px-3.5 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
               />
             </div>
             <div>
@@ -275,7 +275,7 @@ export default function RefundsPage() {
               <select
                 value={createForm.refund_method}
                 onChange={(e) => setCreateForm({ ...createForm, refund_method: e.target.value })}
-                className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                className="w-full px-3.5 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
               >
                 <option value="Credit / Debit Card">Credit / Debit Card</option>
                 <option value="Cash on Delivery">Cash on Delivery</option>
@@ -293,7 +293,7 @@ export default function RefundsPage() {
                 value={createForm.reason}
                 onChange={(e) => setCreateForm({ ...createForm, reason: e.target.value })}
                 placeholder="Customer return / defective item"
-                className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                className="w-full px-3.5 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
               />
             </div>
             <div>
@@ -304,7 +304,7 @@ export default function RefundsPage() {
                 value={createForm.warehouse_id}
                 onChange={(e) => setCreateForm({ ...createForm, warehouse_id: e.target.value })}
                 disabled={!createForm.restock_items}
-                className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm disabled:opacity-50"
+                className="w-full px-3.5 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm disabled:opacity-50"
               >
                 {warehouses.map((w) => (
                   <option key={w.id} value={w.id}>
@@ -327,7 +327,7 @@ export default function RefundsPage() {
               <button
                 type="submit"
                 disabled={creating}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold cursor-pointer"
+                className="px-4 py-2 bg-[#5B4FE9] hover:bg-[#4E43DC] text-white rounded-xl text-sm font-semibold cursor-pointer"
               >
                 {creating ? "Creating..." : "Create Refund"}
               </button>
@@ -364,7 +364,7 @@ export default function RefundsPage() {
             type="button"
             onClick={() => setTab("refunds")}
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer ${
-              tab === "refunds" ? "bg-blue-600 text-white" : "text-slate-600"
+              tab === "refunds" ? "bg-[#5B4FE9] text-white" : "text-slate-600"
             }`}
           >
             <RotateCcw size={15} />
@@ -374,7 +374,7 @@ export default function RefundsPage() {
             type="button"
             onClick={() => setTab("ledger")}
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer ${
-              tab === "ledger" ? "bg-blue-600 text-white" : "text-slate-600"
+              tab === "ledger" ? "bg-[#5B4FE9] text-white" : "text-slate-600"
             }`}
           >
             <BookOpen size={15} />
@@ -402,13 +402,13 @@ export default function RefundsPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search refund #, customer, or order ID..."
-                className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                className="w-full pl-10 pr-4 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
               />
             </div>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+              className="px-3.5 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
             >
               <option value="">All Statuses</option>
               <option value="requested">Requested</option>
@@ -437,13 +437,13 @@ export default function RefundsPage() {
                       <th className="px-5 py-3.5 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[#F0F1F5]">
                     {refunds.map((r) => (
-                      <tr key={r.id} className="hover:bg-slate-50/70">
+                      <tr key={r.id} className="hover:bg-[#F8F9FB]">
                         <td className="px-5 py-3.5 font-mono text-xs font-semibold">
                           <Link
                             href={`/admin/refunds/${encodeURIComponent(r.refund_number)}`}
-                            className="text-blue-600 hover:underline"
+                            className="text-[#5B4FE9] hover:underline"
                           >
                             {r.refund_number}
                           </Link>
@@ -451,7 +451,7 @@ export default function RefundsPage() {
                         <td className="px-5 py-3.5">
                           <Link
                             href={`/admin/orders/${r.order_id}`}
-                            className="font-semibold text-slate-800 hover:text-blue-600"
+                            className="font-semibold text-slate-800 hover:text-[#5B4FE9]"
                           >
                             #{r.order_id}
                           </Link>
@@ -480,7 +480,7 @@ export default function RefundsPage() {
                             <button
                               type="button"
                               onClick={() => void handleWorkflow(r, "approve")}
-                              className="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold cursor-pointer"
+                              className="px-2.5 py-1 bg-[#5B4FE9] hover:bg-[#4E43DC] text-white rounded-lg text-xs font-semibold cursor-pointer"
                             >
                               Approve
                             </button>
@@ -561,7 +561,7 @@ export default function RefundsPage() {
                       <th className="px-4 py-3">Date</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[#F0F1F5]">
                     {ledgerEntries.map((entry) => (
                       <tr key={entry.id}>
                         <td className="px-4 py-3 font-mono font-semibold text-slate-900">

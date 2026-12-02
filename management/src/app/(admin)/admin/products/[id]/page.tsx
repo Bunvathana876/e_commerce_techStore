@@ -209,7 +209,7 @@ export default function ProductDetailPage() {
 
   if (loading) {
     return (
-      <div className="py-24 flex flex-col items-center justify-center text-[#7699F0]">
+      <div className="py-24 flex flex-col items-center justify-center text-[#5B4FE9]">
         <Loader2 size={36} className="animate-spin mb-3" />
         <p className="text-sm font-medium text-gray-600">
           Loading product details from PostgreSQL...
@@ -224,13 +224,13 @@ export default function ProductDetailPage() {
         <div className="w-14 h-14 bg-red-50 text-red-600 rounded-2xl flex items-center justify-center mx-auto">
           <AlertCircle size={28} />
         </div>
-        <h2 className="text-xl font-bold text-gray-900">Product Not Found</h2>
-        <p className="text-sm text-gray-500">
+        <h2 className="text-xl font-bold text-[#14171F]">Product Not Found</h2>
+        <p className="text-sm text-[#8C93A3]">
           The product you are looking for does not exist or has been deleted.
         </p>
         <Link
           href="/admin/products"
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#7699F0] text-white rounded-xl text-sm font-semibold hover:bg-blue-600 transition"
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#5B4FE9] text-white rounded-xl text-sm font-semibold hover:bg-[#4E43DC] transition"
         >
           <ArrowLeft size={16} /> Back to Products Catalog
         </Link>
@@ -254,10 +254,10 @@ export default function ProductDetailPage() {
             <ArrowLeft size={18} />
           </Link>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">
+            <h1 className="text-2xl font-bold text-[#14171F]">
               {isEditing ? "Edit Product" : product.name}
             </h1>
-            <p className="text-sm text-gray-500 mt-0.5">Product ID: #{product.id}</p>
+            <p className="text-sm text-[#8C93A3] mt-0.5">Product ID: #{product.id}</p>
           </div>
         </div>
 
@@ -303,7 +303,7 @@ export default function ProductDetailPage() {
               <button
                 onClick={handleSave}
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#7699F0] rounded-xl hover:bg-blue-600 disabled:opacity-50 transition"
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#5B4FE9] rounded-xl hover:bg-[#4E43DC] disabled:opacity-50 transition"
               >
                 {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
                 {saving ? "Saving..." : "Save Changes"}
@@ -347,20 +347,20 @@ export default function ProductDetailPage() {
               <DollarSign size={18} />
             </div>
             <div>
-              <p className="text-xs text-gray-500">Regular Price</p>
-              <p className="font-semibold text-gray-900">${priceNum.toFixed(2)}</p>
+              <p className="text-xs text-[#8C93A3]">Regular Price</p>
+              <p className="font-semibold text-[#14171F]">${priceNum.toFixed(2)}</p>
             </div>
           </div>
         </div>
 
         <div className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center text-blue-600 bg-blue-50">
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center text-[#5B4FE9] bg-[#F1F0FF]">
               <Boxes size={18} />
             </div>
             <div>
-              <p className="text-xs text-gray-500">Stock Available</p>
-              <p className="font-semibold text-gray-900">{product.stock} units</p>
+              <p className="text-xs text-[#8C93A3]">Stock Available</p>
+              <p className="font-semibold text-[#14171F]">{product.stock} units</p>
             </div>
           </div>
         </div>
@@ -371,8 +371,8 @@ export default function ProductDetailPage() {
               <Star size={18} />
             </div>
             <div>
-              <p className="text-xs text-gray-500">Rating</p>
-              <p className="font-semibold text-gray-900">{ratingNum.toFixed(1)} / 5.0</p>
+              <p className="text-xs text-[#8C93A3]">Rating</p>
+              <p className="font-semibold text-[#14171F]">{ratingNum.toFixed(1)} / 5.0</p>
             </div>
           </div>
         </div>
@@ -383,8 +383,8 @@ export default function ProductDetailPage() {
               <Calendar size={18} />
             </div>
             <div>
-              <p className="text-xs text-gray-500">Created</p>
-              <p className="font-semibold text-gray-900">
+              <p className="text-xs text-[#8C93A3]">Created</p>
+              <p className="font-semibold text-[#14171F]">
                 {product.created_at
                   ? new Date(product.created_at).toLocaleDateString()
                   : "N/A"}
@@ -397,8 +397,8 @@ export default function ProductDetailPage() {
       {/* Main Content Details & Form */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column: Image View & Image Edit */}
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-4">
-          <h3 className="font-semibold text-gray-900 text-sm">Product Photo</h3>
+        <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-5 space-y-4">
+          <h3 className="font-semibold text-[#14171F] text-sm">Product Photo</h3>
 
           <div className="aspect-square rounded-xl overflow-hidden bg-gray-50 border border-gray-100 flex items-center justify-center relative">
             {form.image_url || product.image_url ? (
@@ -437,7 +437,7 @@ export default function ProductDetailPage() {
                 type="button"
                 disabled={uploadingImage}
                 onClick={() => fileInputRef.current?.click()}
-                className="w-full flex items-center justify-center gap-2 py-2 text-xs font-semibold text-[#7699F0] border border-[#7699F0]/40 rounded-xl hover:bg-blue-50 transition"
+                className="w-full flex items-center justify-center gap-2 py-2 text-xs font-semibold text-[#5B4FE9] border border-[#635BFF]/40 rounded-xl hover:bg-[#F1F0FF] transition"
               >
                 {uploadingImage ? (
                   <Loader2 size={14} className="animate-spin" />
@@ -448,7 +448,7 @@ export default function ProductDetailPage() {
               </button>
 
               <div>
-                <label className="block text-[11px] font-medium text-gray-500 mb-1 flex items-center gap-1">
+                <label className="block text-[11px] font-medium text-[#8C93A3] mb-1 flex items-center gap-1">
                   <Link2 size={11} /> Or Image URL:
                 </label>
                 <input
@@ -457,7 +457,7 @@ export default function ProductDetailPage() {
                   value={form.image_url}
                   onChange={handleChange}
                   placeholder="https://..."
-                  className="w-full px-3 py-1.5 text-xs bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#7699F0]"
+                  className="w-full px-3 py-1.5 text-xs bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-lg focus:outline-none focus:ring-1 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
                 />
               </div>
             </div>
@@ -465,8 +465,8 @@ export default function ProductDetailPage() {
         </div>
 
         {/* Right Column: Product Info (View / Edit Form) */}
-        <div className="lg:col-span-2 bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-          <h2 className="font-semibold text-gray-900 mb-5">Product Information</h2>
+        <div className="lg:col-span-2 bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-6">
+          <h2 className="font-semibold text-[#14171F] mb-5">Product Information</h2>
 
           {isEditing ? (
             <form onSubmit={handleSave} className="space-y-5">
@@ -479,7 +479,7 @@ export default function ProductDetailPage() {
                   value={form.name}
                   onChange={handleChange}
                   required
-                  className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+                  className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
                 />
               </div>
 
@@ -492,7 +492,7 @@ export default function ProductDetailPage() {
                   value={form.description}
                   onChange={handleChange}
                   rows={4}
-                  className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0] resize-none"
+                  className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9] resize-none"
                 />
               </div>
 
@@ -506,7 +506,7 @@ export default function ProductDetailPage() {
                     value={form.category_id}
                     onChange={handleChange}
                     required
-                    className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+                    className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
                   >
                     {categories.map((c) => (
                       <option key={c.id} value={c.id.toString()}>
@@ -518,14 +518,14 @@ export default function ProductDetailPage() {
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1.5 flex items-center gap-1.5">
-                    <Store size={15} className="text-[#7699F0]" />
+                    <Store size={15} className="text-[#5B4FE9]" />
                     Seller / Merchant Store
                   </label>
                   <select
                     name="seller_id"
                     value={form.seller_id}
                     onChange={handleChange}
-                    className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+                    className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
                   >
                     <option value="">Direct Store (Platform Owned)</option>
                     {sellers.map((s) => (
@@ -549,7 +549,7 @@ export default function ProductDetailPage() {
                         is_active: e.target.value === "true",
                       }))
                     }
-                    className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+                    className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
                   >
                     <option value="true">Active (Published)</option>
                     <option value="false">Inactive (Hidden)</option>
@@ -568,7 +568,7 @@ export default function ProductDetailPage() {
                     step="0.01"
                     min="0.01"
                     required
-                    className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+                    className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
                   />
                 </div>
 
@@ -584,7 +584,7 @@ export default function ProductDetailPage() {
                     step="0.01"
                     min="0"
                     placeholder="Optional discount"
-                    className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+                    className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
                   />
                 </div>
 
@@ -599,7 +599,7 @@ export default function ProductDetailPage() {
                     onChange={handleChange}
                     min="0"
                     required
-                    className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+                    className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
                   />
                 </div>
               </div>
@@ -615,21 +615,21 @@ export default function ProductDetailPage() {
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 pt-4 border-t border-gray-100">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 pt-4 border-t border-[#ECEDF2]">
                 <div>
                   <p className="text-xs text-gray-400">Category</p>
-                  <p className="mt-1 font-semibold text-gray-900 text-sm">
+                  <p className="mt-1 font-semibold text-[#14171F] text-sm">
                     {product.category?.name || `Category #${product.category_id}`}
                   </p>
                 </div>
 
                 <div>
                   <p className="text-xs text-gray-400">Seller / Store</p>
-                  <p className="mt-1 font-semibold text-gray-900 text-sm">
+                  <p className="mt-1 font-semibold text-[#14171F] text-sm">
                     {product.seller ? (
                       <Link
                         href={`/admin/sellers/${product.seller.id}`}
-                        className="text-[#7699F0] hover:underline"
+                        className="text-[#5B4FE9] hover:underline"
                       >
                         {product.seller.name || product.seller.owner_name}
                       </Link>
@@ -641,7 +641,7 @@ export default function ProductDetailPage() {
 
                 <div>
                   <p className="text-xs text-gray-400">Discount Price</p>
-                  <p className="mt-1 font-semibold text-gray-900 text-sm">
+                  <p className="mt-1 font-semibold text-[#14171F] text-sm">
                     {discountNum ? `$${discountNum.toFixed(2)}` : "None"}
                   </p>
                 </div>
@@ -678,14 +678,14 @@ export default function ProductDetailPage() {
                 <AlertTriangle size={20} />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-gray-900">Delete Product</h3>
-                <p className="text-xs text-gray-500">This action is permanent.</p>
+                <h3 className="text-lg font-bold text-[#14171F]">Delete Product</h3>
+                <p className="text-xs text-[#8C93A3]">This action is permanent.</p>
               </div>
             </div>
 
             <p className="text-sm text-gray-600">
               Are you sure you want to delete{" "}
-              <span className="font-semibold text-gray-900">&ldquo;{product.name}&rdquo;</span>{" "}
+              <span className="font-semibold text-[#14171F]">&ldquo;{product.name}&rdquo;</span>{" "}
               (ID: #{product.id}) from PostgreSQL?
             </p>
 

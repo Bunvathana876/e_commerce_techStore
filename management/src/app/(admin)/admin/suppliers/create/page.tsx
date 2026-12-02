@@ -71,7 +71,7 @@ export default function CreateSupplierPage() {
 
       <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8">
         <div className="flex items-center gap-3 pb-5 border-b border-slate-100">
-          <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-[#F1F0FF] text-[#5B4FE9] flex items-center justify-center">
             <Building2 size={20} />
           </div>
           <div>
@@ -102,7 +102,7 @@ export default function CreateSupplierPage() {
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 placeholder="e.g. Pacific Rim Electronics Supply"
-                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                className="w-full px-3.5 py-2.5 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
               />
             </div>
             <div>
@@ -114,7 +114,7 @@ export default function CreateSupplierPage() {
                 value={form.code}
                 onChange={(e) => setForm({ ...form, code: e.target.value })}
                 placeholder="Auto-generated if blank (e.g. SUP-001)"
-                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono"
+                className="w-full px-3.5 py-2.5 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm font-mono"
               />
             </div>
           </div>
@@ -131,7 +131,7 @@ export default function CreateSupplierPage() {
                 value={form.contact_name}
                 onChange={(e) => setForm({ ...form, contact_name: e.target.value })}
                 placeholder="Primary rep"
-                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                className="w-full px-3.5 py-2.5 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
               />
             </div>
             <div>
@@ -144,7 +144,7 @@ export default function CreateSupplierPage() {
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
                 placeholder="orders@supplier.com"
-                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                className="w-full px-3.5 py-2.5 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
               />
             </div>
             <div>
@@ -156,7 +156,7 @@ export default function CreateSupplierPage() {
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
                 placeholder="+1 555 0100"
-                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                className="w-full px-3.5 py-2.5 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
               />
             </div>
           </div>
@@ -169,7 +169,7 @@ export default function CreateSupplierPage() {
               <select
                 value={form.payment_terms}
                 onChange={(e) => setForm({ ...form, payment_terms: e.target.value })}
-                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                className="w-full px-3.5 py-2.5 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
               >
                 <option value="Due on Receipt">Due on Receipt</option>
                 <option value="Net 15">Net 15</option>
@@ -189,7 +189,7 @@ export default function CreateSupplierPage() {
                 onChange={(e) =>
                   setForm({ ...form, lead_time_days: parseInt(e.target.value, 10) || 0 })
                 }
-                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                className="w-full px-3.5 py-2.5 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
               />
             </div>
             <div>
@@ -199,7 +199,7 @@ export default function CreateSupplierPage() {
               <select
                 value={form.status}
                 onChange={(e) => setForm({ ...form, status: e.target.value })}
-                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                className="w-full px-3.5 py-2.5 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
               >
                 <option value="Active">Active</option>
                 <option value="Inactive">Inactive</option>
@@ -214,7 +214,7 @@ export default function CreateSupplierPage() {
                 type="text"
                 value={form.city}
                 onChange={(e) => setForm({ ...form, city: e.target.value })}
-                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                className="w-full px-3.5 py-2.5 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
               />
             </div>
             <div>
@@ -223,7 +223,7 @@ export default function CreateSupplierPage() {
                 type="text"
                 value={form.country}
                 onChange={(e) => setForm({ ...form, country: e.target.value })}
-                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                className="w-full px-3.5 py-2.5 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
               />
             </div>
             <div>
@@ -232,7 +232,7 @@ export default function CreateSupplierPage() {
                 type="text"
                 value={form.tax_id}
                 onChange={(e) => setForm({ ...form, tax_id: e.target.value })}
-                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                className="w-full px-3.5 py-2.5 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
               />
             </div>
           </div>
@@ -245,7 +245,7 @@ export default function CreateSupplierPage() {
               type="text"
               value={form.address}
               onChange={(e) => setForm({ ...form, address: e.target.value })}
-              className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+              className="w-full px-3.5 py-2.5 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
             />
           </div>
 
@@ -255,7 +255,7 @@ export default function CreateSupplierPage() {
               rows={3}
               value={form.notes}
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
-              className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+              className="w-full px-3.5 py-2.5 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
             />
           </div>
 
@@ -269,7 +269,7 @@ export default function CreateSupplierPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-semibold cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#5B4FE9] hover:bg-[#4E43DC] disabled:opacity-60 text-white text-sm font-semibold cursor-pointer"
             >
               <Save size={15} />
               {submitting ? "Saving Supplier..." : "Create Supplier"}

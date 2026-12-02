@@ -100,7 +100,7 @@ export default function SuppliersPage() {
           </button>
           <Link
             href="/admin/suppliers/create"
-            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold transition"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-[#5B4FE9] hover:bg-[#4E43DC] text-white rounded-xl text-sm font-semibold transition"
           >
             <Plus size={16} />
             Add Supplier
@@ -113,7 +113,7 @@ export default function SuppliersPage() {
         <div className="bg-white rounded-2xl border border-slate-200 p-5">
           <div className="flex items-center justify-between text-xs font-medium text-slate-500">
             <span>Total Suppliers</span>
-            <Building2 size={16} className="text-blue-600" />
+            <Building2 size={16} className="text-[#5B4FE9]" />
           </div>
           <p className="text-2xl font-bold text-slate-900 mt-2">{suppliers.length}</p>
         </div>
@@ -150,13 +150,13 @@ export default function SuppliersPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by supplier code, name, contact person, or email..."
-            className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:bg-white"
+            className="w-full pl-10 pr-4 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:bg-white"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700"
+          className="px-3.5 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm text-slate-700"
         >
           <option value="">All Statuses</option>
           <option value="Active">Active</option>
@@ -198,7 +198,7 @@ export default function SuppliersPage() {
             </p>
             <Link
               href="/admin/suppliers/create"
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 text-white rounded-xl text-xs font-semibold"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#5B4FE9] text-white rounded-xl text-xs font-semibold"
             >
               <Plus size={14} />
               Create First Supplier
@@ -218,9 +218,9 @@ export default function SuppliersPage() {
                   <th className="px-5 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#F0F1F5]">
                 {suppliers.map((s) => (
-                  <tr key={s.id} className="hover:bg-slate-50/70 transition">
+                  <tr key={s.id} className="hover:bg-[#F8F9FB] transition">
                     <td className="px-5 py-3.5">
                       <div className="font-semibold text-slate-900">{s.name}</div>
                       <div className="text-xs font-mono text-slate-500">{s.code}</div>

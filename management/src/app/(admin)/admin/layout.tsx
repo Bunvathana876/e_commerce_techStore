@@ -43,10 +43,10 @@ export default function AdminLayout({
 
   if (!ready) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F5F7FB]">
+      <div className="min-h-dvh flex items-center justify-center bg-[#F4F5F8]">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-9 h-9 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
-          <p className="text-xs font-semibold text-slate-500 tracking-wide uppercase">
+          <div className="w-8 h-8 border-3 border-[#5B4FE9] border-t-transparent rounded-full animate-spin" />
+          <p className="text-xs font-semibold text-[#8C93A3] tracking-wide">
             Verifying Admin Authorization…
           </p>
         </div>

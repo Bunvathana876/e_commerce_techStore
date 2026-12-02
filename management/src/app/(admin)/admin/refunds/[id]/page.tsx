@@ -134,7 +134,7 @@ export default function RefundDetailPage() {
             <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
               <div className="p-3.5 bg-slate-50 rounded-xl">
                 <dt className="text-xs text-slate-500">Order</dt>
-                <dd className="font-semibold text-blue-600 mt-1">
+                <dd className="font-semibold text-[#5B4FE9] mt-1">
                   <Link href={`/admin/orders/${refund.order_id}`} className="hover:underline">
                     Order #{refund.order_id} (${Number(refund.order_total || 0).toFixed(2)})
                   </Link>
@@ -167,7 +167,7 @@ export default function RefundDetailPage() {
                       type="button"
                       disabled={busy}
                       onClick={() => void handleAction("approve")}
-                      className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold cursor-pointer"
+                      className="px-4 py-2 bg-[#5B4FE9] hover:bg-[#4E43DC] text-white rounded-xl text-xs font-semibold cursor-pointer"
                     >
                       Approve & Accrue GL
                     </button>
@@ -179,7 +179,7 @@ export default function RefundDetailPage() {
                         value={externalRef}
                         onChange={(e) => setExternalRef(e.target.value)}
                         placeholder="Optional Stripe / bank ref"
-                        className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
+                        className="px-3 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-xs"
                       />
                       <button
                         type="button"
@@ -199,7 +199,7 @@ export default function RefundDetailPage() {
                     value={rejectReason}
                     onChange={(e) => setRejectReason(e.target.value)}
                     placeholder="Rejection reason..."
-                    className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
+                    className="px-3 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-xs"
                   />
                   <button
                     type="button"
@@ -238,7 +238,7 @@ export default function RefundDetailPage() {
                       <th className="px-4 py-3">Posted At</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[#F0F1F5]">
                     {refund.ledger_entries.map((entry) => (
                       <tr key={entry.id}>
                         <td className="px-4 py-3 font-mono font-semibold text-slate-900">

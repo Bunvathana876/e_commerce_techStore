@@ -200,8 +200,8 @@ export default function SettingsPage() {
   if (loading) {
     return (
       <div className="max-w-4xl mx-auto py-24 text-center space-y-3">
-        <div className="w-9 h-9 border-4 border-[#7699F0] border-t-transparent rounded-full animate-spin mx-auto" />
-        <p className="text-sm text-gray-500">Loading store settings from database…</p>
+        <div className="w-9 h-9 border-4 border-[#5B4FE9] border-t-transparent rounded-full animate-spin mx-auto" />
+        <p className="text-sm text-[#8C93A3]">Loading store settings from database…</p>
       </div>
     );
   }
@@ -211,8 +211,8 @@ export default function SettingsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Store Settings</h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <h1 className="text-2xl font-bold text-[#14171F]">Store Settings</h1>
+          <p className="text-sm text-[#8C93A3] mt-1">
             Persisted storefront preferences, shipping rules, payment methods, and backend infrastructure status
           </p>
         </div>
@@ -229,7 +229,7 @@ export default function SettingsPage() {
           <button
             type="submit"
             disabled={isSaving}
-            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#7699F0] rounded-xl hover:bg-blue-600 transition shadow-sm disabled:opacity-70"
+            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#5B4FE9] rounded-xl hover:bg-[#4E43DC] transition shadow-sm disabled:opacity-70"
           >
             {saved ? (
               <>
@@ -271,7 +271,7 @@ export default function SettingsPage() {
       <div
         role="tablist"
         aria-label="Store settings sections"
-        className="bg-white rounded-2xl border border-gray-100 shadow-sm p-1.5 flex flex-wrap gap-1"
+        className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-1.5 flex flex-wrap gap-1"
       >
         {tabs.map((tab) => {
           const selected = activeTab === tab.id;
@@ -284,7 +284,7 @@ export default function SettingsPage() {
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl transition-all ${
                 selected
-                  ? "bg-[#7699F0] text-white shadow-sm"
+                  ? "bg-[#5B4FE9] text-white shadow-sm"
                   : "text-gray-600 hover:bg-gray-50"
               }`}
             >
@@ -298,8 +298,8 @@ export default function SettingsPage() {
       {/* GENERAL */}
       {activeTab === "general" && (
         <div className="space-y-6">
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-            <h2 className="font-semibold text-gray-900 mb-4">Store Logo</h2>
+          <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-6">
+            <h2 className="font-semibold text-[#14171F] mb-4">Store Logo</h2>
             <div className="flex flex-wrap items-center gap-5">
               {general.storeLogoUrl ? (
                 <img
@@ -308,7 +308,7 @@ export default function SettingsPage() {
                   className="w-20 h-20 rounded-2xl object-cover border border-gray-200"
                 />
               ) : (
-                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[#7699F0] to-blue-600 flex items-center justify-center text-white text-2xl font-bold shadow-sm">
+                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[#5B4FE9] to-[#6E63FF] flex items-center justify-center text-white text-2xl font-bold shadow-sm">
                   {(general.storeName || "B").charAt(0).toUpperCase()}
                 </div>
               )}
@@ -325,7 +325,7 @@ export default function SettingsPage() {
                   type="button"
                   disabled={uploadingLogo}
                   onClick={() => logoInputRef.current?.click()}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-[#7699F0] bg-blue-50 rounded-xl hover:bg-blue-100 transition disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-[#5B4FE9] bg-[#F1F0FF] rounded-xl hover:bg-[#E5E2FF] transition disabled:opacity-50"
                 >
                   <Upload size={16} aria-hidden="true" />
                   {uploadingLogo ? "Uploading…" : "Upload Logo"}
@@ -337,8 +337,8 @@ export default function SettingsPage() {
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-5">
-            <h2 className="font-semibold text-gray-900">Store Information</h2>
+          <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-6 space-y-5">
+            <h2 className="font-semibold text-[#14171F]">Store Information</h2>
 
             <div>
               <label htmlFor="settings-store-name" className="block text-sm font-medium text-gray-700 mb-1.5">
@@ -351,7 +351,7 @@ export default function SettingsPage() {
                 required
                 value={general.storeName}
                 onChange={(e) => setGeneral({ ...general, storeName: e.target.value })}
-                className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+                className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
               />
             </div>
 
@@ -367,7 +367,7 @@ export default function SettingsPage() {
                   required
                   value={general.storeEmail}
                   onChange={(e) => setGeneral({ ...general, storeEmail: e.target.value })}
-                  className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+                  className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
                 />
               </div>
               <div>
@@ -380,7 +380,7 @@ export default function SettingsPage() {
                   type="tel"
                   value={general.storePhone}
                   onChange={(e) => setGeneral({ ...general, storePhone: e.target.value })}
-                  className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+                  className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
                 />
               </div>
             </div>
@@ -395,7 +395,7 @@ export default function SettingsPage() {
                 type="text"
                 value={general.storeAddress}
                 onChange={(e) => setGeneral({ ...general, storeAddress: e.target.value })}
-                className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+                className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
               />
             </div>
 
@@ -409,7 +409,7 @@ export default function SettingsPage() {
                   name="currency"
                   value={general.currency}
                   onChange={(e) => setGeneral({ ...general, currency: e.target.value })}
-                  className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+                  className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
                 >
                   <option value="USD">USD ($)</option>
                   <option value="KHR">KHR (៛)</option>
@@ -425,7 +425,7 @@ export default function SettingsPage() {
                   name="language"
                   value={general.language}
                   onChange={(e) => setGeneral({ ...general, language: e.target.value })}
-                  className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+                  className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
                 >
                   <option value="en">English</option>
                   <option value="km">Khmer</option>
@@ -441,7 +441,7 @@ export default function SettingsPage() {
                   name="timezone"
                   value={general.timezone}
                   onChange={(e) => setGeneral({ ...general, timezone: e.target.value })}
-                  className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+                  className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
                 >
                   <option value="Asia/Phnom_Penh">Phnom Penh (GMT+7)</option>
                   <option value="Asia/Bangkok">Bangkok (GMT+7)</option>
@@ -455,10 +455,10 @@ export default function SettingsPage() {
 
       {/* APPEARANCE */}
       {activeTab === "appearance" && (
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-6">
+        <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-6 space-y-6">
           <div>
-            <h2 className="font-semibold text-gray-900">Appearance</h2>
-            <p className="text-sm text-gray-500 mt-0.5">
+            <h2 className="font-semibold text-[#14171F]">Appearance</h2>
+            <p className="text-sm text-[#8C93A3] mt-0.5">
               Customize portal appearance metadata saved with your store profile
             </p>
           </div>
@@ -478,7 +478,7 @@ export default function SettingsPage() {
                   onClick={() => setAppearance({ ...appearance, theme: theme.id })}
                   className={`relative p-4 rounded-xl border-2 transition-all ${
                     appearance.theme === theme.id
-                      ? "border-[#7699F0] ring-2 ring-[#7699F0]/20"
+                      ? "border-[#5B4FE9] ring-2 ring-[#635BFF]/20"
                       : "border-gray-200 hover:border-gray-300"
                   }`}
                 >
@@ -514,10 +514,10 @@ export default function SettingsPage() {
 
       {/* SHIPPING */}
       {activeTab === "shipping" && (
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-5">
+        <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-6 space-y-5">
           <div>
-            <h2 className="font-semibold text-gray-900">Shipping Settings</h2>
-            <p className="text-sm text-gray-500 mt-0.5">
+            <h2 className="font-semibold text-[#14171F]">Shipping Settings</h2>
+            <p className="text-sm text-[#8C93A3] mt-0.5">
               Persisted delivery thresholds and fees published to public store metadata
             </p>
           </div>
@@ -535,7 +535,7 @@ export default function SettingsPage() {
                 min="0"
                 value={shipping.freeShippingMin}
                 onChange={(e) => setShipping({ ...shipping, freeShippingMin: e.target.value })}
-                className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+                className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
               />
             </div>
 
@@ -549,7 +549,7 @@ export default function SettingsPage() {
                 type="text"
                 value={shipping.estimatedDays}
                 onChange={(e) => setShipping({ ...shipping, estimatedDays: e.target.value })}
-                className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+                className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
               />
             </div>
 
@@ -565,7 +565,7 @@ export default function SettingsPage() {
                 min="0"
                 value={shipping.standardFee}
                 onChange={(e) => setShipping({ ...shipping, standardFee: e.target.value })}
-                className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+                className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
               />
             </div>
 
@@ -581,7 +581,7 @@ export default function SettingsPage() {
                 min="0"
                 value={shipping.expressFee}
                 onChange={(e) => setShipping({ ...shipping, expressFee: e.target.value })}
-                className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+                className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
               />
             </div>
           </div>
@@ -590,11 +590,11 @@ export default function SettingsPage() {
 
       {/* PAYMENT */}
       {activeTab === "payment" && (
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-          <div className="px-6 py-5 border-b border-gray-100 flex items-center justify-between">
+        <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] overflow-hidden">
+          <div className="px-6 py-5 border-b border-[#ECEDF2] flex items-center justify-between">
             <div>
-              <h2 className="font-semibold text-gray-900">Supported Payment Methods</h2>
-              <p className="text-sm text-gray-500 mt-0.5">
+              <h2 className="font-semibold text-[#14171F]">Supported Payment Methods</h2>
+              <p className="text-sm text-[#8C93A3] mt-0.5">
                 Blue Panda supports verified Credit / Debit Card (Stripe) and Cash on Delivery
               </p>
             </div>
@@ -609,11 +609,11 @@ export default function SettingsPage() {
             </span>
           </div>
 
-          <div className="divide-y divide-gray-100">
+          <div className="divide-y divide-[#F0F1F5]">
             <div className="flex items-center justify-between px-6 py-4">
               <div>
-                <p className="text-sm font-semibold text-gray-900">Credit / Debit Card (Stripe)</p>
-                <p className="text-xs text-gray-500">Online card capture via PaymentIntents & webhook verification</p>
+                <p className="text-sm font-semibold text-[#14171F]">Credit / Debit Card (Stripe)</p>
+                <p className="text-xs text-[#8C93A3]">Online card capture via PaymentIntents & webhook verification</p>
               </div>
               <button
                 type="button"
@@ -622,7 +622,7 @@ export default function SettingsPage() {
                 aria-label="Toggle Credit or Debit Card payment method"
                 onClick={() => setPayments((p) => ({ ...p, enableCard: !p.enableCard }))}
                 className={`relative w-11 h-6 rounded-full transition-colors ${
-                  payments.enableCard ? "bg-[#7699F0]" : "bg-gray-200"
+                  payments.enableCard ? "bg-[#5B4FE9]" : "bg-gray-200"
                 }`}
               >
                 <span
@@ -635,8 +635,8 @@ export default function SettingsPage() {
 
             <div className="flex items-center justify-between px-6 py-4">
               <div>
-                <p className="text-sm font-semibold text-gray-900">Cash on Delivery (COD)</p>
-                <p className="text-xs text-gray-500">Collect cash upon courier delivery and reconcile settlement</p>
+                <p className="text-sm font-semibold text-[#14171F]">Cash on Delivery (COD)</p>
+                <p className="text-xs text-[#8C93A3]">Collect cash upon courier delivery and reconcile settlement</p>
               </div>
               <button
                 type="button"
@@ -645,7 +645,7 @@ export default function SettingsPage() {
                 aria-label="Toggle Cash on Delivery payment method"
                 onClick={() => setPayments((p) => ({ ...p, enableCod: !p.enableCod }))}
                 className={`relative w-11 h-6 rounded-full transition-colors ${
-                  payments.enableCod ? "bg-[#7699F0]" : "bg-gray-200"
+                  payments.enableCod ? "bg-[#5B4FE9]" : "bg-gray-200"
                 }`}
               >
                 <span
@@ -661,15 +661,15 @@ export default function SettingsPage() {
 
       {/* NOTIFICATIONS */}
       {activeTab === "notifications" && (
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-          <div className="px-6 py-5 border-b border-gray-100">
-            <h2 className="font-semibold text-gray-900">Notification Preferences</h2>
-            <p className="text-sm text-gray-500 mt-0.5">
+        <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] overflow-hidden">
+          <div className="px-6 py-5 border-b border-[#ECEDF2]">
+            <h2 className="font-semibold text-[#14171F]">Notification Preferences</h2>
+            <p className="text-sm text-[#8C93A3] mt-0.5">
               Saved alert rules for operations and store administration
             </p>
           </div>
 
-          <div className="divide-y divide-gray-100">
+          <div className="divide-y divide-[#F0F1F5]">
             {[
               { key: "newOrder" as const, title: "New Orders", desc: "Notify administrators when customers place an order" },
               { key: "lowStock" as const, title: "Low Stock Alerts", desc: "Alert when warehouse SKU quantities fall below threshold" },
@@ -678,7 +678,7 @@ export default function SettingsPage() {
             ].map((item) => (
               <div key={item.key} className="flex items-center justify-between px-6 py-4">
                 <div>
-                  <p className="text-sm font-medium text-gray-900">{item.title}</p>
+                  <p className="text-sm font-medium text-[#14171F]">{item.title}</p>
                   <p className="text-xs text-gray-400 mt-0.5">{item.desc}</p>
                 </div>
                 <button
@@ -690,7 +690,7 @@ export default function SettingsPage() {
                     setNotifications({ ...notifications, [item.key]: !notifications[item.key] })
                   }
                   className={`relative w-11 h-6 rounded-full transition-colors ${
-                    notifications[item.key] ? "bg-[#7699F0]" : "bg-gray-200"
+                    notifications[item.key] ? "bg-[#5B4FE9]" : "bg-gray-200"
                   }`}
                 >
                   <span
@@ -708,14 +708,14 @@ export default function SettingsPage() {
       {/* INFRASTRUCTURE & DB */}
       {activeTab === "database" && (
         <div className="space-y-6">
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-4">
+          <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-6 space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-blue-50 text-[#7699F0] flex items-center justify-center">
+              <div className="w-12 h-12 rounded-2xl bg-[#F1F0FF] text-[#5B4FE9] flex items-center justify-center">
                 <Database size={24} />
               </div>
               <div>
-                <h2 className="text-lg font-bold text-gray-900">Live Backend Infrastructure Status</h2>
-                <p className="text-xs text-gray-500">
+                <h2 className="text-lg font-bold text-[#14171F]">Live Backend Infrastructure Status</h2>
+                <p className="text-xs text-[#8C93A3]">
                   Real-time metadata inspected from FastAPI & connected database
                 </p>
               </div>
@@ -724,7 +724,7 @@ export default function SettingsPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
               <div className="p-4 rounded-xl border border-gray-100 bg-gray-50/50 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-gray-500 uppercase">Database Engine</span>
+                  <span className="text-xs font-semibold text-[#8C93A3] uppercase">Database Engine</span>
                   <span
                     className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${
                       infrastructure?.database_connected
@@ -735,10 +735,10 @@ export default function SettingsPage() {
                     {infrastructure?.database_connected ? "Connected" : "Disconnected"}
                   </span>
                 </div>
-                <p className="text-sm font-semibold text-gray-900 uppercase">
+                <p className="text-sm font-semibold text-[#14171F] uppercase">
                   {infrastructure?.database_dialect || "postgresql"}
                 </p>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-[#8C93A3]">
                   Media Storage: <strong>{infrastructure?.upload_storage_backend || "local"}</strong> · Email:{" "}
                   <strong>{infrastructure?.email_provider || "console"}</strong>
                 </p>
@@ -746,17 +746,17 @@ export default function SettingsPage() {
 
               <div className="p-4 rounded-xl border border-gray-100 bg-gray-50/50 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-gray-500 uppercase">FastAPI Backend API</span>
+                  <span className="text-xs font-semibold text-[#8C93A3] uppercase">FastAPI Backend API</span>
                   <a
                     href={API_DOCS_URL}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#7699F0] hover:underline"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#5B4FE9] hover:underline"
                   >
                     Swagger Docs <ExternalLink size={12} />
                   </a>
                 </div>
-                <p className="text-sm font-semibold text-gray-900">Blue Panda REST API</p>
+                <p className="text-sm font-semibold text-[#14171F]">Blue Panda REST API</p>
                 <p className="text-xs text-gray-400">
                   Base: <code className="text-gray-700 break-all">{API_BASE_URL}</code>
                 </p>
@@ -764,15 +764,15 @@ export default function SettingsPage() {
 
               <div className="sm:col-span-2 p-4 rounded-xl border border-gray-100 bg-gray-50/50 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-gray-500 uppercase">Live Database Schema</span>
-                  <Link href="/admin/roles" className="text-xs font-semibold text-[#7699F0] hover:underline inline-flex items-center gap-1">
+                  <span className="text-xs font-semibold text-[#8C93A3] uppercase">Live Database Schema</span>
+                  <Link href="/admin/roles" className="text-xs font-semibold text-[#5B4FE9] hover:underline inline-flex items-center gap-1">
                     <ShieldCheck size={13} /> Inspect RBAC Roles
                   </Link>
                 </div>
-                <p className="text-sm font-semibold text-gray-900">
+                <p className="text-sm font-semibold text-[#14171F]">
                   {infrastructure?.table_count ?? 0} Database Tables Active
                 </p>
-                <p className="text-xs text-gray-500 leading-relaxed">
+                <p className="text-xs text-[#8C93A3] leading-relaxed">
                   {infrastructure?.table_names.join(", ") || "Unavailable"}
                 </p>
               </div>

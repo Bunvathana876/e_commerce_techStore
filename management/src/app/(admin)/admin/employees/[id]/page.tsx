@@ -146,7 +146,7 @@ export default function EmployeeDetailPage() {
 
   if (loading) {
     return (
-      <div className="py-24 flex flex-col items-center justify-center text-[#7699F0]">
+      <div className="py-24 flex flex-col items-center justify-center text-[#5B4FE9]">
         <Loader2 size={36} className="animate-spin mb-3" />
         <p className="text-sm font-medium text-gray-600">
           Loading team member details from PostgreSQL...
@@ -161,13 +161,13 @@ export default function EmployeeDetailPage() {
         <div className="w-14 h-14 bg-red-50 text-red-600 rounded-2xl flex items-center justify-center mx-auto">
           <AlertCircle size={28} />
         </div>
-        <h2 className="text-xl font-bold text-gray-900">Employee Not Found</h2>
-        <p className="text-sm text-gray-500">
+        <h2 className="text-xl font-bold text-[#14171F]">Employee Not Found</h2>
+        <p className="text-sm text-[#8C93A3]">
           User #{id} was not found in PostgreSQL database.
         </p>
         <Link
           href="/admin/employees"
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#7699F0] text-white rounded-xl text-sm font-semibold hover:bg-blue-600 transition"
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#5B4FE9] text-white rounded-xl text-sm font-semibold hover:bg-[#4E43DC] transition"
         >
           <ArrowLeft size={16} /> Back to Employees
         </Link>
@@ -187,10 +187,10 @@ export default function EmployeeDetailPage() {
             <ArrowLeft size={18} />
           </Link>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">
+            <h1 className="text-2xl font-bold text-[#14171F]">
               {isEditing ? "Edit Team Member" : employee.name}
             </h1>
-            <p className="text-sm text-gray-500 mt-0.5">PostgreSQL Staff #{employee.id}</p>
+            <p className="text-sm text-[#8C93A3] mt-0.5">PostgreSQL Staff #{employee.id}</p>
           </div>
         </div>
 
@@ -230,7 +230,7 @@ export default function EmployeeDetailPage() {
               <button
                 onClick={handleSave}
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#7699F0] rounded-xl hover:bg-blue-600 disabled:opacity-50 transition"
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#5B4FE9] rounded-xl hover:bg-[#4E43DC] disabled:opacity-50 transition"
               >
                 {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
                 Save Changes
@@ -259,13 +259,13 @@ export default function EmployeeDetailPage() {
       )}
 
       {/* Profile Card */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+      <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-6">
         <div className="flex items-center gap-5">
-          <div className="w-16 h-16 rounded-full bg-blue-100 text-[#7699F0] flex items-center justify-center font-bold text-xl border-2 border-white shadow-sm">
+          <div className="w-16 h-16 rounded-full bg-[#E8E6FF] text-[#5B4FE9] flex items-center justify-center font-bold text-xl border-2 border-white shadow-sm">
             {employee.name.charAt(0).toUpperCase()}
           </div>
           <div>
-            <h2 className="text-xl font-bold text-gray-900">{employee.name}</h2>
+            <h2 className="text-xl font-bold text-[#14171F]">{employee.name}</h2>
             <div className="flex items-center gap-2 mt-1">
               <span className="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-violet-50 text-violet-700 uppercase">
                 {employee.role}
@@ -290,8 +290,8 @@ export default function EmployeeDetailPage() {
       </div>
 
       {/* Details or Edit Form */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-6">
-        <h2 className="font-semibold text-gray-900">Member Information</h2>
+      <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-6 space-y-6">
+        <h2 className="font-semibold text-[#14171F]">Member Information</h2>
 
         {isEditing ? (
           <form onSubmit={handleSave} className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -305,7 +305,7 @@ export default function EmployeeDetailPage() {
                 value={form.name}
                 onChange={handleChange}
                 required
-                className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+                className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
               />
             </div>
 
@@ -319,7 +319,7 @@ export default function EmployeeDetailPage() {
                 value={form.email}
                 onChange={handleChange}
                 required
-                className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+                className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
               />
             </div>
 
@@ -333,7 +333,7 @@ export default function EmployeeDetailPage() {
                 value={form.phone}
                 onChange={handleChange}
                 placeholder="+855..."
-                className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+                className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
               />
             </div>
 
@@ -345,7 +345,7 @@ export default function EmployeeDetailPage() {
                 name="role"
                 value={form.role}
                 onChange={handleChange}
-                className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+                className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
               >
                 <option value="seller">Seller / Staff</option>
                 <option value="admin">Admin</option>
@@ -360,7 +360,7 @@ export default function EmployeeDetailPage() {
                 name="is_active"
                 value={form.is_active ? "true" : "false"}
                 onChange={handleChange}
-                className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+                className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
               >
                 <option value="true">Active (Access Enabled)</option>
                 <option value="false">Inactive (Disabled)</option>
@@ -371,15 +371,15 @@ export default function EmployeeDetailPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div className="space-y-1">
               <p className="text-xs text-gray-400">Email Address</p>
-              <p className="text-sm font-semibold text-gray-900 flex items-center gap-2">
-                <Mail size={15} className="text-[#7699F0]" />
+              <p className="text-sm font-semibold text-[#14171F] flex items-center gap-2">
+                <Mail size={15} className="text-[#5B4FE9]" />
                 {employee.email}
               </p>
             </div>
 
             <div className="space-y-1">
               <p className="text-xs text-gray-400">Phone</p>
-              <p className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+              <p className="text-sm font-semibold text-[#14171F] flex items-center gap-2">
                 <Phone size={15} className="text-emerald-500" />
                 {employee.phone || "Not provided"}
               </p>
@@ -387,7 +387,7 @@ export default function EmployeeDetailPage() {
 
             <div className="space-y-1">
               <p className="text-xs text-gray-400">Role in Store</p>
-              <p className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+              <p className="text-sm font-semibold text-[#14171F] flex items-center gap-2">
                 <Shield size={15} className="text-violet-500" />
                 {employee.role.toUpperCase()}
               </p>
@@ -395,7 +395,7 @@ export default function EmployeeDetailPage() {
 
             <div className="space-y-1">
               <p className="text-xs text-gray-400">Joined Date</p>
-              <p className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+              <p className="text-sm font-semibold text-[#14171F] flex items-center gap-2">
                 <Calendar size={15} className="text-purple-500" />
                 {new Date(employee.created_at).toLocaleDateString()}
               </p>
@@ -413,14 +413,14 @@ export default function EmployeeDetailPage() {
                 <AlertTriangle size={20} />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-gray-900">Remove Team Member</h3>
-                <p className="text-xs text-gray-500">This action is permanent.</p>
+                <h3 className="text-lg font-bold text-[#14171F]">Remove Team Member</h3>
+                <p className="text-xs text-[#8C93A3]">This action is permanent.</p>
               </div>
             </div>
 
             <p className="text-sm text-gray-600">
               Are you sure you want to permanently remove{" "}
-              <span className="font-semibold text-gray-900">{employee.name}</span> (ID: #{employee.id}) from PostgreSQL?
+              <span className="font-semibold text-[#14171F]">{employee.name}</span> (ID: #{employee.id}) from PostgreSQL?
             </p>
 
             <div className="flex items-center justify-end gap-3 pt-2">

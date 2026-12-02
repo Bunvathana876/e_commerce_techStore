@@ -112,9 +112,9 @@ export default function OrdersPage() {
       case "pending":
         return "bg-amber-50 text-amber-700 border-amber-200";
       case "processing":
-        return "bg-blue-50 text-blue-700 border-blue-200";
+        return "bg-[#F1F0FF] text-blue-700 border-blue-200";
       case "shipped":
-        return "bg-indigo-50 text-indigo-700 border-indigo-200";
+        return "bg-[#F1F0FF] text-[#4E43DC] border-indigo-200";
       case "cancelled":
         return "bg-rose-50 text-rose-700 border-rose-200";
       default:
@@ -135,8 +135,8 @@ export default function OrdersPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Orders Management</h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <h1 className="text-2xl font-bold text-[#14171F]">Orders Management</h1>
+          <p className="text-sm text-[#8C93A3] mt-1">
             Real-time orders synced directly from PostgreSQL
           </p>
         </div>
@@ -145,7 +145,7 @@ export default function OrdersPage() {
           disabled={loading}
           className="p-2.5 rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 transition self-start sm:self-auto flex items-center gap-2 text-sm font-medium shadow-sm"
         >
-          <RefreshCw size={16} className={loading ? "animate-spin text-[#7699F0]" : ""} />
+          <RefreshCw size={16} className={loading ? "animate-spin text-[#5B4FE9]" : ""} />
           Refresh
         </button>
       </div>
@@ -155,9 +155,9 @@ export default function OrdersPage() {
         <div className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm flex items-center justify-between">
           <div>
             <p className="text-xs font-medium text-gray-400 uppercase tracking-wider">Total Orders</p>
-            <p className="text-2xl font-bold text-gray-900 mt-1">{orders.length}</p>
+            <p className="text-2xl font-bold text-[#14171F] mt-1">{orders.length}</p>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#7699F0] flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-[#F1F0FF] text-[#5B4FE9] flex items-center justify-center">
             <ShoppingBag size={20} />
           </div>
         </div>
@@ -185,7 +185,7 @@ export default function OrdersPage() {
         <div className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm flex items-center justify-between">
           <div>
             <p className="text-xs font-medium text-gray-400 uppercase tracking-wider">Total Revenue</p>
-            <p className="text-2xl font-bold text-gray-900 mt-1">${totalRevenue.toFixed(2)}</p>
+            <p className="text-2xl font-bold text-[#14171F] mt-1">${totalRevenue.toFixed(2)}</p>
           </div>
           <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
             <DollarSign size={20} />
@@ -194,7 +194,7 @@ export default function OrdersPage() {
       </div>
 
       {/* Search + Filters */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 space-y-4">
+      <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-4 space-y-4">
         <div className="relative">
           <Search
             className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
@@ -205,7 +205,7 @@ export default function OrdersPage() {
             placeholder="Search by Order ID (#ORD-1), customer name, email, or address..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-11 pr-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0] transition"
+            className="w-full pl-11 pr-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9] transition"
           />
         </div>
 
@@ -216,7 +216,7 @@ export default function OrdersPage() {
               onClick={() => setStatusFilter(status)}
               className={`px-3.5 py-1.5 text-xs font-semibold rounded-xl transition-all capitalize ${
                 statusFilter === status
-                  ? "bg-[#7699F0] text-white shadow-sm"
+                  ? "bg-[#5B4FE9] text-white shadow-sm"
                   : "bg-gray-50 text-gray-600 hover:bg-gray-100 border border-transparent"
               }`}
             >
@@ -232,17 +232,17 @@ export default function OrdersPage() {
       </div>
 
       {/* Orders Table */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] overflow-hidden">
         {loading ? (
           <div className="py-20 text-center">
-            <div className="w-8 h-8 border-3 border-[#7699F0] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-            <p className="text-sm text-gray-500">Loading orders from PostgreSQL...</p>
+            <div className="w-8 h-8 border-3 border-[#5B4FE9] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+            <p className="text-sm text-[#8C93A3]">Loading orders from PostgreSQL...</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-gray-500 bg-gray-50/70 border-b border-gray-100">
+                <tr className="text-left text-[#8C93A3] bg-[#F8F9FB] border-b border-[#ECEDF2]">
                   <th className="font-medium px-6 py-4">Order ID</th>
                   <th className="font-medium px-6 py-4">Customer</th>
                   <th className="font-medium px-6 py-4">Items / Products</th>
@@ -252,7 +252,7 @@ export default function OrdersPage() {
                   <th className="font-medium px-6 py-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-[#F0F1F5]">
                 {filtered.map((order) => {
                   const totalNum =
                     typeof order.total === "number"
@@ -276,7 +276,7 @@ export default function OrdersPage() {
                       <td className="px-6 py-4">
                         <Link
                           href={`/admin/orders/${order.id}`}
-                          className="font-bold text-[#7699F0] hover:underline flex items-center gap-1.5"
+                          className="font-bold text-[#5B4FE9] hover:underline flex items-center gap-1.5"
                         >
                           #ORD-{order.id}
                         </Link>
@@ -288,7 +288,7 @@ export default function OrdersPage() {
                             {order.user?.name ? order.user.name.charAt(0) : `U`}
                           </div>
                           <div className="min-w-0">
-                            <p className="font-medium text-gray-900 truncate">
+                            <p className="font-medium text-[#14171F] truncate">
                               {order.user?.name || `Customer #${order.user_id}`}
                             </p>
                             <p className="text-xs text-gray-400 truncate">
@@ -308,7 +308,7 @@ export default function OrdersPage() {
                         )}
                       </td>
                       <td className="px-6 py-4">
-                        <p className="font-bold text-gray-900">${totalNum.toFixed(2)}</p>
+                        <p className="font-bold text-[#14171F]">${totalNum.toFixed(2)}</p>
                         {order.coupon_code && (
                           <span className="inline-block text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200 mt-0.5">
                             🏷️ {order.coupon_code}
@@ -351,7 +351,7 @@ export default function OrdersPage() {
                         <div className="flex items-center justify-end gap-1.5">
                           <Link
                             href={`/admin/orders/${order.id}`}
-                            className="p-2 rounded-lg text-gray-400 hover:text-[#7699F0] hover:bg-blue-50 transition"
+                            className="p-2 rounded-lg text-gray-400 hover:text-[#5B4FE9] hover:bg-[#F1F0FF] transition"
                             title="View Order Details"
                           >
                             <Eye size={16} />
@@ -397,8 +397,8 @@ export default function OrdersPage() {
               <AlertCircle size={24} />
             </div>
             <div className="text-center">
-              <h3 className="text-lg font-bold text-gray-900">Delete Order #{deleteModalId}?</h3>
-              <p className="text-sm text-gray-500 mt-1">
+              <h3 className="text-lg font-bold text-[#14171F]">Delete Order #{deleteModalId}?</h3>
+              <p className="text-sm text-[#8C93A3] mt-1">
                 Are you sure you want to delete this order from the database? This action cannot be undone.
               </p>
             </div>

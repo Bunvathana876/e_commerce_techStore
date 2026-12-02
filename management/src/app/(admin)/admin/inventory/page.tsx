@@ -342,7 +342,7 @@ export default function InventoryPage() {
           <button
             type="button"
             onClick={() => void loadAll()}
-            className="inline-flex items-center gap-2 px-3.5 py-2 bg-slate-900 text-white rounded-xl text-sm font-medium hover:bg-slate-800 cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#5B4FE9] hover:bg-[#4E43DC] text-white rounded-[11px] text-sm font-medium hover:bg-slate-800 cursor-pointer"
           >
             <RefreshCw size={15} className={loading ? "animate-spin" : ""} />
             Refresh
@@ -362,7 +362,7 @@ export default function InventoryPage() {
         </div>
         <div className="bg-white rounded-2xl border border-slate-200 p-5">
           <p className="text-xs font-medium text-slate-500">Open Purchase Orders</p>
-          <p className="text-2xl font-bold text-blue-600 mt-1">
+          <p className="text-2xl font-bold text-[#5B4FE9] mt-1">
             {
               purchaseOrders.filter((p) =>
                 ["draft", "ordered", "partially_received"].includes(p.status)
@@ -426,7 +426,7 @@ export default function InventoryPage() {
               onClick={() => setActiveTab(t.id)}
               className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${
                 activeTab === t.id
-                  ? "bg-blue-600 text-white"
+                  ? "bg-[#5B4FE9] text-white"
                   : "text-slate-600 hover:bg-slate-100"
               }`}
             >
@@ -452,7 +452,7 @@ export default function InventoryPage() {
                 required
                 value={adjForm.warehouse_id}
                 onChange={(e) => setAdjForm({ ...adjForm, warehouse_id: e.target.value })}
-                className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                className="px-3 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
               >
                 <option value="">Select Warehouse</option>
                 {warehouses.map((w) => (
@@ -465,7 +465,7 @@ export default function InventoryPage() {
                 required
                 value={adjForm.product_id}
                 onChange={(e) => setAdjForm({ ...adjForm, product_id: e.target.value })}
-                className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm lg:col-span-2"
+                className="px-3 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm lg:col-span-2"
               >
                 <option value="">Select Product</option>
                 {products.map((p) => (
@@ -480,7 +480,7 @@ export default function InventoryPage() {
                 value={adjForm.quantity_delta}
                 onChange={(e) => setAdjForm({ ...adjForm, quantity_delta: e.target.value })}
                 placeholder="Delta (+10 / -2)"
-                className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                className="px-3 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
               />
               <input
                 type="text"
@@ -489,12 +489,12 @@ export default function InventoryPage() {
                 value={adjForm.reason}
                 onChange={(e) => setAdjForm({ ...adjForm, reason: e.target.value })}
                 placeholder="Audit reason (required)"
-                className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                className="px-3 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
               />
               <button
                 type="submit"
                 disabled={submittingAdj}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2 bg-[#5B4FE9] hover:bg-[#4E43DC] text-white rounded-xl text-sm font-semibold disabled:opacity-50 cursor-pointer"
               >
                 {submittingAdj ? "Posting..." : "Post Adjustment"}
               </button>
@@ -509,13 +509,13 @@ export default function InventoryPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Filter by product or warehouse..."
-                className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                className="w-full pl-10 pr-4 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
               />
             </div>
             <select
               value={warehouseFilter}
               onChange={(e) => setWarehouseFilter(e.target.value)}
-              className="px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+              className="px-3.5 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
             >
               <option value="">All Warehouses</option>
               {warehouses.map((w) => (
@@ -544,9 +544,9 @@ export default function InventoryPage() {
                       <th className="px-5 py-3.5 text-right">Ledger</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[#F0F1F5]">
                     {filteredStocks.map((row) => (
-                      <tr key={row.id} className="hover:bg-slate-50/70">
+                      <tr key={row.id} className="hover:bg-[#F8F9FB]">
                         <td className="px-5 py-3.5">
                           <span className="font-mono text-xs font-semibold text-slate-900">
                             {row.warehouse_code}
@@ -556,7 +556,7 @@ export default function InventoryPage() {
                         <td className="px-5 py-3.5 font-medium text-slate-900">
                           <Link
                             href={`/admin/inventory/${row.product_id}`}
-                            className="text-blue-600 hover:underline"
+                            className="text-[#5B4FE9] hover:underline"
                           >
                             {row.product_name}
                           </Link>
@@ -573,7 +573,7 @@ export default function InventoryPage() {
                         <td className="px-5 py-3.5 text-right">
                           <Link
                             href={`/admin/inventory/${row.product_id}`}
-                            className="text-xs font-semibold text-blue-600 hover:underline"
+                            className="text-xs font-semibold text-[#5B4FE9] hover:underline"
                           >
                             Product Audit →
                           </Link>
@@ -604,7 +604,7 @@ export default function InventoryPage() {
                 value={whForm.code}
                 onChange={(e) => setWhForm({ ...whForm, code: e.target.value })}
                 placeholder="Code (e.g. WH-EAST)"
-                className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono"
+                className="px-3 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm font-mono"
               />
               <input
                 type="text"
@@ -613,21 +613,21 @@ export default function InventoryPage() {
                 value={whForm.name}
                 onChange={(e) => setWhForm({ ...whForm, name: e.target.value })}
                 placeholder="Warehouse Name"
-                className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                className="px-3 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
               />
               <input
                 type="text"
                 value={whForm.location}
                 onChange={(e) => setWhForm({ ...whForm, location: e.target.value })}
                 placeholder="City / Zone"
-                className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                className="px-3 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
               />
               <input
                 type="text"
                 value={whForm.contact_name}
                 onChange={(e) => setWhForm({ ...whForm, contact_name: e.target.value })}
                 placeholder="Manager Name"
-                className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                className="px-3 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
               />
               <label className="flex items-center gap-2 text-xs font-medium text-slate-700 px-2">
                 <input
@@ -640,7 +640,7 @@ export default function InventoryPage() {
               <button
                 type="submit"
                 disabled={submittingWh}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-[#5B4FE9] hover:bg-[#4E43DC] text-white rounded-xl text-sm font-semibold cursor-pointer"
               >
                 <Plus size={15} />
                 {submittingWh ? "Creating..." : "Add Warehouse"}
@@ -652,7 +652,7 @@ export default function InventoryPage() {
             {warehouses.map((w) => (
               <div key={w.id} className="bg-white rounded-2xl border border-slate-200 p-5 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full">
+                  <span className="font-mono text-xs font-bold text-blue-700 bg-[#F1F0FF] px-2.5 py-0.5 rounded-full">
                     {w.code}
                   </span>
                   {w.is_default && (
@@ -688,7 +688,7 @@ export default function InventoryPage() {
                 required
                 value={poForm.supplier_id}
                 onChange={(e) => setPoForm({ ...poForm, supplier_id: e.target.value })}
-                className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                className="px-3 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
               >
                 <option value="">Select Supplier</option>
                 {suppliers.map((s) => (
@@ -701,7 +701,7 @@ export default function InventoryPage() {
                 required
                 value={poForm.warehouse_id}
                 onChange={(e) => setPoForm({ ...poForm, warehouse_id: e.target.value })}
-                className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                className="px-3 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
               >
                 <option value="">Destination Warehouse</option>
                 {warehouses.map((w) => (
@@ -714,7 +714,7 @@ export default function InventoryPage() {
                 required
                 value={poForm.product_id}
                 onChange={(e) => setPoForm({ ...poForm, product_id: e.target.value })}
-                className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                className="px-3 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
               >
                 <option value="">Select Product</option>
                 {products.map((p) => (
@@ -730,7 +730,7 @@ export default function InventoryPage() {
                 value={poForm.quantity_ordered}
                 onChange={(e) => setPoForm({ ...poForm, quantity_ordered: e.target.value })}
                 placeholder="Qty"
-                className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                className="px-3 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
               />
               <input
                 type="number"
@@ -740,12 +740,12 @@ export default function InventoryPage() {
                 value={poForm.unit_cost}
                 onChange={(e) => setPoForm({ ...poForm, unit_cost: e.target.value })}
                 placeholder="Unit Cost ($)"
-                className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                className="px-3 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
               />
               <button
                 type="submit"
                 disabled={submittingPo}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold cursor-pointer"
+                className="px-4 py-2 bg-[#5B4FE9] hover:bg-[#4E43DC] text-white rounded-xl text-sm font-semibold cursor-pointer"
               >
                 {submittingPo ? "Creating PO..." : "Create PO"}
               </button>
@@ -771,7 +771,7 @@ export default function InventoryPage() {
                       <th className="px-5 py-3.5 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[#F0F1F5]">
                     {purchaseOrders.map((po) => (
                       <tr key={po.id}>
                         <td className="px-5 py-3.5 font-mono text-xs font-semibold text-slate-900">
@@ -848,7 +848,7 @@ export default function InventoryPage() {
                 onChange={(e) =>
                   setTransferForm({ ...transferForm, source_warehouse_id: e.target.value })
                 }
-                className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                className="px-3 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
               >
                 <option value="">Source Warehouse</option>
                 {warehouses.map((w) => (
@@ -866,7 +866,7 @@ export default function InventoryPage() {
                     destination_warehouse_id: e.target.value,
                   })
                 }
-                className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                className="px-3 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
               >
                 <option value="">Destination Warehouse</option>
                 {warehouses.map((w) => (
@@ -881,7 +881,7 @@ export default function InventoryPage() {
                 onChange={(e) =>
                   setTransferForm({ ...transferForm, product_id: e.target.value })
                 }
-                className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                className="px-3 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
               >
                 <option value="">Select Product</option>
                 {products.map((p) => (
@@ -899,12 +899,12 @@ export default function InventoryPage() {
                   setTransferForm({ ...transferForm, quantity: e.target.value })
                 }
                 placeholder="Qty"
-                className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                className="px-3 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
               />
               <button
                 type="submit"
                 disabled={submittingTransfer}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold cursor-pointer"
+                className="px-4 py-2 bg-[#5B4FE9] hover:bg-[#4E43DC] text-white rounded-xl text-sm font-semibold cursor-pointer"
               >
                 {submittingTransfer ? "Creating..." : "Create Transfer"}
               </button>
@@ -928,7 +928,7 @@ export default function InventoryPage() {
                       <th className="px-5 py-3.5 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[#F0F1F5]">
                     {transfers.map((tr) => (
                       <tr key={tr.id}>
                         <td className="px-5 py-3.5 font-mono text-xs font-semibold text-slate-900">
@@ -949,7 +949,7 @@ export default function InventoryPage() {
                             <button
                               type="button"
                               onClick={() => void handleTransferAction(tr.id, "dispatch")}
-                              className="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold cursor-pointer"
+                              className="px-2.5 py-1 bg-[#5B4FE9] hover:bg-[#4E43DC] text-white rounded-lg text-xs font-semibold cursor-pointer"
                             >
                               Dispatch
                             </button>
@@ -998,7 +998,7 @@ export default function InventoryPage() {
             <select
               value={ledgerTypeFilter}
               onChange={(e) => setLedgerTypeFilter(e.target.value)}
-              className="px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+              className="px-3.5 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
             >
               <option value="">All Entry Types</option>
               <option value="opening_balance">Opening Balance</option>
@@ -1020,7 +1020,7 @@ export default function InventoryPage() {
                 No double-entry inventory journal postings recorded yet.
               </div>
             ) : (
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-[#F0F1F5]">
                 {ledgerEntries.map((entry) => (
                   <div key={entry.id} className="p-5 space-y-3">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -1028,7 +1028,7 @@ export default function InventoryPage() {
                         <span className="font-mono text-xs font-bold text-slate-900">
                           {entry.entry_number}
                         </span>
-                        <span className="ml-2 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 capitalize">
+                        <span className="ml-2 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#F1F0FF] text-blue-700 capitalize">
                           {entry.entry_type.replaceAll("_", " ")}
                         </span>
                         {entry.reason && (

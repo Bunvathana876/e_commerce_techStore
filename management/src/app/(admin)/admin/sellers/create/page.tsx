@@ -62,8 +62,8 @@ export default function CreateSellerPage() {
           <Lock size={36} className="text-red-400" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Access Denied</h1>
-          <p className="text-gray-500 mt-2">
+          <h1 className="text-2xl font-bold text-[#14171F]">Access Denied</h1>
+          <p className="text-[#8C93A3] mt-2">
             Only <strong>Super Admin</strong> or <strong>Admin</strong> can
             create new seller accounts.
           </p>
@@ -158,8 +158,8 @@ export default function CreateSellerPage() {
         <div className="w-20 h-20 rounded-full bg-emerald-50 flex items-center justify-center mx-auto animate-bounce-once">
           <CheckCircle size={40} className="text-emerald-500" />
         </div>
-        <h2 className="text-2xl font-bold text-gray-900">Seller Created in PostgreSQL!</h2>
-        <p className="text-gray-500">
+        <h2 className="text-2xl font-bold text-[#14171F]">Seller Created in PostgreSQL!</h2>
+        <p className="text-[#8C93A3]">
           <strong>{form.storeName}</strong> has been registered successfully in database.
           Redirecting to sellers list…
         </p>
@@ -180,15 +180,15 @@ export default function CreateSellerPage() {
           </Link>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-bold text-gray-900">
+              <h1 className="text-2xl font-bold text-[#14171F]">
                 Add New Seller
               </h1>
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium bg-blue-50 text-[#7699F0] rounded-lg">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium bg-[#F1F0FF] text-[#5B4FE9] rounded-lg">
                 <Shield size={11} />
                 Admin Only
               </span>
             </div>
-            <p className="text-sm text-gray-500 mt-0.5">
+            <p className="text-sm text-[#8C93A3] mt-0.5">
               Create a new seller account and store profile
             </p>
           </div>
@@ -198,7 +198,7 @@ export default function CreateSellerPage() {
           form="create-seller-form"
           type="submit"
           disabled={saving}
-          className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#7699F0] rounded-xl hover:bg-blue-600 disabled:opacity-60 transition shadow-sm"
+          className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#5B4FE9] rounded-xl hover:bg-[#4E43DC] disabled:opacity-60 transition shadow-sm"
         >
           <Save size={16} />
           {saving ? "Creating…" : "Create Seller"}
@@ -220,12 +220,12 @@ export default function CreateSellerPage() {
 
       <form id="create-seller-form" onSubmit={handleSubmit} className="space-y-6">
         {/* ── Store Information ──────────────────────────────────────────── */}
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+        <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-6">
           <div className="flex items-center gap-2 mb-5">
-            <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center">
-              <Store size={16} className="text-[#7699F0]" />
+            <div className="w-8 h-8 rounded-lg bg-[#F1F0FF] flex items-center justify-center">
+              <Store size={16} className="text-[#5B4FE9]" />
             </div>
-            <h2 className="font-semibold text-gray-900">Store Information</h2>
+            <h2 className="font-semibold text-[#14171F]">Store Information</h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -238,7 +238,7 @@ export default function CreateSellerPage() {
                 value={form.storeName}
                 onChange={handleChange}
                 placeholder="e.g. TechHub Cambodia"
-                className={`w-full px-4 py-2.5 text-sm bg-gray-50 border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0] transition ${
+                className={`w-full px-4 py-2.5 text-sm bg-gray-50 border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9] transition ${
                   errors.storeName ? "border-red-300 bg-red-50" : "border-gray-200"
                 }`}
               />
@@ -255,7 +255,7 @@ export default function CreateSellerPage() {
                 name="status"
                 value={form.status}
                 onChange={handleChange}
-                className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+                className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
               >
                 <option value="Pending">Pending Review</option>
                 <option value="Active">Active</option>
@@ -273,7 +273,7 @@ export default function CreateSellerPage() {
                 value={form.logo}
                 onChange={handleChange}
                 placeholder="https://..."
-                className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0] transition"
+                className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9] transition"
               />
             </div>
 
@@ -287,7 +287,7 @@ export default function CreateSellerPage() {
                 value={form.address}
                 onChange={handleChange}
                 placeholder="Street, City, Province"
-                className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0] transition"
+                className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9] transition"
               />
             </div>
 
@@ -302,19 +302,19 @@ export default function CreateSellerPage() {
                 onChange={handleChange}
                 rows={3}
                 placeholder="Brief description of the store and products offered…"
-                className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0] resize-none transition"
+                className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9] resize-none transition"
               />
             </div>
           </div>
         </div>
 
         {/* ── Owner / Account ──────────────────────────────────────────────── */}
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+        <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-6">
           <div className="flex items-center gap-2 mb-5">
             <div className="w-8 h-8 rounded-lg bg-violet-50 flex items-center justify-center">
               <User size={16} className="text-violet-600" />
             </div>
-            <h2 className="font-semibold text-gray-900">
+            <h2 className="font-semibold text-[#14171F]">
               Owner & Account Details
             </h2>
           </div>
@@ -334,7 +334,7 @@ export default function CreateSellerPage() {
                   value={form.ownerName}
                   onChange={handleChange}
                   placeholder="Full name"
-                  className={`w-full pl-10 pr-4 py-2.5 text-sm bg-gray-50 border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0] transition ${
+                  className={`w-full pl-10 pr-4 py-2.5 text-sm bg-gray-50 border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9] transition ${
                     errors.ownerName ? "border-red-300 bg-red-50" : "border-gray-200"
                   }`}
                 />
@@ -358,7 +358,7 @@ export default function CreateSellerPage() {
                   value={form.phone}
                   onChange={handleChange}
                   placeholder="+855 12 345 678"
-                  className={`w-full pl-10 pr-4 py-2.5 text-sm bg-gray-50 border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0] transition ${
+                  className={`w-full pl-10 pr-4 py-2.5 text-sm bg-gray-50 border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9] transition ${
                     errors.phone ? "border-red-300 bg-red-50" : "border-gray-200"
                   }`}
                 />
@@ -383,7 +383,7 @@ export default function CreateSellerPage() {
                   value={form.email}
                   onChange={handleChange}
                   placeholder="seller@example.com"
-                  className={`w-full pl-10 pr-4 py-2.5 text-sm bg-gray-50 border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0] transition ${
+                  className={`w-full pl-10 pr-4 py-2.5 text-sm bg-gray-50 border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9] transition ${
                     errors.email ? "border-red-300 bg-red-50" : "border-gray-200"
                   }`}
                 />
@@ -403,7 +403,7 @@ export default function CreateSellerPage() {
                 value={form.password}
                 onChange={handleChange}
                 placeholder="Min 6 characters"
-                className={`w-full px-4 py-2.5 text-sm bg-gray-50 border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0] transition ${
+                className={`w-full px-4 py-2.5 text-sm bg-gray-50 border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9] transition ${
                   errors.password ? "border-red-300 bg-red-50" : "border-gray-200"
                 }`}
               />
@@ -422,7 +422,7 @@ export default function CreateSellerPage() {
                 value={form.confirmPassword}
                 onChange={handleChange}
                 placeholder="Repeat password"
-                className={`w-full px-4 py-2.5 text-sm bg-gray-50 border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0] transition ${
+                className={`w-full px-4 py-2.5 text-sm bg-gray-50 border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9] transition ${
                   errors.confirmPassword ? "border-red-300 bg-red-50" : "border-gray-200"
                 }`}
               />
@@ -436,10 +436,10 @@ export default function CreateSellerPage() {
         </div>
 
         {/* ── Admin-only notice ─────────────────────────────────────────────── */}
-        <div className="flex items-start gap-3 p-4 bg-blue-50 border border-blue-100 rounded-2xl text-sm">
-          <Shield size={16} className="mt-0.5 flex-shrink-0 text-[#7699F0]" />
+        <div className="flex items-start gap-3 p-4 bg-[#F1F0FF] border border-blue-100 rounded-2xl text-sm">
+          <Shield size={16} className="mt-0.5 flex-shrink-0 text-[#5B4FE9]" />
           <div>
-            <p className="font-semibold text-[#7699F0]">Admin Action</p>
+            <p className="font-semibold text-[#5B4FE9]">Admin Action</p>
             <p className="text-blue-700 mt-0.5">
               You are creating this seller as{" "}
               <strong>{currentUser?.name ?? "Admin"}</strong> (
@@ -460,7 +460,7 @@ export default function CreateSellerPage() {
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-semibold text-white bg-[#7699F0] rounded-xl hover:bg-blue-600 disabled:opacity-60 transition shadow-sm"
+            className="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-semibold text-white bg-[#5B4FE9] rounded-xl hover:bg-[#4E43DC] disabled:opacity-60 transition shadow-sm"
           >
             <Save size={16} />
             {saving ? "Creating Seller…" : "Create Seller"}

@@ -117,7 +117,7 @@ export default function ProductInventoryAuditPage() {
         <>
           <div className="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold text-blue-600 uppercase">
+              <p className="text-xs font-semibold text-[#5B4FE9] uppercase">
                 SKU #{product.id}
               </p>
               <h1 className="text-2xl font-bold text-slate-900 mt-0.5">{product.name}</h1>
@@ -175,7 +175,7 @@ export default function ProductInventoryAuditPage() {
                 required
                 value={adjForm.warehouse_id}
                 onChange={(e) => setAdjForm({ ...adjForm, warehouse_id: e.target.value })}
-                className="px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                className="px-3.5 py-2.5 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
               >
                 {warehouses.map((w) => (
                   <option key={w.id} value={w.id}>
@@ -189,7 +189,7 @@ export default function ProductInventoryAuditPage() {
                 value={adjForm.quantity_delta}
                 onChange={(e) => setAdjForm({ ...adjForm, quantity_delta: e.target.value })}
                 placeholder="Delta (+5 or -3)"
-                className="px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                className="px-3.5 py-2.5 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
               />
               <input
                 type="number"
@@ -198,7 +198,7 @@ export default function ProductInventoryAuditPage() {
                 value={adjForm.unit_cost}
                 onChange={(e) => setAdjForm({ ...adjForm, unit_cost: e.target.value })}
                 placeholder="Unit cost ($)"
-                className="px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                className="px-3.5 py-2.5 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
               />
               <input
                 type="text"
@@ -207,12 +207,12 @@ export default function ProductInventoryAuditPage() {
                 value={adjForm.reason}
                 onChange={(e) => setAdjForm({ ...adjForm, reason: e.target.value })}
                 placeholder="Cycle count / shrinkage reason"
-                className="px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                className="px-3.5 py-2.5 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
               />
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold cursor-pointer disabled:opacity-60"
+                className="px-4 py-2.5 bg-[#5B4FE9] hover:bg-[#4E43DC] text-white rounded-xl text-sm font-semibold cursor-pointer disabled:opacity-60"
               >
                 {submitting ? "Posting..." : "Post Adjustment"}
               </button>
@@ -222,7 +222,7 @@ export default function ProductInventoryAuditPage() {
           {/* SKU Ledger History */}
           <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
             <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-2">
-              <BookOpen size={17} className="text-blue-600" />
+              <BookOpen size={17} className="text-[#5B4FE9]" />
               <h2 className="font-bold text-slate-900">SKU Journal History</h2>
             </div>
             {ledger.length === 0 ? (
@@ -230,7 +230,7 @@ export default function ProductInventoryAuditPage() {
                 No ledger entries recorded for this SKU yet.
               </div>
             ) : (
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-[#F0F1F5]">
                 {ledger.map((entry) => (
                   <div key={entry.id} className="p-5 space-y-2">
                     <div className="flex items-center justify-between text-xs">
@@ -248,7 +248,7 @@ export default function ProductInventoryAuditPage() {
                       {entry.lines.map((line) => (
                         <div
                           key={line.id}
-                          className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 text-xs flex items-center justify-between"
+                          className="p-2.5 rounded-xl bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white/70 text-xs flex items-center justify-between"
                         >
                           <div>
                             <span className="font-mono text-slate-800">{line.account_type}</span>

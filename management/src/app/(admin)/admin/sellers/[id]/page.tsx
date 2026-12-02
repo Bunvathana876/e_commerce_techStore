@@ -224,8 +224,8 @@ export default function SellerDetailPage() {
   if (loading) {
     return (
       <div className="max-w-5xl mx-auto py-20 text-center space-y-4">
-        <RefreshCw size={36} className="animate-spin text-[#7699F0] mx-auto" />
-        <p className="text-gray-500 text-sm">Loading seller data from PostgreSQL...</p>
+        <RefreshCw size={36} className="animate-spin text-[#5B4FE9] mx-auto" />
+        <p className="text-[#8C93A3] text-sm">Loading seller data from PostgreSQL...</p>
       </div>
     );
   }
@@ -236,8 +236,8 @@ export default function SellerDetailPage() {
         <div className="w-16 h-16 rounded-2xl bg-red-50 text-red-500 flex items-center justify-center mx-auto">
           <AlertTriangle size={32} />
         </div>
-        <h2 className="text-xl font-bold text-gray-900">Seller Not Found</h2>
-        <p className="text-sm text-gray-500">{error}</p>
+        <h2 className="text-xl font-bold text-[#14171F]">Seller Not Found</h2>
+        <p className="text-sm text-[#8C93A3]">{error}</p>
         <Link
           href="/admin/sellers"
           className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition"
@@ -284,7 +284,7 @@ export default function SellerDetailPage() {
           </Link>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-2xl font-bold text-gray-900">
+              <h1 className="text-2xl font-bold text-[#14171F]">
                 {isEditing ? "Edit Seller Profile" : seller?.name}
               </h1>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full">
@@ -292,18 +292,18 @@ export default function SellerDetailPage() {
                 Live PostgreSQL
               </span>
               {isAdmin ? (
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium bg-blue-50 text-[#7699F0] rounded-lg">
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium bg-[#F1F0FF] text-[#5B4FE9] rounded-lg">
                   <Shield size={11} />
                   Admin
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium bg-gray-100 text-gray-500 rounded-lg">
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium bg-gray-100 text-[#8C93A3] rounded-lg">
                   <Lock size={11} />
                   View &amp; Edit
                 </span>
               )}
             </div>
-            <p className="text-sm text-gray-500 mt-0.5">Database Record ID: #{seller?.id}</p>
+            <p className="text-sm text-[#8C93A3] mt-0.5">Database Record ID: #{seller?.id}</p>
           </div>
         </div>
 
@@ -363,7 +363,7 @@ export default function SellerDetailPage() {
               <button
                 onClick={handleSave}
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#7699F0] rounded-xl hover:bg-blue-600 transition shadow-sm disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#5B4FE9] rounded-xl hover:bg-[#4E43DC] transition shadow-sm disabled:opacity-50"
               >
                 {saving ? <RefreshCw size={16} className="animate-spin" /> : <Save size={16} />}
                 Save Changes
@@ -374,8 +374,8 @@ export default function SellerDetailPage() {
       </div>
 
       {/* ── Profile banner card ──────────────────────────────────────────── */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-        <div className="h-28 bg-gradient-to-r from-[#7699F0] to-blue-500" />
+      <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] overflow-hidden">
+        <div className="h-28 bg-gradient-to-r from-[#5B4FE9] to-[#6E63FF]" />
         <div className="px-6 pb-6">
           <div className="flex flex-col sm:flex-row sm:items-end gap-4 -mt-12">
             {seller?.logo ? (
@@ -393,8 +393,8 @@ export default function SellerDetailPage() {
               </div>
             )}
             <div className="pb-1 flex-1">
-              <h2 className="text-xl font-bold text-gray-900">{seller?.name}</h2>
-              <p className="text-sm text-gray-500">Owner: {seller?.owner_name}</p>
+              <h2 className="text-xl font-bold text-[#14171F]">{seller?.name}</h2>
+              <p className="text-sm text-[#8C93A3]">Owner: {seller?.owner_name}</p>
             </div>
             {seller && (
               <span
@@ -417,7 +417,7 @@ export default function SellerDetailPage() {
             label: "Products",
             value: seller?.products_count ?? 0,
             icon: Package,
-            color: "text-[#7699F0] bg-blue-50",
+            color: "text-[#5B4FE9] bg-[#F1F0FF]",
           },
           {
             label: "Orders",
@@ -449,8 +449,8 @@ export default function SellerDetailPage() {
                 <stat.icon size={20} />
               </div>
               <div>
-                <p className="text-sm text-gray-500">{stat.label}</p>
-                <p className="text-xl font-bold text-gray-900">{stat.value}</p>
+                <p className="text-sm text-[#8C93A3]">{stat.label}</p>
+                <p className="text-xl font-bold text-[#14171F]">{stat.value}</p>
               </div>
             </div>
           </div>
@@ -460,15 +460,15 @@ export default function SellerDetailPage() {
       {/* ── Main grid ────────────────────────────────────────────────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
         {/* Seller Info / Edit form */}
-        <div className="lg:col-span-2 bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+        <div className="lg:col-span-2 bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-6">
           <div className="flex items-center justify-between mb-5">
-            <h2 className="font-semibold text-gray-900">
+            <h2 className="font-semibold text-[#14171F]">
               {isEditing ? "Edit Information" : "Seller Information"}
             </h2>
             {!isEditing && userCanEdit && (
               <button
                 onClick={() => setIsEditing(true)}
-                className="p-1.5 rounded-lg text-gray-400 hover:text-[#7699F0] hover:bg-blue-50 transition"
+                className="p-1.5 rounded-lg text-gray-400 hover:text-[#5B4FE9] hover:bg-[#F1F0FF] transition"
                 title="Edit"
               >
                 <Edit3 size={15} />
@@ -483,7 +483,7 @@ export default function SellerDetailPage() {
                   name="name"
                   value={form.name}
                   onChange={handleChange}
-                  className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0] transition"
+                  className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9] transition"
                 />
               </Field>
               <Field label="Owner Name">
@@ -491,7 +491,7 @@ export default function SellerDetailPage() {
                   name="owner_name"
                   value={form.owner_name}
                   onChange={handleChange}
-                  className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0] transition"
+                  className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9] transition"
                 />
               </Field>
               <Field label="Email">
@@ -500,7 +500,7 @@ export default function SellerDetailPage() {
                   name="email"
                   value={form.email}
                   onChange={handleChange}
-                  className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0] transition"
+                  className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9] transition"
                 />
               </Field>
               <Field label="Phone">
@@ -508,7 +508,7 @@ export default function SellerDetailPage() {
                   name="phone"
                   value={form.phone}
                   onChange={handleChange}
-                  className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0] transition"
+                  className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9] transition"
                 />
               </Field>
               <Field label="Address">
@@ -516,7 +516,7 @@ export default function SellerDetailPage() {
                   name="address"
                   value={form.address}
                   onChange={handleChange}
-                  className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0] transition"
+                  className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9] transition"
                 />
               </Field>
               <Field label="Logo URL">
@@ -525,7 +525,7 @@ export default function SellerDetailPage() {
                   value={form.logo}
                   onChange={handleChange}
                   placeholder="https://..."
-                  className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0] transition"
+                  className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9] transition"
                 />
               </Field>
 
@@ -536,7 +536,7 @@ export default function SellerDetailPage() {
                     name="status"
                     value={form.status}
                     onChange={handleChange}
-                    className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0] transition"
+                    className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9] transition"
                   >
                     <option value="Active">Active</option>
                     <option value="Pending">Pending</option>
@@ -568,7 +568,7 @@ export default function SellerDetailPage() {
                   value={form.description}
                   onChange={handleChange}
                   rows={3}
-                  className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0] transition resize-none"
+                  className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9] transition resize-none"
                 />
               </Field>
             </div>
@@ -579,7 +579,7 @@ export default function SellerDetailPage() {
               <InfoRow icon={<MapPin size={15} />} label="Address" value={seller?.address ?? "—"} />
               <InfoRow icon={<Calendar size={15} />} label="Joined" value={formatDate(seller?.created_at)} />
               <div>
-                <p className="text-xs text-gray-500 mb-1">Description</p>
+                <p className="text-xs text-[#8C93A3] mb-1">Description</p>
                 <p className="text-sm text-gray-700 leading-relaxed">
                   {seller?.description || "No description provided."}
                 </p>
@@ -587,8 +587,8 @@ export default function SellerDetailPage() {
 
               {/* Admin-only: Status change buttons */}
               {isAdmin && (
-                <div className="pt-3 border-t border-gray-100">
-                  <p className="text-xs font-medium text-gray-500 mb-2 flex items-center gap-1">
+                <div className="pt-3 border-t border-[#ECEDF2]">
+                  <p className="text-xs font-medium text-[#8C93A3] mb-2 flex items-center gap-1">
                     <Shield size={11} />
                     Quick Moderate Status (PostgreSQL)
                   </p>
@@ -601,7 +601,7 @@ export default function SellerDetailPage() {
                         className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition ${
                           seller?.status === s
                             ? statusStyle(s)
-                            : "bg-gray-50 border-gray-200 text-gray-500 hover:bg-gray-100"
+                            : "bg-gray-50 border-gray-200 text-[#8C93A3] hover:bg-gray-100"
                         } disabled:opacity-80`}
                       >
                         {s}
@@ -615,12 +615,12 @@ export default function SellerDetailPage() {
         </div>
 
         {/* Recent Products */}
-        <div className="lg:col-span-3 bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-          <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-            <h2 className="font-semibold text-gray-900">Catalog Preview</h2>
+        <div className="lg:col-span-3 bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] overflow-hidden">
+          <div className="px-6 py-4 border-b border-[#ECEDF2] flex items-center justify-between">
+            <h2 className="font-semibold text-[#14171F]">Catalog Preview</h2>
             <Link
               href="/admin/products"
-              className="text-sm text-[#7699F0] hover:underline"
+              className="text-sm text-[#5B4FE9] hover:underline"
             >
               View all products
             </Link>
@@ -631,7 +631,7 @@ export default function SellerDetailPage() {
               No products found in catalog.
             </div>
           ) : (
-            <div className="divide-y divide-gray-100">
+            <div className="divide-y divide-[#F0F1F5]">
               {products.map((product) => (
                 <div
                   key={product.id}
@@ -653,7 +653,7 @@ export default function SellerDetailPage() {
                       </div>
                     )}
                     <div>
-                      <p className="font-medium text-gray-900 text-sm">
+                      <p className="font-medium text-[#14171F] text-sm">
                         {product.name}
                       </p>
                       <p className="text-xs text-gray-400 mt-0.5">
@@ -662,7 +662,7 @@ export default function SellerDetailPage() {
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="font-semibold text-gray-900">
+                    <p className="font-semibold text-[#14171F]">
                       ${Number(product.price).toFixed(2)}
                     </p>
                     <p
@@ -690,11 +690,11 @@ export default function SellerDetailPage() {
 
       {/* ── Permission note for non-admins ──────────────────────────────── */}
       {!isAdmin && (
-        <div className="flex items-start gap-3 p-4 bg-gray-50 border border-gray-200 rounded-2xl text-sm text-gray-600">
+        <div className="flex items-start gap-3 p-4 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-2xl text-sm text-gray-600">
           <Lock size={15} className="mt-0.5 flex-shrink-0 text-gray-400" />
           <div>
             <p className="font-semibold text-gray-700">Limited Access</p>
-            <p className="text-gray-500 mt-0.5">
+            <p className="text-[#8C93A3] mt-0.5">
               You can view and edit this seller&apos;s profile information.
               Changing seller <strong>status</strong> (Active / Suspended) or{" "}
               <strong>creating new sellers</strong> requires Admin or Super Admin
@@ -737,8 +737,8 @@ function InfoRow({
     <div className="flex items-start gap-3">
       <span className="mt-0.5 text-gray-400">{icon}</span>
       <div>
-        <p className="text-xs text-gray-500">{label}</p>
-        <p className="text-sm font-medium text-gray-900">{value || "—"}</p>
+        <p className="text-xs text-[#8C93A3]">{label}</p>
+        <p className="text-sm font-medium text-[#14171F]">{value || "—"}</p>
       </div>
     </div>
   );

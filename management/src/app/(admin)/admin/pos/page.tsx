@@ -621,7 +621,7 @@ export default function PosPage() {
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-80px)] bg-slate-100 overflow-hidden font-sans select-none relative">
+    <div className="flex flex-col h-[calc(100dvh-112px)] bg-[#F6F7FA] rounded-[20px] border border-[#ECEDF2] overflow-hidden font-sans select-none relative">
       {/* Toast Notification Banner */}
       {posToast && (
         <div
@@ -630,12 +630,12 @@ export default function PosPage() {
               ? "bg-emerald-50 text-emerald-800 border-emerald-200"
               : posToast.type === "warning"
               ? "bg-amber-50 text-amber-800 border-amber-200"
-              : "bg-indigo-50 text-indigo-800 border-indigo-200"
+              : "bg-[#F1F0FF] text-indigo-800 border-indigo-200"
           }`}
         >
           {posToast.type === "success" && <CheckCircle2 size={16} className="text-emerald-600" />}
           {posToast.type === "warning" && <AlertTriangle size={16} className="text-amber-600" />}
-          {posToast.type === "info" && <AlertCircle size={16} className="text-indigo-600" />}
+          {posToast.type === "info" && <AlertCircle size={16} className="text-[#5B4FE9]" />}
           <span>{posToast.message}</span>
         </div>
       )}
@@ -692,7 +692,7 @@ export default function PosPage() {
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
             title="Daily Register & Shift Closeout (F8)"
           >
-            <Receipt size={15} className="text-indigo-600" />
+            <Receipt size={15} className="text-[#5B4FE9]" />
             <span>Shift & Summary</span>
           </button>
 
@@ -738,7 +738,7 @@ export default function PosPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={handleSearchKeyDown}
-                className="w-full pl-10 pr-28 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 shadow-xs transition-all"
+                className="w-full pl-10 pr-28 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9] focus:border-[#5B4FE9] shadow-xs transition-all"
               />
               {searchQuery && (
                 <button
@@ -799,8 +799,8 @@ export default function PosPage() {
               onClick={() => setSelectedCategory("all")}
               className={`px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition-all ${
                 selectedCategory === "all"
-                  ? "bg-indigo-600 text-white shadow-xs"
-                  : "bg-white text-slate-600 hover:bg-slate-50 border border-slate-200"
+                  ? "bg-[#5B4FE9] text-white shadow-xs"
+                  : "bg-white text-slate-600 hover:bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white"
               }`}
             >
               All Categories
@@ -814,8 +814,8 @@ export default function PosPage() {
                   onClick={() => setSelectedCategory(cat.id)}
                   className={`px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition-all ${
                     isActive
-                      ? "bg-indigo-600 text-white shadow-xs"
-                      : "bg-white text-slate-600 hover:bg-slate-50 border border-slate-200"
+                      ? "bg-[#5B4FE9] text-white shadow-xs"
+                      : "bg-white text-slate-600 hover:bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white"
                   }`}
                 >
                   {cat.name} ({count})
@@ -871,7 +871,7 @@ export default function PosPage() {
                         isOutOfStock
                           ? "opacity-60 border-rose-200 bg-rose-50/20 hover:border-rose-300"
                           : inCartItem
-                          ? "border-indigo-500 shadow-md ring-2 ring-indigo-500/20"
+                          ? "border-[#5B4FE9] shadow-md ring-2 ring-indigo-500/20"
                           : isLowStock
                           ? "border-amber-200 hover:border-amber-400 hover:shadow-md"
                           : "border-slate-200 hover:border-indigo-300 hover:shadow-md"
@@ -879,7 +879,7 @@ export default function PosPage() {
                     >
                       {/* In-Cart Badge */}
                       {inCartItem && (
-                        <div className="absolute top-2 right-2 bg-indigo-600 text-white text-[11px] font-bold w-6 h-6 rounded-full flex items-center justify-center shadow-xs z-10">
+                        <div className="absolute top-2 right-2 bg-[#5B4FE9] text-white text-[11px] font-bold w-6 h-6 rounded-full flex items-center justify-center shadow-xs z-10">
                           {inCartItem.quantity}
                         </div>
                       )}
@@ -967,7 +967,7 @@ export default function PosPage() {
           {/* Customer Selection Banner */}
           <div className="p-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
             <div className="flex items-center gap-2 overflow-hidden">
-              <div className="w-7 h-7 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-xs flex-shrink-0">
+              <div className="w-7 h-7 rounded-full bg-[#E8E6FF] text-[#5B4FE9] flex items-center justify-center font-bold text-xs flex-shrink-0">
                 <User size={14} />
               </div>
               <div className="truncate">
@@ -984,7 +984,7 @@ export default function PosPage() {
 
             <button
               onClick={() => setShowCustomerModal(true)}
-              className="text-xs text-indigo-600 hover:text-indigo-800 font-medium px-2 py-1 bg-white border border-slate-200 rounded-md hover:bg-slate-50 shadow-2xs transition-colors whitespace-nowrap"
+              className="text-xs text-[#5B4FE9] hover:text-indigo-800 font-medium px-2 py-1 bg-white border border-slate-200 rounded-md hover:bg-slate-50 shadow-2xs transition-colors whitespace-nowrap"
             >
               Change
             </button>
@@ -1006,7 +1006,7 @@ export default function PosPage() {
               cart.map((item) => (
                 <div
                   key={item.product.id}
-                  className="flex items-center justify-between p-2.5 bg-slate-50 border border-slate-200 rounded-xl gap-2 hover:bg-slate-100/60 transition-colors"
+                  className="flex items-center justify-between p-2.5 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl gap-2 hover:bg-slate-100/60 transition-colors"
                 >
                   <div className="flex-1 min-w-0">
                     <h5 className="text-xs font-semibold text-slate-800 truncate">
@@ -1078,7 +1078,7 @@ export default function PosPage() {
                       }}
                       className={`px-1.5 py-0.5 rounded text-[10px] font-medium transition-colors ${
                         discountPercent === d && discountDollar === 0
-                          ? "bg-indigo-600 text-white"
+                          ? "bg-[#5B4FE9] text-white"
                           : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-100"
                       }`}
                     >
@@ -1103,7 +1103,7 @@ export default function PosPage() {
                       onClick={() => setTaxRate(t)}
                       className={`px-1.5 py-0.5 rounded text-[10px] font-medium transition-colors ${
                         taxRate === t
-                          ? "bg-indigo-600 text-white"
+                          ? "bg-[#5B4FE9] text-white"
                           : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-100"
                       }`}
                     >
@@ -1120,7 +1120,7 @@ export default function PosPage() {
             {/* Grand Total */}
             <div className="flex justify-between items-baseline pt-2 border-t border-slate-200">
               <span className="text-sm font-bold text-slate-900">Total Due</span>
-              <span className="text-xl font-extrabold text-indigo-700 tracking-tight">
+              <span className="text-xl font-extrabold text-[#4E43DC] tracking-tight">
                 ${grandTotal.toFixed(2)}
               </span>
             </div>
@@ -1169,14 +1169,14 @@ export default function PosPage() {
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-150">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col">
             {/* Modal Header */}
-            <div className="p-4 bg-slate-900 text-white flex items-center justify-between">
+            <div className="p-4 bg-[#F8F9FB] border-b border-[#ECEDF2] text-[#14171F] flex items-center justify-between">
               <div>
                 <h3 className="font-bold text-base">Point of Sale Payment</h3>
-                <p className="text-xs text-slate-400">Order Total: ${grandTotal.toFixed(2)}</p>
+                <p className="text-xs text-[#8C93A3]">Order Total: ${grandTotal.toFixed(2)}</p>
               </div>
               <button
                 onClick={() => setShowPaymentModal(false)}
-                className="text-slate-400 hover:text-white p-1 rounded-lg"
+                className="text-[#8C93A3] hover:text-[#14171F] p-1 rounded-lg"
               >
                 <X size={18} />
               </button>
@@ -1199,7 +1199,7 @@ export default function PosPage() {
                 onClick={() => setPaymentMethod("Credit / Debit Card")}
                 className={`flex-1 py-3 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
                   paymentMethod === "Credit / Debit Card"
-                    ? "bg-white text-indigo-700 border-b-2 border-indigo-600"
+                    ? "bg-white text-[#4E43DC] border-b-2 border-[#5B4FE9]"
                     : "text-slate-500 hover:text-slate-800"
                 }`}
               >
@@ -1282,7 +1282,7 @@ export default function PosPage() {
 
               {paymentMethod === "Credit / Debit Card" && (
                 <div className="space-y-3 text-center py-4">
-                  <div className="w-14 h-14 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center mx-auto mb-2">
+                  <div className="w-14 h-14 bg-[#F1F0FF] text-[#5B4FE9] rounded-full flex items-center justify-center mx-auto mb-2">
                     <CreditCard size={28} />
                   </div>
                   <h4 className="font-bold text-sm text-slate-800">
@@ -1308,7 +1308,7 @@ export default function PosPage() {
                   placeholder="e.g. Table #3, Gift wrap requested..."
                   value={orderNotes}
                   onChange={(e) => setOrderNotes(e.target.value)}
-                  className="w-full px-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-indigo-500"
+                  className="w-full px-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
                 />
               </div>
             </div>
@@ -1368,7 +1368,7 @@ export default function PosPage() {
                     onClick={() => setPaperSize("80mm")}
                     className={`px-2 py-0.5 rounded font-bold transition-all ${
                       paperSize === "80mm"
-                        ? "bg-indigo-600 text-white shadow-xs"
+                        ? "bg-[#5B4FE9] text-white shadow-xs"
                         : "text-slate-400 hover:text-white"
                     }`}
                   >
@@ -1378,7 +1378,7 @@ export default function PosPage() {
                     onClick={() => setPaperSize("58mm")}
                     className={`px-2 py-0.5 rounded font-bold transition-all ${
                       paperSize === "58mm"
-                        ? "bg-indigo-600 text-white shadow-xs"
+                        ? "bg-[#5B4FE9] text-white shadow-xs"
                         : "text-slate-400 hover:text-white"
                     }`}
                   >
@@ -1540,14 +1540,14 @@ export default function PosPage() {
       {showRestockModal && restockProduct && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm overflow-hidden">
-            <div className="p-4 bg-slate-900 text-white flex items-center justify-between">
+            <div className="p-4 bg-[#F8F9FB] border-b border-[#ECEDF2] text-[#14171F] flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Warehouse size={16} className="text-indigo-400" />
+                <Warehouse size={16} className="text-[#5B4FE9]" />
                 <h3 className="font-bold text-sm">Quick Restock Inventory</h3>
               </div>
               <button
                 onClick={() => setShowRestockModal(false)}
-                className="text-slate-400 hover:text-white"
+                className="text-[#8C93A3] hover:text-[#14171F]"
               >
                 <X size={16} />
               </button>
@@ -1576,7 +1576,7 @@ export default function PosPage() {
                       onClick={() => setRestockQty(qty)}
                       className={`flex-1 py-1.5 text-xs font-bold rounded-lg border transition-all ${
                         restockQty === qty
-                          ? "bg-indigo-600 text-white border-indigo-600 shadow-xs"
+                          ? "bg-[#5B4FE9] text-white border-[#5B4FE9] shadow-xs"
                           : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
                       }`}
                     >
@@ -1589,7 +1589,7 @@ export default function PosPage() {
                   min="1"
                   value={restockQty}
                   onChange={(e) => setRestockQty(Math.max(1, parseInt(e.target.value) || 1))}
-                  className="w-full px-3 py-2 text-sm font-bold border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                  className="w-full px-3 py-2 text-sm font-bold border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9] focus:outline-hidden"
                 />
               </div>
 
@@ -1611,7 +1611,7 @@ export default function PosPage() {
               <button
                 onClick={handleQuickRestock}
                 disabled={isRestocking}
-                className="flex-1 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs shadow-xs flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50"
+                className="flex-1 py-2 bg-[#5B4FE9] hover:bg-[#4E43DC] text-white font-bold rounded-xl text-xs shadow-xs flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50"
               >
                 {isRestocking ? (
                   <>
@@ -1654,7 +1654,7 @@ export default function PosPage() {
                   placeholder="Type name, phone or email..."
                   value={customerSearch}
                   onChange={(e) => handleCustomerSearch(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                  className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9] focus:outline-hidden"
                 />
               </div>
 
@@ -1672,7 +1672,7 @@ export default function PosPage() {
                   <span className="font-bold text-slate-800 block">Walk-in Customer (Default)</span>
                   <span className="text-[10px] text-slate-400">No account linked</span>
                 </div>
-                <span className="text-[11px] font-semibold text-indigo-600">Select</span>
+                <span className="text-[11px] font-semibold text-[#5B4FE9]">Select</span>
               </button>
 
               {/* Results List */}
@@ -1687,7 +1687,7 @@ export default function PosPage() {
                     <button
                       key={c.id}
                       onClick={() => selectCustomer(c)}
-                      className="w-full p-2.5 bg-white hover:bg-indigo-50 border border-slate-200 rounded-xl text-left flex items-center justify-between text-xs transition-colors"
+                      className="w-full p-2.5 bg-white hover:bg-[#F1F0FF] border border-slate-200 rounded-xl text-left flex items-center justify-between text-xs transition-colors"
                     >
                       <div>
                         <span className="font-bold text-slate-800 block">{c.name}</span>
@@ -1695,7 +1695,7 @@ export default function PosPage() {
                           {c.email} {c.phone ? `• ${c.phone}` : ""}
                         </span>
                       </div>
-                      <span className="text-[11px] font-semibold text-indigo-600">Attach</span>
+                      <span className="text-[11px] font-semibold text-[#5B4FE9]">Attach</span>
                     </button>
                   ))
                 )}
@@ -1734,7 +1734,7 @@ export default function PosPage() {
                   return (
                     <div
                       key={p.id}
-                      className="p-3 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between"
+                      className="p-3 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl flex items-center justify-between"
                     >
                       <div>
                         <div className="flex items-center gap-1.5">
@@ -1751,7 +1751,7 @@ export default function PosPage() {
                       <div className="flex items-center gap-1">
                         <button
                           onClick={() => resumeParkedCart(p)}
-                          className="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg transition-colors"
+                          className="px-2.5 py-1 bg-[#5B4FE9] hover:bg-[#4E43DC] text-white text-xs font-bold rounded-lg transition-colors"
                         >
                           Resume
                         </button>
@@ -1777,14 +1777,14 @@ export default function PosPage() {
       {showSummaryModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden flex flex-col max-h-[92vh]">
-            <div className="p-4 bg-slate-900 text-white flex items-center justify-between">
+            <div className="p-4 bg-[#F8F9FB] border-b border-[#ECEDF2] text-[#14171F] flex items-center justify-between">
               <div>
                 <h3 className="font-bold text-sm">Register & Shift Closeout</h3>
-                <p className="text-[10px] text-slate-400">Date: {new Date().toLocaleDateString()}</p>
+                <p className="text-[10px] text-[#8C93A3]">Date: {new Date().toLocaleDateString()}</p>
               </div>
               <button
                 onClick={() => setShowSummaryModal(false)}
-                className="text-slate-400 hover:text-white"
+                className="text-[#8C93A3] hover:text-[#14171F]"
               >
                 <X size={16} />
               </button>
@@ -1796,7 +1796,7 @@ export default function PosPage() {
                 onClick={() => setShiftReportView(false)}
                 className={`flex-1 py-2.5 text-center transition-colors border-b-2 ${
                   !shiftReportView
-                    ? "border-indigo-600 text-indigo-700 bg-white"
+                    ? "border-[#5B4FE9] text-[#4E43DC] bg-white"
                     : "border-transparent text-slate-500 hover:text-slate-800"
                 }`}
               >
@@ -1806,7 +1806,7 @@ export default function PosPage() {
                 onClick={() => setShiftReportView(true)}
                 className={`flex-1 py-2.5 text-center transition-colors border-b-2 ${
                   shiftReportView
-                    ? "border-indigo-600 text-indigo-700 bg-white"
+                    ? "border-[#5B4FE9] text-[#4E43DC] bg-white"
                     : "border-transparent text-slate-500 hover:text-slate-800"
                 }`}
               >
@@ -1823,8 +1823,8 @@ export default function PosPage() {
               ) : dailySummary ? (
                 !shiftReportView ? (
                   <>
-                    <div className="p-4 bg-indigo-50 border border-indigo-100 rounded-2xl text-center">
-                      <span className="text-xs font-medium text-indigo-600 block">
+                    <div className="p-4 bg-[#F1F0FF] border border-indigo-100 rounded-2xl text-center">
+                      <span className="text-xs font-medium text-[#5B4FE9] block">
                         Total In-Store Sales Today
                       </span>
                       <span className="text-2xl font-black text-indigo-900 mt-1 block">
@@ -1848,7 +1848,7 @@ export default function PosPage() {
 
                       <div className="flex items-center justify-between p-2.5 bg-slate-50 rounded-xl">
                         <span className="flex items-center gap-1.5 text-slate-600">
-                          <CreditCard size={14} className="text-indigo-600" />
+                          <CreditCard size={14} className="text-[#5B4FE9]" />
                           Card Payments
                         </span>
                         <span className="font-bold text-slate-800">
@@ -1860,7 +1860,7 @@ export default function PosPage() {
                 ) : (
                   /* Shift Drawer Reconciliation (Z-Report) */
                   <div className="space-y-3">
-                    <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2 text-xs">
+                    <div className="p-3 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl space-y-2 text-xs">
                       <div className="flex items-center justify-between">
                         <span className="text-slate-600 font-medium">Opening Float ($):</span>
                         <input
@@ -1879,7 +1879,7 @@ export default function PosPage() {
                       </div>
                       <div className="flex items-center justify-between pt-1 border-t border-slate-200 font-bold text-slate-900">
                         <span>Expected Cash in Drawer:</span>
-                        <span className="text-indigo-600">
+                        <span className="text-[#5B4FE9]">
                           ${(openingFloat + Number(dailySummary.today_cash_sales)).toFixed(2)}
                         </span>
                       </div>

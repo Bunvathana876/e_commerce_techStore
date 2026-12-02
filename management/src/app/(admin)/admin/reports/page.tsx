@@ -99,7 +99,7 @@ export default function AdminReportsPage() {
           <button
             type="button"
             onClick={() => void loadReports()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-900 text-white rounded-xl text-xs font-semibold cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#5B4FE9] hover:bg-[#4E43DC] text-white rounded-[11px] text-xs font-semibold cursor-pointer"
           >
             <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
             Refresh
@@ -178,7 +178,7 @@ export default function AdminReportsPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="bg-white rounded-2xl border border-slate-200 p-6">
               <div className="flex items-center gap-2 mb-4">
-                <TrendingUp size={18} className="text-blue-600" />
+                <TrendingUp size={18} className="text-[#5B4FE9]" />
                 <h2 className="font-bold text-slate-900">Payment Method Breakdown</h2>
               </div>
               {executive.payment_method_breakdown.length === 0 ? (
@@ -210,7 +210,7 @@ export default function AdminReportsPage() {
             <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Warehouse size={18} className="text-blue-600" />
+                  <Warehouse size={18} className="text-[#5B4FE9]" />
                   <h2 className="font-bold text-slate-900">
                     Inventory Integrity & Procurement
                   </h2>
@@ -266,7 +266,7 @@ export default function AdminReportsPage() {
                     <th className="px-5 py-3.5 text-right">Retail Valuation</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#F0F1F5]">
                   {inventory.warehouses.map((w) => (
                     <tr key={w.warehouse_id}>
                       <td className="px-5 py-3.5">
@@ -312,7 +312,7 @@ export default function AdminReportsPage() {
                       <th className="px-5 py-3 text-right">Net Revenue</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[#F0F1F5]">
                     {executive.daily_trend.map((pt) => (
                       <tr key={pt.date}>
                         <td className="px-5 py-3 font-mono text-xs text-slate-800">{pt.date}</td>

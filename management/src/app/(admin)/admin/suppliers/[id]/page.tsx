@@ -146,7 +146,7 @@ export default function SupplierDetailPage() {
               </div>
               <Link
                 href="/admin/inventory"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-900 text-white rounded-xl text-xs font-semibold"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#5B4FE9] hover:bg-[#4E43DC] text-white rounded-[11px] text-xs font-semibold"
               >
                 <ClipboardList size={14} />
                 Create PO in Inventory
@@ -178,7 +178,7 @@ export default function SupplierDetailPage() {
                     required
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                    className="w-full px-3.5 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
                   />
                 </div>
                 <div>
@@ -190,7 +190,7 @@ export default function SupplierDetailPage() {
                     required
                     value={form.code}
                     onChange={(e) => setForm({ ...form, code: e.target.value })}
-                    className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono"
+                    className="w-full px-3.5 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm font-mono"
                   />
                 </div>
               </div>
@@ -205,7 +205,7 @@ export default function SupplierDetailPage() {
                     required
                     value={form.contact_name}
                     onChange={(e) => setForm({ ...form, contact_name: e.target.value })}
-                    className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                    className="w-full px-3.5 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
                   />
                 </div>
                 <div>
@@ -217,7 +217,7 @@ export default function SupplierDetailPage() {
                     required
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                    className="w-full px-3.5 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
                   />
                 </div>
                 <div>
@@ -228,7 +228,7 @@ export default function SupplierDetailPage() {
                     type="text"
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                    className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                    className="w-full px-3.5 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
                   />
                 </div>
               </div>
@@ -241,7 +241,7 @@ export default function SupplierDetailPage() {
                   <select
                     value={form.payment_terms}
                     onChange={(e) => setForm({ ...form, payment_terms: e.target.value })}
-                    className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                    className="w-full px-3.5 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
                   >
                     <option value="Due on Receipt">Due on Receipt</option>
                     <option value="Net 15">Net 15</option>
@@ -264,7 +264,7 @@ export default function SupplierDetailPage() {
                         lead_time_days: parseInt(e.target.value, 10) || 0,
                       })
                     }
-                    className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                    className="w-full px-3.5 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
                   />
                 </div>
                 <div>
@@ -274,7 +274,7 @@ export default function SupplierDetailPage() {
                   <select
                     value={form.status}
                     onChange={(e) => setForm({ ...form, status: e.target.value })}
-                    className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                    className="w-full px-3.5 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
                   >
                     <option value="Active">Active</option>
                     <option value="Inactive">Inactive</option>
@@ -290,7 +290,7 @@ export default function SupplierDetailPage() {
                   rows={2}
                   value={form.notes}
                   onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                  className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                  className="w-full px-3.5 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm"
                 />
               </div>
 
@@ -298,7 +298,7 @@ export default function SupplierDetailPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold disabled:opacity-60 cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#5B4FE9] hover:bg-[#4E43DC] text-white text-sm font-semibold disabled:opacity-60 cursor-pointer"
                 >
                   <Save size={15} />
                   {saving ? "Saving..." : "Save Changes"}
@@ -328,7 +328,7 @@ export default function SupplierDetailPage() {
                       <th className="px-5 py-3">Created</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[#F0F1F5]">
                     {supplier.recent_purchase_orders.map((po) => (
                       <tr key={po.id}>
                         <td className="px-5 py-3 font-mono text-xs font-semibold text-slate-900">

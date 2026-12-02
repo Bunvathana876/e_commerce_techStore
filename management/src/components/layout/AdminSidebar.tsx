@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import {
-  LayoutDashboard,
+  LayoutGrid,
   ScanLine,
   ShoppingCart,
   Package,
@@ -21,6 +21,7 @@ import {
   UserCog,
   Shield,
   Settings,
+  Store,
 } from "lucide-react";
 import Sidebar, { SidebarGroup } from "./Sidebar";
 import { statsApi } from "@/lib/api";
@@ -28,11 +29,17 @@ import { getCurrentUser } from "@/lib/auth";
 
 interface AdminSidebarProps {
   isCollapsed?: boolean;
+  onToggleCollapse?: () => void;
+  onNavigate?: () => void;
 }
 
-export default function AdminSidebar({ isCollapsed = false }: AdminSidebarProps) {
+export default function AdminSidebar({
+  isCollapsed = false,
+  onToggleCollapse,
+  onNavigate,
+}: AdminSidebarProps) {
   const [orderCount, setOrderCount] = useState<number | undefined>(undefined);
-  const [currentUser, setCurrentUser] = useState<any>(null);
+  const [currentUser, setCurrentUser] = useState<{ name?: string } | null>(null);
 
   useEffect(() => {
     setCurrentUser(getCurrentUser());
@@ -57,106 +64,100 @@ export default function AdminSidebar({ isCollapsed = false }: AdminSidebarProps)
     };
   }, []);
 
-  // Full Admin Navigation
   const adminGroups: SidebarGroup[] = [
     {
-      label: "Main",
+      label: "Main Menu",
       items: [
         {
-          title: "Dashboard",
+          title: "Overview",
           href: "/admin/dashboard",
-          icon: <LayoutDashboard size={18} />,
+          icon: <LayoutGrid size={17} strokeWidth={1.8} />,
         },
         {
-          title: "Point of Sale (POS)",
+          title: "Point of Sale",
           href: "/admin/pos",
-          icon: <ScanLine size={18} />,
+          icon: <ScanLine size={17} strokeWidth={1.8} />,
         },
         {
           title: "Orders",
           href: "/admin/orders",
-          icon: <ShoppingCart size={18} />,
+          icon: <ShoppingCart size={17} strokeWidth={1.8} />,
           badge: orderCount,
         },
         {
           title: "Products",
           href: "/admin/products",
-          icon: <Package size={18} />,
+          icon: <Package size={17} strokeWidth={1.8} />,
         },
         {
           title: "Categories",
           href: "/admin/categories",
-          icon: <FolderOpen size={18} />,
-        },
-        {
-          title: "Coupons",
-          href: "/admin/coupons",
-          icon: <Tag size={18} />,
-        },
-      ],
-    },
-    {
-      label: "Customers",
-      items: [
-        {
-          title: "Customers",
-          href: "/admin/customers",
-          icon: <Users size={18} />,
-        },
-        {
-          title: "Reviews",
-          href: "/admin/reviews",
-          icon: <Star size={18} />,
-        },
-      ],
-    },
-    {
-      label: "Inventory",
-      items: [
-        {
-          title: "Inventory",
-          href: "/admin/inventory",
-          icon: <Boxes size={18} />,
-        },
-        {
-          title: "Suppliers",
-          href: "/admin/suppliers",
-          icon: <Truck size={18} />,
-        },
-      ],
-    },
-    {
-      label: "Finance",
-      items: [
-        {
-          title: "Payments",
-          href: "/admin/payments",
-          icon: <CreditCard size={18} />,
-        },
-        {
-          title: "Transactions",
-          href: "/admin/transactions",
-          icon: <ArrowLeftRight size={18} />,
-        },
-        {
-          title: "Refunds",
-          href: "/admin/refunds",
-          icon: <RotateCcw size={18} />,
-        },
-      ],
-    },
-    {
-      label: "Analytics",
-      items: [
-        {
-          title: "Reports",
-          href: "/admin/reports",
-          icon: <FileText size={18} />,
+          icon: <FolderOpen size={17} strokeWidth={1.8} />,
         },
         {
           title: "Analytics",
           href: "/admin/analytics",
-          icon: <BarChart3 size={18} />,
+          icon: <BarChart3 size={17} strokeWidth={1.8} />,
+        },
+      ],
+    },
+    {
+      label: "Finance Ops",
+      items: [
+        {
+          title: "Payments",
+          href: "/admin/payments",
+          icon: <CreditCard size={17} strokeWidth={1.8} />,
+        },
+        {
+          title: "Transactions",
+          href: "/admin/transactions",
+          icon: <ArrowLeftRight size={17} strokeWidth={1.8} />,
+        },
+        {
+          title: "Refunds",
+          href: "/admin/refunds",
+          icon: <RotateCcw size={17} strokeWidth={1.8} />,
+        },
+        {
+          title: "Coupons",
+          href: "/admin/coupons",
+          icon: <Tag size={17} strokeWidth={1.8} />,
+        },
+        {
+          title: "Reports",
+          href: "/admin/reports",
+          icon: <FileText size={17} strokeWidth={1.8} />,
+        },
+      ],
+    },
+    {
+      label: "Catalog & Partners",
+      items: [
+        {
+          title: "Inventory",
+          href: "/admin/inventory",
+          icon: <Boxes size={17} strokeWidth={1.8} />,
+        },
+        {
+          title: "Sellers",
+          href: "/admin/sellers",
+          icon: <Store size={17} strokeWidth={1.8} />,
+        },
+        {
+          title: "Suppliers",
+          href: "/admin/suppliers",
+          icon: <Truck size={17} strokeWidth={1.8} />,
+        },
+        {
+          title: "Customers",
+          href: "/admin/customers",
+          icon: <Users size={17} strokeWidth={1.8} />,
+        },
+        {
+          title: "Reviews",
+          href: "/admin/reviews",
+          icon: <Star size={17} strokeWidth={1.8} />,
         },
       ],
     },
@@ -166,22 +167,22 @@ export default function AdminSidebar({ isCollapsed = false }: AdminSidebarProps)
         {
           title: "Notifications",
           href: "/admin/notifications",
-          icon: <Bell size={18} />,
+          icon: <Bell size={17} strokeWidth={1.8} />,
         },
         {
           title: "Admin Users",
           href: "/admin/employees",
-          icon: <UserCog size={18} />,
+          icon: <UserCog size={17} strokeWidth={1.8} />,
         },
         {
-          title: "Roles & Permissions",
+          title: "Roles & Access",
           href: "/admin/roles",
-          icon: <Shield size={18} />,
+          icon: <Shield size={17} strokeWidth={1.8} />,
         },
         {
           title: "Settings",
           href: "/admin/settings",
-          icon: <Settings size={18} />,
+          icon: <Settings size={17} strokeWidth={1.8} />,
         },
       ],
     },
@@ -190,10 +191,13 @@ export default function AdminSidebar({ isCollapsed = false }: AdminSidebarProps)
   return (
     <Sidebar
       groups={adminGroups}
-      title="Admin Portal"
+      title="Blue Panda"
       isCollapsed={isCollapsed}
+      onToggleCollapse={onToggleCollapse}
+      onNavigate={onNavigate}
       userName={currentUser?.name || "Admin"}
-      userRole="Administrator"
+      userRole="Admin"
+      profileHref="/admin/profile"
     />
   );
 }

@@ -61,7 +61,7 @@ export default function PaymentDetailPage() {
         <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+              <div className="w-11 h-11 rounded-xl bg-[#F1F0FF] text-[#5B4FE9] flex items-center justify-center">
                 <CreditCard size={22} />
               </div>
               <div>
@@ -94,7 +94,7 @@ export default function PaymentDetailPage() {
             </div>
             <div className="p-3.5 bg-slate-50 rounded-xl">
               <dt className="text-xs text-slate-500">Related Order</dt>
-              <dd className="font-semibold text-blue-600 mt-1">
+              <dd className="font-semibold text-[#5B4FE9] mt-1">
                 <Link
                   href={`/admin/orders/${payment.order_id}`}
                   className="inline-flex items-center gap-1 hover:underline"

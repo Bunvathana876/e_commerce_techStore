@@ -193,7 +193,7 @@ export default function SellerOrdersPage() {
       </div>
 
       {/* Filters & Search */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm space-y-4">
+      <div className="bg-white rounded-[20px] border border-[#ECEDF2] p-4 shadow-sm space-y-4">
         <div className="flex flex-wrap gap-2">
           {STATUS_FILTERS.map((f) => (
             <button
@@ -205,7 +205,7 @@ export default function SellerOrdersPage() {
               }}
               className={`px-3.5 py-2 rounded-xl text-xs font-bold transition ${
                 statusFilter === f.value
-                  ? "bg-blue-600 text-white shadow-sm"
+                  ? "bg-[#5B4FE9] text-white shadow-sm"
                   : "bg-slate-100 text-slate-600 hover:bg-slate-200"
               }`}
             >
@@ -230,12 +230,12 @@ export default function SellerOrdersPage() {
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search by Order ID (#102), product name, buyer name, or address..."
               aria-label="Search seller orders"
-              className="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full pl-10 pr-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
             />
           </div>
           <button
             type="submit"
-            className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition"
+            className="px-5 py-2.5 rounded-xl bg-[#5B4FE9] hover:bg-[#4E43DC] text-white text-xs font-bold transition"
           >
             Search
           </button>
@@ -255,11 +255,11 @@ export default function SellerOrdersPage() {
       {/* Orders List */}
       {loading ? (
         <div className="py-20 text-center">
-          <div className="w-9 h-9 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+          <div className="w-9 h-9 border-4 border-[#5B4FE9] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
           <p className="text-sm text-slate-500">Loading store orders…</p>
         </div>
       ) : orders.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-12 text-center space-y-3">
+        <div className="bg-white rounded-[20px] border border-[#ECEDF2] p-12 text-center space-y-3">
           <ShoppingCart size={32} className="text-slate-300 mx-auto" />
           <h2 className="text-lg font-bold text-slate-900">No matching orders found</h2>
           <p className="text-sm text-slate-500">
@@ -273,7 +273,7 @@ export default function SellerOrdersPage() {
             return (
               <div
                 key={order.id}
-                className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-4"
+                className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-sm p-5 sm:p-6 space-y-4"
               >
                 <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-4">
                   <div className="space-y-1">
@@ -281,7 +281,7 @@ export default function SellerOrdersPage() {
                       <span className="text-base font-extrabold text-slate-900">
                         Order #{order.id}
                       </span>
-                      <span className="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase bg-blue-50 text-blue-700">
+                      <span className="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase bg-[#F1F0FF] text-blue-700">
                         {order.status}
                       </span>
                       <span className="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase bg-slate-100 text-slate-700">
@@ -300,7 +300,7 @@ export default function SellerOrdersPage() {
                       ${Number(order.seller_subtotal).toFixed(2)}
                     </p>
                     {order.shipment?.tracking_number && (
-                      <p className="text-xs font-mono text-blue-600 mt-0.5">
+                      <p className="text-xs font-mono text-[#5B4FE9] mt-0.5">
                         {order.shipment.carrier}: {order.shipment.tracking_number}
                       </p>
                     )}
@@ -315,7 +315,7 @@ export default function SellerOrdersPage() {
                       className="flex items-center justify-between text-sm bg-slate-50 rounded-xl px-3.5 py-2.5"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <Package size={15} className="text-blue-600 shrink-0" />
+                        <Package size={15} className="text-[#5B4FE9] shrink-0" />
                         <span className="font-semibold text-slate-800 truncate">{item.product_name}</span>
                         <span className="text-xs text-slate-500">× {item.quantity}</span>
                       </div>
@@ -337,7 +337,7 @@ export default function SellerOrdersPage() {
                           type="button"
                           disabled={updatingOrderId === order.id}
                           onClick={() => void handleAdvanceStatus(order, "processing")}
-                          className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-bold transition"
+                          className="px-4 py-2 rounded-xl bg-[#5B4FE9] hover:bg-[#4E43DC] disabled:opacity-50 text-white text-xs font-bold transition"
                         >
                           {updatingOrderId === order.id ? "Updating…" : "Mark Processing"}
                         </button>
@@ -347,7 +347,7 @@ export default function SellerOrdersPage() {
                           type="button"
                           disabled={updatingOrderId === order.id}
                           onClick={() => void handleAdvanceStatus(order, "shipped")}
-                          className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-bold transition"
+                          className="px-4 py-2 rounded-xl bg-[#5B4FE9] hover:bg-[#F1F0FF]0 disabled:opacity-50 text-white text-xs font-bold transition"
                         >
                           {updatingOrderId === order.id ? "Updating…" : "Mark Shipped"}
                         </button>
@@ -559,7 +559,7 @@ export default function SellerOrdersPage() {
                   <button
                     type="submit"
                     disabled={trackingSaving}
-                    className="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-sm font-bold"
+                    className="flex-1 py-2.5 rounded-xl bg-[#5B4FE9] hover:bg-[#4E43DC] disabled:opacity-50 text-white text-sm font-bold"
                   >
                     {trackingSaving ? "Saving…" : "Save Tracking"}
                   </button>

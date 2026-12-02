@@ -140,7 +140,7 @@ export default function ProfilePage() {
 
   if (loading) {
     return (
-      <div className="py-24 flex flex-col items-center justify-center text-[#7699F0]">
+      <div className="py-24 flex flex-col items-center justify-center text-[#5B4FE9]">
         <Loader2 size={36} className="animate-spin mb-3" />
         <p className="text-sm font-medium text-gray-600">
           Loading profile from PostgreSQL...
@@ -154,8 +154,8 @@ export default function ProfilePage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Administrator Profile</h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <h1 className="text-2xl font-bold text-[#14171F]">Administrator Profile</h1>
+          <p className="text-sm text-[#8C93A3] mt-1">
             Manage your personal profile in PostgreSQL
           </p>
         </div>
@@ -182,7 +182,7 @@ export default function ProfilePage() {
               <button
                 onClick={handleSave}
                 disabled={isSaving}
-                className="inline-flex items-center gap-2 px-5 py-2 text-sm font-semibold text-white bg-[#7699F0] rounded-xl hover:bg-blue-600 disabled:opacity-50 transition shadow-sm"
+                className="inline-flex items-center gap-2 px-5 py-2 text-sm font-semibold text-white bg-[#5B4FE9] rounded-xl hover:bg-[#4E43DC] disabled:opacity-50 transition shadow-sm"
               >
                 {isSaving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
                 Save Changes
@@ -191,7 +191,7 @@ export default function ProfilePage() {
           ) : (
             <button
               onClick={() => setIsEditing(true)}
-              className="inline-flex items-center gap-2 px-5 py-2 text-sm font-semibold text-white bg-[#7699F0] rounded-xl hover:bg-blue-600 transition shadow-sm"
+              className="inline-flex items-center gap-2 px-5 py-2 text-sm font-semibold text-white bg-[#5B4FE9] rounded-xl hover:bg-[#4E43DC] transition shadow-sm"
             >
               <Edit3 size={16} /> Edit Profile
             </button>
@@ -218,10 +218,10 @@ export default function ProfilePage() {
       )}
 
       {/* Profile Overview Card */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+      <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-6">
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
           <div className="relative group">
-            <div className="w-24 h-24 rounded-full overflow-hidden bg-blue-100 text-[#7699F0] flex items-center justify-center font-bold text-2xl border-4 border-white shadow-md">
+            <div className="w-24 h-24 rounded-full overflow-hidden bg-[#E8E6FF] text-[#5B4FE9] flex items-center justify-center font-bold text-2xl border-4 border-white shadow-md">
               {form.avatar || user?.avatar ? (
                 <img
                   src={form.avatar || user?.avatar || ""}
@@ -239,7 +239,7 @@ export default function ProfilePage() {
                   type="button"
                   disabled={uploading}
                   onClick={() => fileRef.current?.click()}
-                  className="absolute bottom-0 right-0 p-2 bg-[#7699F0] text-white rounded-full shadow hover:bg-blue-600 transition disabled:opacity-50"
+                  className="absolute bottom-0 right-0 p-2 bg-[#5B4FE9] text-white rounded-full shadow hover:bg-[#4E43DC] transition disabled:opacity-50"
                 >
                   {uploading ? <Loader2 size={14} className="animate-spin" /> : <Camera size={14} />}
                 </button>
@@ -255,7 +255,7 @@ export default function ProfilePage() {
           </div>
 
           <div className="flex-1 text-center sm:text-left space-y-2">
-            <h2 className="text-2xl font-bold text-gray-900">{user?.name}</h2>
+            <h2 className="text-2xl font-bold text-[#14171F]">{user?.name}</h2>
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
               <span className="inline-flex px-3 py-0.5 rounded-full text-xs font-semibold bg-violet-50 text-violet-700 uppercase">
                 <Shield size={12} className="inline mr-1" />
@@ -273,8 +273,8 @@ export default function ProfilePage() {
       </div>
 
       {/* Form or Info View */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-6">
-        <h2 className="font-semibold text-gray-900">Personal Information</h2>
+      <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-6 space-y-6">
+        <h2 className="font-semibold text-[#14171F]">Personal Information</h2>
 
         {isEditing ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -287,7 +287,7 @@ export default function ProfilePage() {
                 name="name"
                 value={form.name}
                 onChange={handleChange}
-                className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+                className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
               />
             </div>
 
@@ -300,7 +300,7 @@ export default function ProfilePage() {
                 name="email"
                 value={form.email}
                 disabled
-                className="w-full px-4 py-2.5 text-sm bg-gray-100 border border-gray-200 rounded-xl text-gray-500 cursor-not-allowed"
+                className="w-full px-4 py-2.5 text-sm bg-gray-100 border border-gray-200 rounded-xl text-[#8C93A3] cursor-not-allowed"
               />
             </div>
 
@@ -314,7 +314,7 @@ export default function ProfilePage() {
                 value={form.phone}
                 onChange={handleChange}
                 placeholder="+855..."
-                className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+                className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
               />
             </div>
 
@@ -328,7 +328,7 @@ export default function ProfilePage() {
                 value={form.avatar}
                 onChange={handleChange}
                 placeholder="https://..."
-                className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+                className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
               />
             </div>
           </div>
@@ -336,20 +336,20 @@ export default function ProfilePage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div className="space-y-1">
               <p className="text-xs text-gray-400">Full Name</p>
-              <p className="text-sm font-semibold text-gray-900">{user?.name}</p>
+              <p className="text-sm font-semibold text-[#14171F]">{user?.name}</p>
             </div>
 
             <div className="space-y-1">
               <p className="text-xs text-gray-400">Email Address</p>
-              <p className="text-sm font-semibold text-gray-900 flex items-center gap-2">
-                <Mail size={15} className="text-[#7699F0]" />
+              <p className="text-sm font-semibold text-[#14171F] flex items-center gap-2">
+                <Mail size={15} className="text-[#5B4FE9]" />
                 {user?.email}
               </p>
             </div>
 
             <div className="space-y-1">
               <p className="text-xs text-gray-400">Phone</p>
-              <p className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+              <p className="text-sm font-semibold text-[#14171F] flex items-center gap-2">
                 <Phone size={15} className="text-emerald-500" />
                 {user?.phone || "Not set"}
               </p>
@@ -357,7 +357,7 @@ export default function ProfilePage() {
 
             <div className="space-y-1">
               <p className="text-xs text-gray-400">System Role</p>
-              <p className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+              <p className="text-sm font-semibold text-[#14171F] flex items-center gap-2">
                 <Shield size={15} className="text-violet-500" />
                 {user?.role}
               </p>

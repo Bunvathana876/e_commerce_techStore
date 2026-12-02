@@ -72,8 +72,8 @@ export default function AnalyticsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Store Analytics</h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <h1 className="text-2xl font-bold text-[#14171F]">Store Analytics</h1>
+          <p className="text-sm text-[#8C93A3] mt-1">
             Order conversion and revenue breakdown ({RANGE_LABELS[dateRange]})
           </p>
         </div>
@@ -92,7 +92,7 @@ export default function AnalyticsPage() {
               id="analytics-date-range"
               value={dateRange}
               onChange={(e) => setDateRange(e.target.value as AnalyticsDateRange)}
-              className="pl-9 pr-8 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0] appearance-none"
+              className="pl-9 pr-8 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9] appearance-none"
             >
               <option value="7days">Last 7 days</option>
               <option value="30days">Last 30 days</option>
@@ -114,7 +114,7 @@ export default function AnalyticsPage() {
       </div>
 
       {loading ? (
-        <div className="py-24 flex flex-col items-center justify-center text-[#7699F0]">
+        <div className="py-24 flex flex-col items-center justify-center text-[#5B4FE9]">
           <Loader2 size={36} className="animate-spin mb-3" aria-hidden="true" />
           <p className="text-sm font-medium text-gray-600">
             Calculating analytics from PostgreSQL...
@@ -138,12 +138,12 @@ export default function AnalyticsPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-gray-500">Gross Sales</span>
+                <span className="text-sm text-[#8C93A3]">Gross Sales</span>
                 <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                   <DollarSign size={20} aria-hidden="true" />
                 </div>
               </div>
-              <p className="text-2xl font-bold text-gray-900 mt-2">
+              <p className="text-2xl font-bold text-[#14171F] mt-2">
                 ${period.grossRevenue.toFixed(2)}
               </p>
               <p className="text-xs text-emerald-600 font-medium mt-1">
@@ -153,25 +153,25 @@ export default function AnalyticsPage() {
 
             <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-gray-500">Total Orders</span>
-                <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#7699F0] flex items-center justify-center">
+                <span className="text-sm text-[#8C93A3]">Total Orders</span>
+                <div className="w-10 h-10 rounded-xl bg-[#F1F0FF] text-[#5B4FE9] flex items-center justify-center">
                   <ShoppingCart size={20} aria-hidden="true" />
                 </div>
               </div>
-              <p className="text-2xl font-bold text-gray-900 mt-2">{period.totalOrders}</p>
-              <p className="text-xs text-blue-600 font-medium mt-1">
+              <p className="text-2xl font-bold text-[#14171F] mt-2">{period.totalOrders}</p>
+              <p className="text-xs text-[#5B4FE9] font-medium mt-1">
                 {period.cancelledCount} cancelled in period
               </p>
             </div>
 
             <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-gray-500">Avg. Order Value</span>
+                <span className="text-sm text-[#8C93A3]">Avg. Order Value</span>
                 <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
                   <TrendingUp size={20} aria-hidden="true" />
                 </div>
               </div>
-              <p className="text-2xl font-bold text-gray-900 mt-2">
+              <p className="text-2xl font-bold text-[#14171F] mt-2">
                 ${period.avgOrderValue.toFixed(2)}
               </p>
               <p className="text-xs text-purple-600 font-medium mt-1">
@@ -181,12 +181,12 @@ export default function AnalyticsPage() {
 
             <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-gray-500">Catalog Size</span>
+                <span className="text-sm text-[#8C93A3]">Catalog Size</span>
                 <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
                   <Package size={20} aria-hidden="true" />
                 </div>
               </div>
-              <p className="text-2xl font-bold text-gray-900 mt-2">
+              <p className="text-2xl font-bold text-[#14171F] mt-2">
                 {products.length} Items
               </p>
               <p className="text-xs text-amber-600 font-medium mt-1">Active catalog inventory</p>
@@ -196,35 +196,35 @@ export default function AnalyticsPage() {
           {/* Breakdown & Top Selling Items */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Top Selling Products in Period */}
-            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-4">
+            <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-6 space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="font-semibold text-gray-900">
+                <h2 className="font-semibold text-[#14171F]">
                   Top Selling Products ({RANGE_LABELS[dateRange]})
                 </h2>
                 <Link
                   href="/admin/products"
-                  className="text-xs font-semibold text-[#7699F0] hover:underline"
+                  className="text-xs font-semibold text-[#5B4FE9] hover:underline"
                 >
                   View All Products →
                 </Link>
               </div>
 
               {period.topProducts.length === 0 ? (
-                <p className="text-sm text-gray-500 py-8 text-center">
+                <p className="text-sm text-[#8C93A3] py-8 text-center">
                   No non-cancelled product sales recorded in this date window.
                 </p>
               ) : (
-                <div className="divide-y divide-gray-100">
+                <div className="divide-y divide-[#F0F1F5]">
                   {period.topProducts.map((item) => (
                     <div
                       key={`${item.productId ?? "x"}-${item.productName}`}
                       className="py-3 flex items-center justify-between"
                     >
                       <div>
-                        <p className="text-sm font-semibold text-gray-900">{item.productName}</p>
+                        <p className="text-sm font-semibold text-[#14171F]">{item.productName}</p>
                         <p className="text-xs text-gray-400">{item.unitsSold} units sold</p>
                       </div>
-                      <span className="font-semibold text-gray-900 text-sm">
+                      <span className="font-semibold text-[#14171F] text-sm">
                         ${item.revenue.toFixed(2)}
                       </span>
                     </div>
@@ -234,8 +234,8 @@ export default function AnalyticsPage() {
             </div>
 
             {/* Order Fulfillment Status Breakdown */}
-            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-4">
-              <h2 className="font-semibold text-gray-900">
+            <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-6 space-y-4">
+              <h2 className="font-semibold text-[#14171F]">
                 Order Fulfillment Distribution ({RANGE_LABELS[dateRange]})
               </h2>
               <div className="space-y-3 pt-2">
@@ -248,12 +248,12 @@ export default function AnalyticsPage() {
                   {
                     status: "Shipped",
                     count: period.filteredOrders.filter((o) => o.status === "shipped").length,
-                    color: "bg-blue-500",
+                    color: "bg-[#F1F0FF]0",
                   },
                   {
                     status: "Processing",
                     count: period.filteredOrders.filter((o) => o.status === "processing").length,
-                    color: "bg-indigo-500",
+                    color: "bg-[#F1F0FF]0",
                   },
                   {
                     status: "Pending",
@@ -274,7 +274,7 @@ export default function AnalyticsPage() {
                     <div key={item.status} className="space-y-1">
                       <div className="flex justify-between text-xs font-medium">
                         <span className="text-gray-700">{item.status}</span>
-                        <span className="text-gray-500">
+                        <span className="text-[#8C93A3]">
                           {item.count} orders ({percent}%)
                         </span>
                       </div>

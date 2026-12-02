@@ -187,7 +187,7 @@ export default function CategoryDetailPage() {
 
   if (loading) {
     return (
-      <div className="py-24 flex flex-col items-center justify-center text-[#7699F0]">
+      <div className="py-24 flex flex-col items-center justify-center text-[#5B4FE9]">
         <Loader2 size={36} className="animate-spin mb-3" />
         <p className="text-sm font-medium text-gray-600">
           Loading category from PostgreSQL database...
@@ -202,13 +202,13 @@ export default function CategoryDetailPage() {
         <div className="w-14 h-14 bg-red-50 text-red-600 rounded-2xl flex items-center justify-center mx-auto">
           <AlertCircle size={28} />
         </div>
-        <h2 className="text-xl font-bold text-gray-900">Category Not Found</h2>
-        <p className="text-sm text-gray-500">
+        <h2 className="text-xl font-bold text-[#14171F]">Category Not Found</h2>
+        <p className="text-sm text-[#8C93A3]">
           The category you are looking for does not exist or has been deleted.
         </p>
         <Link
           href="/admin/categories"
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#7699F0] text-white rounded-xl text-sm font-semibold hover:bg-blue-600 transition"
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#5B4FE9] text-white rounded-xl text-sm font-semibold hover:bg-[#4E43DC] transition"
         >
           <ArrowLeft size={16} /> Back to Categories List
         </Link>
@@ -228,10 +228,10 @@ export default function CategoryDetailPage() {
             <ArrowLeft size={18} />
           </Link>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">
+            <h1 className="text-2xl font-bold text-[#14171F]">
               {isEditing ? "Edit Category" : category.name}
             </h1>
-            <p className="text-sm text-gray-500 mt-0.5">Category ID: #{category.id}</p>
+            <p className="text-sm text-[#8C93A3] mt-0.5">Category ID: #{category.id}</p>
           </div>
         </div>
 
@@ -272,7 +272,7 @@ export default function CategoryDetailPage() {
               <button
                 onClick={handleSave}
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#7699F0] rounded-xl hover:bg-blue-600 disabled:opacity-50 transition"
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#5B4FE9] rounded-xl hover:bg-[#4E43DC] disabled:opacity-50 transition"
               >
                 {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
                 {saving ? "Saving..." : "Save Changes"}
@@ -312,12 +312,12 @@ export default function CategoryDetailPage() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-blue-50 flex items-center justify-center text-[#7699F0]">
+            <div className="w-11 h-11 rounded-xl bg-[#F1F0FF] flex items-center justify-center text-[#5B4FE9]">
               <Package size={20} />
             </div>
             <div>
-              <p className="text-sm text-gray-500">Products in Category</p>
-              <p className="text-xl font-bold text-gray-900">{products.length}</p>
+              <p className="text-sm text-[#8C93A3]">Products in Category</p>
+              <p className="text-xl font-bold text-[#14171F]">{products.length}</p>
             </div>
           </div>
         </div>
@@ -328,8 +328,8 @@ export default function CategoryDetailPage() {
               <FolderOpen size={20} />
             </div>
             <div>
-              <p className="text-sm text-gray-500">Visibility Status</p>
-              <p className="text-xl font-bold text-gray-900">
+              <p className="text-sm text-[#8C93A3]">Visibility Status</p>
+              <p className="text-xl font-bold text-[#14171F]">
                 {category.is_active ? "Active" : "Inactive"}
               </p>
             </div>
@@ -342,8 +342,8 @@ export default function CategoryDetailPage() {
               <Calendar size={20} />
             </div>
             <div>
-              <p className="text-sm text-gray-500">Created Date</p>
-              <p className="text-lg font-bold text-gray-900">
+              <p className="text-sm text-[#8C93A3]">Created Date</p>
+              <p className="text-lg font-bold text-[#14171F]">
                 {category.created_at
                   ? new Date(category.created_at).toLocaleDateString()
                   : "N/A"}
@@ -356,8 +356,8 @@ export default function CategoryDetailPage() {
       {/* Category Info & Edit Form */}
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
         {/* Left Column: Image View & Image Edit */}
-        <div className="lg:col-span-2 bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-4">
-          <h3 className="font-semibold text-gray-900 text-sm">Category Photo</h3>
+        <div className="lg:col-span-2 bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-5 space-y-4">
+          <h3 className="font-semibold text-[#14171F] text-sm">Category Photo</h3>
 
           <div className="aspect-video rounded-xl overflow-hidden bg-gray-50 border border-gray-100 flex items-center justify-center relative">
             {form.image || category.image ? (
@@ -396,7 +396,7 @@ export default function CategoryDetailPage() {
                 type="button"
                 disabled={uploadingImage}
                 onClick={() => fileInputRef.current?.click()}
-                className="w-full flex items-center justify-center gap-2 py-2 text-xs font-semibold text-[#7699F0] border border-[#7699F0]/40 rounded-xl hover:bg-blue-50 transition"
+                className="w-full flex items-center justify-center gap-2 py-2 text-xs font-semibold text-[#5B4FE9] border border-[#635BFF]/40 rounded-xl hover:bg-[#F1F0FF] transition"
               >
                 {uploadingImage ? (
                   <Loader2 size={14} className="animate-spin" />
@@ -407,7 +407,7 @@ export default function CategoryDetailPage() {
               </button>
 
               <div>
-                <label className="block text-[11px] font-medium text-gray-500 mb-1 flex items-center gap-1">
+                <label className="block text-[11px] font-medium text-[#8C93A3] mb-1 flex items-center gap-1">
                   <Link2 size={11} /> Or Image URL:
                 </label>
                 <input
@@ -416,7 +416,7 @@ export default function CategoryDetailPage() {
                   value={form.image}
                   onChange={handleChange}
                   placeholder="https://..."
-                  className="w-full px-3 py-1.5 text-xs bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#7699F0]"
+                  className="w-full px-3 py-1.5 text-xs bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-lg focus:outline-none focus:ring-1 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
                 />
               </div>
             </div>
@@ -424,8 +424,8 @@ export default function CategoryDetailPage() {
         </div>
 
         {/* Right Column: Category Info (View / Edit Form) */}
-        <div className="lg:col-span-3 bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-          <h2 className="font-semibold text-gray-900 mb-5">Category Information</h2>
+        <div className="lg:col-span-3 bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-6">
+          <h2 className="font-semibold text-[#14171F] mb-5">Category Information</h2>
 
           {isEditing ? (
             <form onSubmit={handleSave} className="space-y-5">
@@ -438,7 +438,7 @@ export default function CategoryDetailPage() {
                   value={form.name}
                   onChange={handleChange}
                   required
-                  className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+                  className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
                 />
               </div>
 
@@ -451,7 +451,7 @@ export default function CategoryDetailPage() {
                   value={form.description}
                   onChange={handleChange}
                   rows={4}
-                  className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0] resize-none"
+                  className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9] resize-none"
                 />
               </div>
 
@@ -468,7 +468,7 @@ export default function CategoryDetailPage() {
                       is_active: e.target.value === "true",
                     }))
                   }
-                  className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+                  className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
                 >
                   <option value="true">Active (Visible in Store)</option>
                   <option value="false">Inactive (Hidden)</option>
@@ -486,10 +486,10 @@ export default function CategoryDetailPage() {
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 gap-6 pt-4 border-t border-gray-100">
+              <div className="grid grid-cols-2 gap-6 pt-4 border-t border-[#ECEDF2]">
                 <div>
                   <p className="text-xs text-gray-400">Total Products</p>
-                  <p className="mt-1 font-semibold text-gray-900 text-sm">
+                  <p className="mt-1 font-semibold text-[#14171F] text-sm">
                     {products.length} products listed
                   </p>
                 </div>
@@ -518,17 +518,17 @@ export default function CategoryDetailPage() {
       </div>
 
       {/* Products under this Category section */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-4">
+      <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-6 space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="font-semibold text-gray-900">
+            <h2 className="font-semibold text-[#14171F]">
               Products in this Category ({products.length})
             </h2>
-            <p className="text-xs text-gray-500">Live products linked to {category.name}</p>
+            <p className="text-xs text-[#8C93A3]">Live products linked to {category.name}</p>
           </div>
           <Link
             href="/admin/products/create"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#7699F0] text-white rounded-xl text-xs font-semibold hover:bg-blue-600 transition"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#5B4FE9] text-white rounded-xl text-xs font-semibold hover:bg-[#4E43DC] transition"
           >
             <Plus size={14} /> Add Product
           </Link>
@@ -545,7 +545,7 @@ export default function CategoryDetailPage() {
               return (
                 <div
                   key={p.id}
-                  className="p-4 rounded-xl border border-gray-100 hover:border-[#7699F0]/40 transition flex items-center justify-between gap-3 bg-gray-50/50"
+                  className="p-4 rounded-xl border border-gray-100 hover:border-[#635BFF]/40 transition flex items-center justify-between gap-3 bg-gray-50/50"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <img
@@ -554,13 +554,13 @@ export default function CategoryDetailPage() {
                       className="w-12 h-12 rounded-lg object-cover border border-gray-200 shrink-0"
                     />
                     <div className="min-w-0">
-                      <p className="font-medium text-gray-900 text-sm truncate">{p.name}</p>
-                      <p className="text-xs text-gray-500 font-semibold">${price.toFixed(2)} • {p.stock} in stock</p>
+                      <p className="font-medium text-[#14171F] text-sm truncate">{p.name}</p>
+                      <p className="text-xs text-[#8C93A3] font-semibold">${price.toFixed(2)} • {p.stock} in stock</p>
                     </div>
                   </div>
                   <Link
                     href={`/admin/products/${p.id}`}
-                    className="p-2 text-gray-400 hover:text-[#7699F0] hover:bg-white rounded-lg transition"
+                    className="p-2 text-gray-400 hover:text-[#5B4FE9] hover:bg-white rounded-lg transition"
                     title="View Product"
                   >
                     <Eye size={16} />
@@ -581,14 +581,14 @@ export default function CategoryDetailPage() {
                 <AlertTriangle size={20} />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-gray-900">Delete Category</h3>
-                <p className="text-xs text-gray-500">This will remove the category from PostgreSQL.</p>
+                <h3 className="text-lg font-bold text-[#14171F]">Delete Category</h3>
+                <p className="text-xs text-[#8C93A3]">This will remove the category from PostgreSQL.</p>
               </div>
             </div>
 
             <p className="text-sm text-gray-600">
               Are you sure you want to delete{" "}
-              <span className="font-semibold text-gray-900">&ldquo;{category.name}&rdquo;</span>{" "}
+              <span className="font-semibold text-[#14171F]">&ldquo;{category.name}&rdquo;</span>{" "}
               (ID: #{category.id})?
             </p>
 

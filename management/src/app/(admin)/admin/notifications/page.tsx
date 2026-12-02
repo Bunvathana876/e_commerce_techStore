@@ -92,9 +92,9 @@ const TYPE_META: Record<
   { icon: React.ReactNode; bg: string; dot: string; label: string }
 > = {
   order: {
-    icon: <ShoppingCart size={18} className="text-blue-600" />,
-    bg: "bg-blue-50",
-    dot: "bg-blue-500",
+    icon: <ShoppingCart size={18} className="text-[#5B4FE9]" />,
+    bg: "bg-[#F1F0FF]",
+    dot: "bg-[#F1F0FF]0",
     label: "Orders",
   },
   delivery: {
@@ -134,7 +134,7 @@ const TYPE_META: Record<
     label: "Users",
   },
   system: {
-    icon: <Bell size={18} className="text-gray-500" />,
+    icon: <Bell size={18} className="text-[#8C93A3]" />,
     bg: "bg-gray-50",
     dot: "bg-gray-400",
     label: "System",
@@ -568,14 +568,14 @@ export default function NotificationsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold text-gray-900">Notifications</h1>
+            <h1 className="text-2xl font-bold text-[#14171F]">Notifications</h1>
             {unreadCount > 0 && (
-              <span className="px-2.5 py-0.5 text-xs font-bold bg-[#7699F0] text-white rounded-full animate-pulse">
+              <span className="px-2.5 py-0.5 text-xs font-bold bg-[#5B4FE9] text-white rounded-full animate-pulse">
                 {unreadCount} new
               </span>
             )}
           </div>
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="text-sm text-[#8C93A3] mt-1">
             {errorMessage
               ? "Saved notifications are unavailable. Retry to see the current feed."
               : unreadCount > 0
@@ -588,7 +588,7 @@ export default function NotificationsPage() {
           <button
             onClick={() => fetchData(true)}
             disabled={refreshing || pendingAction !== null}
-            className="p-2 rounded-xl text-gray-500 hover:bg-gray-100 transition"
+            className="p-2 rounded-xl text-[#8C93A3] hover:bg-gray-100 transition"
             title="Refresh"
           >
             <RefreshCw
@@ -598,7 +598,7 @@ export default function NotificationsPage() {
           </button>
           <button
             onClick={() => setShowSettings(!showSettings)}
-            className={`p-2 rounded-xl transition ${showSettings ? "bg-[#7699F0] text-white" : "text-gray-500 hover:bg-gray-100"}`}
+            className={`p-2 rounded-xl transition ${showSettings ? "bg-[#5B4FE9] text-white" : "text-[#8C93A3] hover:bg-gray-100"}`}
             title="Notification settings"
           >
             <Settings size={16} />
@@ -607,7 +607,7 @@ export default function NotificationsPage() {
             <button
               onClick={markAllAsRead}
               disabled={pendingAction !== null}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-[#7699F0] bg-blue-50 rounded-xl hover:bg-blue-100 transition"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-[#5B4FE9] bg-[#F1F0FF] rounded-xl hover:bg-[#E5E2FF] transition"
             >
               <CheckCheck size={15} />
               Mark all read
@@ -640,7 +640,7 @@ export default function NotificationsPage() {
         </p>
       )}
       {notifications.some((n) => n.scope === "shared") && (
-        <p className="text-xs text-gray-500">Shared notices are read-only because read and delete state is global.</p>
+        <p className="text-xs text-[#8C93A3]">Shared notices are read-only because read and delete state is global.</p>
       )}
 
       {/* ── Settings Panel ─────────────────────────────────────────────── */}
@@ -648,7 +648,7 @@ export default function NotificationsPage() {
         <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <Settings size={16} className="text-gray-500" />
+              <Settings size={16} className="text-[#8C93A3]" />
               <span className="font-semibold text-gray-800">
                 Notification Preferences
               </span>
@@ -660,7 +660,7 @@ export default function NotificationsPage() {
               <X size={16} />
             </button>
           </div>
-          <p className="text-xs text-gray-500 mb-4">
+          <p className="text-xs text-[#8C93A3] mb-4">
             Choose which notifications appear on this page. Changes take effect
             on next refresh.
           </p>
@@ -676,7 +676,7 @@ export default function NotificationsPage() {
                   key={key}
                   className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition select-none ${
                     val
-                      ? "border-[#7699F0]/40 bg-blue-50/40"
+                      ? "border-[#635BFF]/40 bg-[#F1F0FF]/40"
                       : "border-gray-100 bg-gray-50"
                   }`}
                 >
@@ -686,7 +686,7 @@ export default function NotificationsPage() {
                     onChange={() =>
                       saveSettings({ ...settings, [key]: !val })
                     }
-                    className="accent-[#7699F0] w-4 h-4 cursor-pointer"
+                    className="accent-[#5B4FE9] w-4 h-4 cursor-pointer"
                   />
                   <div
                     className={`w-7 h-7 rounded-lg flex items-center justify-center ${meta.bg}`}
@@ -710,8 +710,8 @@ export default function NotificationsPage() {
             {
               label: "Pending Orders",
               value: stats.pending_orders_count ?? 0,
-              icon: <ShoppingCart size={15} className="text-blue-600" />,
-              bg: "bg-blue-50",
+              icon: <ShoppingCart size={15} className="text-[#5B4FE9]" />,
+              bg: "bg-[#F1F0FF]",
               alert: (stats.pending_orders_count ?? 0) > 0,
             },
             {
@@ -735,8 +735,8 @@ export default function NotificationsPage() {
             {
               label: "Unread",
               value: unreadCount,
-              icon: <Bell size={15} className="text-[#7699F0]" />,
-              bg: "bg-blue-50",
+              icon: <Bell size={15} className="text-[#5B4FE9]" />,
+              bg: "bg-[#F1F0FF]",
               alert: unreadCount > 0,
             },
           ].map((kpi) => (
@@ -754,17 +754,17 @@ export default function NotificationsPage() {
                   <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
                 )}
               </div>
-              <p className="text-2xl font-bold text-gray-900">
+              <p className="text-2xl font-bold text-[#14171F]">
                 {kpi.override ?? kpi.value}
               </p>
-              <p className="text-xs text-gray-500 mt-0.5">{kpi.label}</p>
+              <p className="text-xs text-[#8C93A3] mt-0.5">{kpi.label}</p>
             </div>
           ))}
         </div>
       )}
 
       {/* ── Filter Tabs ──────────────────────────────────────────────────── */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-3">
+      <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-3">
         <div className="flex items-center gap-2 mb-1">
           <Filter size={13} className="text-gray-400" />
           <span className="text-xs text-gray-400 font-medium">Filter by</span>
@@ -776,7 +776,7 @@ export default function NotificationsPage() {
               onClick={() => setFilter(f)}
               className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-all ${
                 filter === f
-                  ? "bg-[#7699F0] text-white shadow-sm"
+                  ? "bg-[#5B4FE9] text-white shadow-sm"
                   : "bg-gray-50 text-gray-600 hover:bg-gray-100"
               }`}
             >
@@ -848,7 +848,7 @@ function NotifGroup({
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-3">
-        <div className="flex items-center gap-1.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">
+        <div className="flex items-center gap-1.5 text-xs font-semibold text-[#8C93A3] uppercase tracking-wide">
           <Clock size={11} />
           {label}
         </div>
@@ -899,12 +899,12 @@ function NotifCard({
       className={`group relative bg-white rounded-2xl border shadow-sm p-4 transition-all hover:shadow-md cursor-pointer ${
         notif.read
           ? "border-gray-100 hover:border-gray-200"
-          : "border-[#7699F0]/25 bg-blue-50/20 hover:border-[#7699F0]/40"
+          : "border-[#5B4FE9]/25 bg-[#F1F0FF]/20 hover:border-[#635BFF]/40"
       }`}
     >
       {/* Unread indicator strip */}
       {!notif.read && (
-        <div className="absolute left-0 top-3 bottom-3 w-1 bg-[#7699F0] rounded-full" />
+        <div className="absolute left-0 top-3 bottom-3 w-1 bg-[#5B4FE9] rounded-full" />
       )}
 
       <div className="flex items-start gap-4 pl-1">
@@ -924,7 +924,7 @@ function NotifCard({
                   className={`text-sm leading-snug ${
                     notif.read
                       ? "font-medium text-gray-800"
-                      : "font-semibold text-gray-900"
+                      : "font-semibold text-[#14171F]"
                   }`}
                 >
                   {notif.title}
@@ -935,7 +935,7 @@ function NotifCard({
                   />
                 )}
                 {/* Type badge */}
-                <span className="px-1.5 py-0.5 text-[10px] font-medium rounded-md bg-gray-100 text-gray-500">
+                <span className="px-1.5 py-0.5 text-[10px] font-medium rounded-md bg-gray-100 text-[#8C93A3]">
                   {meta.label}
                 </span>
                 {notif.scope === "shared" && (
@@ -944,7 +944,7 @@ function NotifCard({
                   </span>
                 )}
               </div>
-              <p className="text-sm text-gray-500 mt-0.5 leading-relaxed truncate">
+              <p className="text-sm text-[#8C93A3] mt-0.5 leading-relaxed truncate">
                 {notif.message}
               </p>
               <p className="text-xs text-gray-400 mt-1.5 flex items-center gap-1">
@@ -969,7 +969,7 @@ function NotifCard({
           {/* Actions row */}
           <div className="flex items-center gap-3 mt-3 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
             {notif.link && (
-              <span className="text-xs font-medium text-[#7699F0] inline-flex items-center gap-1">
+              <span className="text-xs font-medium text-[#5B4FE9] inline-flex items-center gap-1">
                 View details →
               </span>
             )}

@@ -3,12 +3,15 @@
 import { STOREFRONT_URL } from "@/lib/config";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
+  ChevronDown,
+  Globe,
+  ListFilter,
   Menu,
-  PanelLeftClose,
   PanelLeftOpen,
-  ShoppingBag,
-  Store,
+  Search,
 } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 
@@ -25,77 +28,117 @@ export default function SellerNavbar({
   isCollapsed = false,
   title = "Seller Dashboard",
 }: SellerNavbarProps) {
-  const [currentUser, setCurrentUser] = useState<any>(null);
+  const [currentUser, setCurrentUser] = useState<{ name?: string } | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const router = useRouter();
 
   useEffect(() => {
     setCurrentUser(getCurrentUser());
   }, []);
 
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!searchQuery.trim()) return;
+    router.push("/seller/products");
+  };
+
+  const displayName = currentUser?.name || "Seller Partner";
+
   return (
-    <header className="sticky top-0 z-30 flex items-center justify-between h-17 px-4 md:px-6 xl:px-8 bg-white/92 backdrop-blur-xl border-b border-slate-200/80">
+    <header
+      aria-label={title}
+      className="sticky top-0 z-30 flex items-center justify-between h-16 px-4 md:px-6 xl:px-7 bg-white border-b border-[#ECEDF2] gap-4 shrink-0"
+    >
       {/* Left side */}
-      <div className="flex items-center gap-3">
-        {/* Mobile Menu Button */}
+      <div className="flex items-center gap-2.5 shrink-0">
         <button
+          type="button"
           onClick={onMenuClick}
-          className="p-2.5 rounded-xl hover:bg-slate-100 text-slate-700 lg:hidden transition cursor-pointer"
+          className="p-2 rounded-[10px] hover:bg-[#F6F7FA] text-[#374151] lg:hidden cursor-pointer"
           aria-label="Open mobile navigation menu"
         >
-          <Menu size={20} />
+          <Menu size={19} aria-hidden="true" />
         </button>
 
-        {/* Desktop Collapse Button */}
-        <button
-          onClick={onToggleCollapse}
-          className="hidden lg:flex p-2.5 rounded-xl hover:bg-slate-100 text-slate-600 transition cursor-pointer"
-          aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-        >
-          {isCollapsed ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
-        </button>
+        {isCollapsed && onToggleCollapse && (
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            className="hidden lg:flex p-2 rounded-[10px] hover:bg-[#F6F7FA] text-[#525866] cursor-pointer"
+            aria-label="Expand sidebar"
+          >
+            <PanelLeftOpen size={18} aria-hidden="true" />
+          </button>
+        )}
 
-        <div>
-          <h1 className="text-lg font-extrabold tracking-tight text-slate-950">
-            {title}
-          </h1>
-          <p className="text-[11px] font-medium text-slate-500 hidden sm:block">
-            Merchant & Vendor Operations
-          </p>
-        </div>
-      </div>
-
-      {/* Right side actions */}
-      <div className="flex items-center gap-3">
-        {/* Storefront Link */}
         <a
           href={STOREFRONT_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
+          className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-[10px] text-[13px] font-medium text-[#374151] hover:bg-[#F6F7FA] transition-colors"
         >
-          <ShoppingBag size={14} className="text-blue-600" />
-          Customer Storefront
+          <Globe size={15} className="text-[#525866]" aria-hidden="true" />
+          <span className="hidden sm:inline">English (United States)</span>
+          <span className="sm:hidden">Storefront</span>
+          <ChevronDown size={14} className="text-[#8C93A3]" aria-hidden="true" />
         </a>
+      </div>
 
-        {/* Status Badge */}
-        <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200/60 text-emerald-700 text-xs font-bold">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span>Active Merchant</span>
+      {/* Center Search */}
+      <form
+        onSubmit={handleSearch}
+        className="hidden md:flex items-center max-w-[360px] w-full mx-auto"
+      >
+        <div className="relative flex items-center w-full rounded-[12px] bg-[#F6F7FA] border border-[#EEEFF4] focus-within:bg-white focus-within:border-[#635BFF]/60 transition-colors">
+          <Search
+            className="ml-3.5 text-[#8C93A3] shrink-0"
+            size={15}
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search store products & orders..."
+            aria-label="Search store products and orders"
+            className="w-full px-2.5 py-2 text-[12.5px] bg-transparent text-[#14171F] placeholder:text-[#9CA3AF] focus:outline-none"
+          />
+          <Link
+            href="/seller/products"
+            aria-label="View store catalog"
+            className="mr-3 text-[#6B7280] hover:text-[#14171F] shrink-0"
+          >
+            <ListFilter size={15} aria-hidden="true" />
+          </Link>
+        </div>
+      </form>
+
+      {/* Right side actions */}
+      <div className="flex items-center gap-4 shrink-0">
+        <div className="hidden sm:block text-right">
+          <div className="flex items-center justify-end gap-1.5">
+            <span className="text-[13px] font-bold text-[#14171F]">
+              {displayName}
+            </span>
+            <span className="px-1.5 py-0.5 rounded-full bg-[#E6F7EF] text-[#12A150] text-[10.5px] font-semibold">
+              Active
+            </span>
+          </div>
+          <p className="text-[10.5px] text-[#9CA3AF] mt-0.5">
+            Merchant Operations, USD
+          </p>
         </div>
 
-        {/* Seller Profile Pill */}
-        <div className="flex items-center gap-2.5 pl-2">
-          <div className="w-8 h-8 rounded-xl bg-blue-600 flex items-center justify-center text-white text-xs font-bold shadow-xs">
-            <Store size={15} />
-          </div>
-          <div className="hidden sm:block text-left">
-            <span className="block text-xs font-bold text-slate-900 leading-tight">
-              {currentUser?.name || "Seller Partner"}
-            </span>
-            <span className="block text-[10px] font-semibold text-slate-400">
-              Verified Store
-            </span>
-          </div>
-        </div>
+        <Link
+          href="/seller/store"
+          aria-label={`Store profile (${displayName})`}
+          className="flex items-center gap-2 p-1 pr-2.5 rounded-full bg-[#18181B] hover:bg-[#27272A] text-white transition-colors shadow-xs"
+        >
+          <span className="w-7 h-7 rounded-full bg-linear-to-br from-[#635BFF] to-[#8B83FF] flex items-center justify-center text-white text-xs font-bold shrink-0">
+            {displayName.charAt(0).toUpperCase()}
+          </span>
+          <Menu size={14} className="text-white/85" aria-hidden="true" />
+        </Link>
       </div>
     </header>
   );

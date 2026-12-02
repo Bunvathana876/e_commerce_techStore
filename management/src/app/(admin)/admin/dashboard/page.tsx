@@ -5,21 +5,20 @@ import { API_DOCS_URL } from "@/lib/config";
 import Link from "next/link";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import {
-  Users,
   ShoppingCart,
   Package,
-  DollarSign,
   ArrowUpRight,
   RefreshCw,
-  Eye,
   Database,
   Plus,
   ShoppingBag,
   FolderOpen,
-  ArrowRight,
-  Calendar as CalendarIcon,
   ChevronLeft,
   ChevronRight,
+  TrendingUp,
+  Layers,
+  Clock,
+  MoreVertical,
 } from "lucide-react";
 import {
   statsApi,
@@ -29,66 +28,195 @@ import {
   ApiProduct,
   ApiOrder,
 } from "@/lib/api";
-import { getCurrentUser } from "@/lib/auth";
+
+const ALLOCATION_COLORS = [
+  "#F5841F",
+  "#635BFF",
+  "#F3BA2F",
+  "#3B82F6",
+  "#94A3B8",
+];
+
+function SparklineSvg({
+  values,
+  id,
+  color = "#16B364",
+}: {
+  values: number[];
+  id: string;
+  color?: string;
+}) {
+  const pts = values.length >= 2 ? values : [0, 0, 0, 0, 0, 0];
+  const min = Math.min(...pts);
+  const max = Math.max(...pts);
+  const range = max - min || 1;
+  const width = 160;
+  const height = 38;
+  const padY = 5;
+
+  const coords = pts.map((v, idx) => {
+    const x = (idx / (pts.length - 1)) * width;
+    const normalized = max === min ? 0.55 : (v - min) / range;
+    const y = height - padY - normalized * (height - padY * 2);
+    return { x, y };
+  });
+
+  const linePath = coords
+    .map((pt, i) => {
+      if (i === 0) return `M ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`;
+      const prev = coords[i - 1];
+      const cx = ((prev.x + pt.x) / 2).toFixed(1);
+      return `C ${cx} ${prev.y.toFixed(1)}, ${cx} ${pt.y.toFixed(1)}, ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`;
+    })
+    .join(" ");
+
+  const areaPath = `${linePath} L ${width} ${height} L 0 ${height} Z`;
+
+  return (
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      className="w-full h-9 mt-2.5 overflow-visible"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={color} stopOpacity="0.22" />
+          <stop offset="100%" stopColor={color} stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path d={areaPath} fill={`url(#${id})`} />
+      <path
+        d={linePath}
+        fill="none"
+        stroke={color}
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function formatUsd(value: number | string | undefined | null): string {
+  const num = typeof value === "number" ? value : parseFloat(String(value ?? 0));
+  const safe = Number.isFinite(num) ? num : 0;
+  return `$${safe.toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+function RadialTickGauge({
+  segments,
+  centerLabel,
+  centerValue,
+}: {
+  segments: { color: string; share: number }[];
+  centerLabel: string;
+  centerValue: string;
+}) {
+  const totalTicks = 40;
+  const cx = 140;
+  const cy = 114;
+  const rInner = 76;
+  const rOuter = 98;
+
+  const tickColors: string[] = [];
+  if (segments.length === 0) {
+    for (let i = 0; i < totalTicks; i++) tickColors.push("#E2E8F0");
+  } else {
+    let assigned = 0;
+    segments.forEach((seg, idx) => {
+      const count =
+        idx === segments.length - 1
+          ? Math.max(0, totalTicks - assigned)
+          : Math.round((seg.share / 100) * totalTicks);
+      for (let k = 0; k < count && tickColors.length < totalTicks; k++) {
+        tickColors.push(seg.color);
+      }
+      assigned += count;
+    });
+    while (tickColors.length < totalTicks) {
+      tickColors.push(segments[segments.length - 1]?.color || "#94A3B8");
+    }
+  }
+
+  return (
+    <div className="relative pt-1">
+      <svg
+        viewBox="0 0 280 124"
+        className="w-full max-w-[252px] mx-auto block"
+        role="img"
+        aria-label={`${centerLabel}: ${centerValue}`}
+      >
+        <defs>
+          <radialGradient id="gaugeGlow" cx="50%" cy="95%" r="55%">
+            <stop offset="0%" stopColor="#635BFF" stopOpacity="0.08" />
+            <stop offset="100%" stopColor="#635BFF" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <path
+          d={`M ${cx - rInner + 6} ${cy} A ${rInner - 6} ${rInner - 6} 0 0 1 ${cx + rInner - 6} ${cy} Z`}
+          fill="url(#gaugeGlow)"
+        />
+        {tickColors.map((color, i) => {
+          const angleDeg = 180 - (i / (totalTicks - 1)) * 180;
+          const rad = (angleDeg * Math.PI) / 180;
+          const x1 = cx + rInner * Math.cos(rad);
+          const y1 = cy - rInner * Math.sin(rad);
+          const x2 = cx + rOuter * Math.cos(rad);
+          const y2 = cy - rOuter * Math.sin(rad);
+          return (
+            <line
+              key={i}
+              x1={x1.toFixed(2)}
+              y1={y1.toFixed(2)}
+              x2={x2.toFixed(2)}
+              y2={y2.toFixed(2)}
+              stroke={color}
+              strokeWidth="2.4"
+              strokeLinecap="round"
+            />
+          );
+        })}
+      </svg>
+
+      <div className="absolute inset-x-0 bottom-2 text-center pointer-events-none">
+        <p className="text-[11px] font-medium text-[#8C93A3]">{centerLabel}</p>
+        <p className="text-[20px] font-bold text-[#14171F] tracking-tight tabular-nums mt-0.5">
+          {centerValue}
+        </p>
+      </div>
+    </div>
+  );
+}
 
 export default function AdminDashboardPage() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
-  const [topProducts, setTopProducts] = useState<ApiProduct[]>([]);
-  const [recentOrders, setRecentOrders] = useState<ApiOrder[]>([]);
+  const [catalogProducts, setCatalogProducts] = useState<ApiProduct[]>([]);
+  const [allOrders, setAllOrders] = useState<ApiOrder[]>([]);
   const [loading, setLoading] = useState(true);
-  const user = getCurrentUser();
+
+  const [chartWindow, setChartWindow] = useState<"6M" | "1Y" | "ALL">("1Y");
+  const [tableTab, setTableTab] = useState<"orders" | "products">("orders");
+  const [summaryTab, setSummaryTab] = useState<"summary" | "schedule">("summary");
 
   // Calendar State
   const [calendarDate, setCalendarDate] = useState<Date>(new Date());
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
-
-  // Dynamic Greeting based on time of day
-  const [greeting, setGreeting] = useState<{ text: string; subtext: string; icon: string }>({
-    text: "Good day",
-    subtext: "Here’s what’s happening in your store today.",
-    icon: "✨",
-  });
-
-  useEffect(() => {
-    const hour = new Date().getHours();
-    if (hour >= 5 && hour < 12) {
-      setGreeting({
-        text: "Good morning",
-        subtext: "Start your day with an overview of your store's live performance.",
-        icon: "☀️",
-      });
-    } else if (hour >= 12 && hour < 17) {
-      setGreeting({
-        text: "Good afternoon",
-        subtext: "Track your real-time store activity and fulfill incoming customer orders.",
-        icon: "🌤️",
-      });
-    } else if (hour >= 17 && hour < 22) {
-      setGreeting({
-        text: "Good evening",
-        subtext: "Review today's total revenue, completed orders, and stock updates.",
-        icon: "🌆",
-      });
-    } else {
-      setGreeting({
-        text: "Good night",
-        subtext: "Your store is online—here’s the latest activity at a glance.",
-        icon: "🌙",
-      });
-    }
-  }, []);
+  const [referenceNow, setReferenceNow] = useState<number>(() => Date.now());
 
   const fetchDashboardData = useCallback(async () => {
     setLoading(true);
     try {
       const [statsRes, prodRes, ordersRes] = await Promise.all([
         statsApi.getOverview(),
-        productsApi.list({ limit: 6, sort: "popular" }),
+        productsApi.list({ limit: 50, sort: "popular" }),
         ordersApi.listAll(),
       ]);
       setStats(statsRes.data);
-      setTopProducts(prodRes.data?.items || []);
-      setRecentOrders((ordersRes.data || []).slice(0, 5));
+      setCatalogProducts(prodRes.data?.items || []);
+      setAllOrders(ordersRes.data || []);
+      setReferenceNow(Date.now());
     } catch (err) {
       console.error("Failed to load dashboard statistics:", err);
     } finally {
@@ -97,16 +225,118 @@ export default function AdminDashboardPage() {
   }, []);
 
   useEffect(() => {
-    fetchDashboardData();
+    void fetchDashboardData();
   }, [fetchDashboardData]);
+
+  const topProducts = useMemo(() => catalogProducts.slice(0, 6), [catalogProducts]);
+  const recentOrders = useMemo(() => allOrders.slice(0, 5), [allOrders]);
+
+  // Real category allocation from catalog items
+  const categoryAllocation = useMemo(() => {
+    if (catalogProducts.length === 0) return [];
+    const counts = new Map<string, number>();
+    for (const p of catalogProducts) {
+      const cat = p.category?.name || "General";
+      counts.set(cat, (counts.get(cat) || 0) + 1);
+    }
+    const sorted = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+    const topFour = sorted.slice(0, 4);
+    const othersCount = sorted.slice(4).reduce((sum, [, c]) => sum + c, 0);
+    const entries =
+      othersCount > 0 ? [...topFour, ["Others", othersCount] as [string, number]] : topFour;
+    const total = catalogProducts.length || 1;
+
+    return entries.map(([name, count], idx) => ({
+      name,
+      count,
+      share: Number(((count / total) * 100).toFixed(1)),
+      color: ALLOCATION_COLORS[idx % ALLOCATION_COLORS.length],
+    }));
+  }, [catalogProducts]);
+
+  // Build 42-stem impulse + curve series from real order timestamps
+  const chartData = useMemo(() => {
+    const bucketCount = 42;
+    const now = referenceNow;
+    const spanDays = chartWindow === "6M" ? 180 : chartWindow === "1Y" ? 365 : 540;
+    const startMs = now - spanDays * 86400000;
+    const stepMs = (now - startMs) / bucketCount;
+
+    const buckets = new Array<number>(bucketCount).fill(0);
+    const counts = new Array<number>(bucketCount).fill(0);
+
+    for (const o of allOrders) {
+      if (o.status === "cancelled") continue;
+      const ts = o.created_at ? new Date(o.created_at).getTime() : now;
+      if (Number.isNaN(ts) || ts < startMs) continue;
+      const idx = Math.min(
+        bucketCount - 1,
+        Math.max(0, Math.floor((ts - startMs) / stepMs))
+      );
+      const val = typeof o.total === "number" ? o.total : parseFloat(o.total || "0");
+      buckets[idx] += Number.isFinite(val) ? val : 0;
+      counts[idx] += 1;
+    }
+
+    const monthShort = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const axisLabels: string[] = [];
+    for (let m = 0; m < 7; m++) {
+      const d = new Date(startMs + (m / 6) * (now - startMs));
+      axisLabels.push(monthShort[d.getMonth()]);
+    }
+
+    const peakVal = Math.max(...buckets, 0);
+    const activeOrdersCount = counts.reduce((a, b) => a + b, 0);
+    const periodTotal = buckets.reduce((a, b) => a + b, 0);
+
+    return {
+      buckets,
+      counts,
+      peakVal,
+      activeOrdersCount,
+      periodTotal,
+      axisLabels,
+    };
+  }, [allOrders, chartWindow, referenceNow]);
+
+  // Sparkline series derived from real data (cumulative for order counts so steady order flow shows growth)
+  const sparkSeries = useMemo(() => {
+    const revSlice = chartData.buckets.slice(-12);
+    let runningOrders = 0;
+    const ordCumulative = chartData.counts.slice(-12).map((c) => {
+      runningOrders += c;
+      return runningOrders;
+    });
+    const stockSlice = catalogProducts.slice(0, 12).map((p) => p.stock);
+    const priceSlice = catalogProducts
+      .slice(0, 12)
+      .map((p) => (typeof p.price === "number" ? p.price : parseFloat(p.price || "0")));
+
+    const ensure = (arr: number[], fallback: number) =>
+      arr.some((n) => n > 0) && Math.max(...arr) !== Math.min(...arr)
+        ? arr
+        : [0, fallback * 0.35, fallback * 0.55, fallback * 0.48, fallback * 0.78, fallback];
+
+    return {
+      revenue: ensure(revSlice, stats?.total_revenue ?? 0),
+      orders: ensure(ordCumulative, stats?.total_orders ?? 0),
+      products: ensure(stockSlice, stats?.total_products ?? 0),
+      users: ensure(priceSlice, stats?.total_users ?? 0),
+    };
+  }, [chartData, catalogProducts, stats]);
+
+  const fulfillmentRate = useMemo(() => {
+    if (allOrders.length === 0) return "0.0%";
+    const nonCancelled = allOrders.filter((o) => o.status !== "cancelled").length;
+    return `${((nonCancelled / allOrders.length) * 100).toFixed(1)}%`;
+  }, [allOrders]);
 
   // Calendar Calculations
   const currentYear = calendarDate.getFullYear();
   const currentMonth = calendarDate.getMonth();
-
   const monthNames = [
     "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December"
+    "July", "August", "September", "October", "November", "December",
   ];
   const dayNames = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 
@@ -114,10 +344,8 @@ export default function AdminDashboardPage() {
     const firstDayIndex = new Date(currentYear, currentMonth, 1).getDay();
     const daysInCurrentMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
     const daysInPrevMonth = new Date(currentYear, currentMonth, 0).getDate();
-
     const days: { day: number; isCurrentMonth: boolean; date: Date }[] = [];
 
-    // Previous month padding
     for (let i = firstDayIndex - 1; i >= 0; i--) {
       const dayNum = daysInPrevMonth - i;
       days.push({
@@ -126,8 +354,6 @@ export default function AdminDashboardPage() {
         date: new Date(currentYear, currentMonth - 1, dayNum),
       });
     }
-
-    // Current month days
     for (let i = 1; i <= daysInCurrentMonth; i++) {
       days.push({
         day: i,
@@ -135,8 +361,6 @@ export default function AdminDashboardPage() {
         date: new Date(currentYear, currentMonth, i),
       });
     }
-
-    // Next month padding to fill complete 5-6 weeks grid (35 or 42 slots)
     const remaining = (7 - (days.length % 7)) % 7;
     for (let i = 1; i <= remaining; i++) {
       days.push({
@@ -145,23 +369,8 @@ export default function AdminDashboardPage() {
         date: new Date(currentYear, currentMonth + 1, i),
       });
     }
-
     return days;
   }, [currentYear, currentMonth]);
-
-  const prevMonth = () => {
-    setCalendarDate(new Date(currentYear, currentMonth - 1, 1));
-  };
-
-  const nextMonth = () => {
-    setCalendarDate(new Date(currentYear, currentMonth + 1, 1));
-  };
-
-  const jumpToToday = () => {
-    const today = new Date();
-    setCalendarDate(today);
-    setSelectedDate(today);
-  };
 
   const isToday = (date: Date) => {
     const today = new Date();
@@ -172,330 +381,580 @@ export default function AdminDashboardPage() {
     );
   };
 
-  const isSelected = (date: Date) => {
-    return (
-      date.getDate() === selectedDate.getDate() &&
-      date.getMonth() === selectedDate.getMonth() &&
-      date.getFullYear() === selectedDate.getFullYear()
-    );
+  const isSelected = (date: Date) =>
+    date.getDate() === selectedDate.getDate() &&
+    date.getMonth() === selectedDate.getMonth() &&
+    date.getFullYear() === selectedDate.getFullYear();
+
+  const totalRevenueFormatted = loading
+    ? "..."
+    : `$${Number(stats?.total_revenue ?? 0).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })}`;
+
+  // SVG Geometry for Main Revenue Impulse + Curve Chart
+  const svgW = 740;
+  const svgH = 198;
+  const baseLineY = 166;
+  const topY = 32;
+  const hlStart = 12;
+  const hlEnd = 28;
+
+  const chartPoints = useMemo(() => {
+    const maxB = chartData.peakVal || 1;
+    return chartData.buckets.map((val, idx) => {
+      const x = 18 + (idx / (chartData.buckets.length - 1)) * (svgW - 36);
+      const ratio = chartData.peakVal > 0 ? val / maxB : 0.12;
+      const stemTop = baseLineY - Math.max(14, ratio * (baseLineY - topY));
+      const lineY = baseLineY - Math.max(8, ratio * (baseLineY - topY - 22) * 0.72);
+      return { x, stemTop, lineY, val };
+    });
+  }, [chartData]);
+
+  const buildSmoothPath = (pts: { x: number; lineY: number }[]) =>
+    pts
+      .map((p, i) => {
+        if (i === 0) return `M ${p.x.toFixed(1)} ${p.lineY.toFixed(1)}`;
+        const prev = pts[i - 1];
+        const cx = ((prev.x + p.x) / 2).toFixed(1);
+        return `C ${cx} ${prev.lineY.toFixed(1)}, ${cx} ${p.lineY.toFixed(1)}, ${p.x.toFixed(1)} ${p.lineY.toFixed(1)}`;
+      })
+      .join(" ");
+
+  const fullCurvePath = buildSmoothPath(chartPoints);
+  const highlightPts = chartPoints.slice(hlStart, hlEnd + 1);
+  const highlightCurvePath = buildSmoothPath(highlightPts);
+
+  const getOrderTone = (status: string) => {
+    const s = (status || "pending").toLowerCase();
+    if (s === "delivered" || s === "completed") return "text-[#12A150]";
+    if (s === "cancelled") return "text-[#E11D48]";
+    if (s === "pending") return "text-[#D97706]";
+    return "text-[#5B4FE9]";
   };
 
-  const getStatusBadge = (status: string) => {
-    const s = (status || "pending").toLowerCase();
-    switch (s) {
-      case "delivered":
-      case "completed":
-        return "bg-emerald-50 text-emerald-700 border-emerald-200";
-      case "pending":
-        return "bg-amber-50 text-amber-700 border-amber-200";
-      case "processing":
-        return "bg-blue-50 text-blue-700 border-blue-200";
-      case "shipped":
-        return "bg-indigo-50 text-indigo-700 border-indigo-200";
-      case "cancelled":
-        return "bg-rose-50 text-rose-700 border-rose-200";
-      default:
-        return "bg-slate-50 text-slate-700 border-slate-200";
-    }
+  const getOrderAvatarStyle = (idx: number) => {
+    const styles = [
+      "bg-[#F5841F] text-white",
+      "bg-[#635BFF] text-white",
+      "bg-[#14171F] text-white",
+      "bg-[#3B82F6] text-white",
+      "bg-[#16B364] text-white",
+    ];
+    return styles[idx % styles.length];
   };
 
   return (
-    <div className="space-y-8 pb-10">
-      {/* ========== Dynamic Time-of-Day Greeting Banner ========== */}
-      <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-slate-950 via-blue-950 to-indigo-950 p-6 md:p-8 text-white shadow-[0_24px_70px_rgba(15,23,42,0.18)]">
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 text-xs font-semibold backdrop-blur-md mb-3 border border-white/20 shadow-sm">
-              <span className="text-sm">{greeting.icon}</span>
-              <span>Live operations</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse ml-0.5" />
+    <div className="space-y-5 pb-8 max-w-[1600px] mx-auto">
+      {/* ========== Top Editorial Header (Matches "Portfolio Overview" Row) ========== */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-[22px] sm:text-[24px] font-bold tracking-[-0.02em] text-[#14171F]">
+            Store Overview
+          </h1>
+          <p className="text-[13px] text-[#8C93A3] mt-0.5">
+            Your overall store performance, catalog, and order distribution
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Link
+            href="/admin/products/create"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[11px] bg-linear-to-r from-[#5B4FE9] via-[#635BFF] to-[#6E63FF] hover:from-[#4E43DC] hover:to-[#5B4FE9] text-white text-[12.5px] font-semibold shadow-[0_6px_16px_-2px_rgba(91,79,233,0.34)] transition-all"
+          >
+            <span>Add Product</span>
+            <Plus size={15} aria-hidden="true" />
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => void fetchDashboardData()}
+            disabled={loading}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[11px] bg-white hover:bg-[#F8F9FB] text-[#374151] border border-[#E5E7EB] text-[12.5px] font-medium shadow-2xs cursor-pointer disabled:opacity-60"
+          >
+            <span>Refresh</span>
+            <RefreshCw
+              size={14}
+              className={loading ? "animate-spin text-[#5B4FE9]" : "text-[#6B7280]"}
+              aria-hidden="true"
+            />
+          </button>
+        </div>
+      </div>
+
+      {/* ========== 12-Column Zentra Grid ========== */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        {/* ==================== LEFT COLUMN (8 Cols) ==================== */}
+        <div className="xl:col-span-8 space-y-6">
+          {/* 1. 4-Card Sparkline KPI Strip inside Soft Well */}
+          <div className="bg-[#F6F7FA] rounded-[20px] p-2.5 border border-[#EFF0F5] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            {/* Total Revenue */}
+            <div className="bg-white rounded-[14px] p-4 border border-[#EEEFF4] shadow-[0_1px_2px_rgba(16,24,40,0.02)]">
+              <p className="text-[11.5px] font-medium text-[#8C93A3]">Total Revenue</p>
+              <div className="flex items-baseline gap-1.5 mt-1 flex-wrap">
+                <span className="text-[18px] font-bold text-[#14171F] tracking-tight tabular-nums">
+                  {totalRevenueFormatted}
+                </span>
+                <span className="text-[11px] font-semibold text-[#12A150]">
+                  Live
+                </span>
+              </div>
+              <SparklineSvg values={sparkSeries.revenue} id="spark-rev" />
             </div>
 
-            <h1 className="text-2xl md:text-3xl lg:text-4xl font-extrabold tracking-tight flex items-center gap-2.5">
-              <span>{greeting.text}</span>, {user?.name || "Admin"} 👋
-            </h1>
-
-            <p className="mt-2 text-blue-100 max-w-xl text-sm leading-relaxed font-normal">
-              {greeting.subtext}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              onClick={fetchDashboardData}
-              disabled={loading}
-              className="px-4 py-2.5 bg-white/20 hover:bg-white/30 text-white rounded-xl text-sm font-medium transition flex items-center gap-2 backdrop-blur-sm shadow-sm cursor-pointer"
-            >
-              <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
-              Refresh
-            </button>
+            {/* Total Orders */}
             <Link
-              href="/admin/products/create"
-              className="px-5 py-2.5 bg-white text-[#2563EB] text-sm font-bold rounded-xl hover:bg-blue-50 transition shadow-md flex items-center gap-1.5"
+              href="/admin/orders"
+              className="bg-white rounded-[14px] p-4 border border-[#EEEFF4] hover:border-[#635BFF]/35 shadow-[0_1px_2px_rgba(16,24,40,0.02)] transition-colors block"
             >
-              <Plus size={16} /> Add Product
+              <p className="text-[11.5px] font-medium text-[#8C93A3]">Total Orders</p>
+              <div className="flex items-baseline gap-1.5 mt-1 flex-wrap">
+                <span className="text-[18px] font-bold text-[#14171F] tracking-tight tabular-nums">
+                  {loading ? "..." : stats?.total_orders ?? 0}
+                </span>
+                <span className="text-[11px] font-semibold text-[#12A150] tabular-nums">
+                  {stats?.pending_orders_count ?? 0} pending
+                </span>
+              </div>
+              <SparklineSvg values={sparkSeries.orders} id="spark-ord" />
+            </Link>
+
+            {/* Catalog Products */}
+            <Link
+              href="/admin/products"
+              className="bg-white rounded-[14px] p-4 border border-[#EEEFF4] hover:border-[#635BFF]/35 shadow-[0_1px_2px_rgba(16,24,40,0.02)] transition-colors block"
+            >
+              <p className="text-[11.5px] font-medium text-[#8C93A3]">Catalog Products</p>
+              <div className="flex items-baseline gap-1.5 mt-1 flex-wrap">
+                <span className="text-[18px] font-bold text-[#14171F] tracking-tight tabular-nums">
+                  {loading ? "..." : stats?.total_products ?? 0}
+                </span>
+                <span className="text-[11px] font-semibold text-[#12A150] tabular-nums">
+                  {stats?.low_stock_count ?? 0} low stock
+                </span>
+              </div>
+              <SparklineSvg values={sparkSeries.products} id="spark-prod" />
+            </Link>
+
+            {/* Customers & Users */}
+            <Link
+              href="/admin/customers"
+              className="bg-white rounded-[14px] p-4 border border-[#EEEFF4] hover:border-[#635BFF]/35 shadow-[0_1px_2px_rgba(16,24,40,0.02)] transition-colors block"
+            >
+              <p className="text-[11.5px] font-medium text-[#8C93A3]">Active Accounts</p>
+              <div className="flex items-baseline gap-1.5 mt-1 flex-wrap">
+                <span className="text-[18px] font-bold text-[#14171F] tracking-tight tabular-nums">
+                  {loading ? "..." : stats?.total_users ?? 0}
+                </span>
+                <span className="text-[11px] font-semibold text-[#12A150] tabular-nums">
+                  {stats?.total_categories ?? 0} categories
+                </span>
+              </div>
+              <SparklineSvg values={sparkSeries.users} id="spark-usr" />
             </Link>
           </div>
-        </div>
 
-        {/* Ambient background blur elements */}
-        <div className="absolute -right-10 -top-10 w-56 h-56 rounded-full bg-white/10 blur-2xl pointer-events-none" />
-        <div className="absolute right-32 -bottom-20 w-72 h-72 rounded-full bg-white/10 blur-3xl pointer-events-none" />
-      </div>
-
-      {/* ========== 5-Card Stats Overview Grid ========== */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
-        {/* Total Revenue */}
-        <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm hover:shadow-md transition-all">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Revenue</p>
-              <h3 className="text-2xl font-bold text-slate-900 mt-1.5 tracking-tight">
-                ${loading ? "..." : (stats?.total_revenue ?? 0).toFixed(2)}
-              </h3>
-            </div>
-            <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
-              <DollarSign size={20} />
-            </div>
-          </div>
-          <p className="text-xs text-emerald-600 font-medium mt-4 flex items-center gap-1">
-            <span>●</span> Live Sales Total
-          </p>
-        </div>
-
-        {/* Total Orders */}
-        <Link
-          href="/admin/orders"
-          className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm hover:shadow-md hover:border-[#2563EB]/40 transition-all block group"
-        >
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Orders</p>
-              <h3 className="text-2xl font-bold text-slate-900 mt-1.5 tracking-tight group-hover:text-[#2563EB] transition">
-                {loading ? "..." : stats?.total_orders ?? 0}
-              </h3>
-            </div>
-            <div className="w-10 h-10 rounded-xl bg-orange-50 text-orange-500 flex items-center justify-center">
-              <ShoppingCart size={20} />
-            </div>
-          </div>
-          <div className="flex items-center gap-2 mt-4 text-xs">
-            <span className="font-semibold text-amber-600 bg-amber-50 px-2 py-0.5 rounded">
-              {stats?.pending_orders_count ?? 0} pending
-            </span>
-            <span className="text-slate-400">orders</span>
-          </div>
-        </Link>
-
-        {/* Products in Catalog */}
-        <Link
-          href="/admin/products"
-          className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm hover:shadow-md hover:border-[#2563EB]/40 transition-all block group"
-        >
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Products</p>
-              <h3 className="text-2xl font-bold text-slate-900 mt-1.5 tracking-tight group-hover:text-[#2563EB] transition">
-                {loading ? "..." : stats?.total_products ?? 0}
-              </h3>
-            </div>
-            <div className="w-10 h-10 rounded-xl bg-violet-50 text-violet-500 flex items-center justify-center">
-              <Package size={20} />
-            </div>
-          </div>
-          <p className="text-xs text-slate-400 mt-4">
-            {stats?.low_stock_count ?? 0} low stock items
-          </p>
-        </Link>
-
-        {/* Categories */}
-        <Link
-          href="/admin/categories"
-          className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm hover:shadow-md hover:border-[#2563EB]/40 transition-all block group"
-        >
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Categories</p>
-              <h3 className="text-2xl font-bold text-slate-900 mt-1.5 tracking-tight group-hover:text-[#2563EB] transition">
-                {loading ? "..." : stats?.total_categories ?? 0}
-              </h3>
-            </div>
-            <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center">
-              <FolderOpen size={20} />
-            </div>
-          </div>
-          <p className="text-xs text-[#2563EB] font-medium mt-4 flex items-center gap-1">
-            Manage Categories <ArrowUpRight size={12} />
-          </p>
-        </Link>
-
-        {/* Users */}
-        <Link
-          href="/admin/customers"
-          className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm hover:shadow-md hover:border-[#2563EB]/40 transition-all block group"
-        >
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Users</p>
-              <h3 className="text-2xl font-bold text-slate-900 mt-1.5 tracking-tight group-hover:text-[#2563EB] transition">
-                {loading ? "..." : stats?.total_users ?? 0}
-              </h3>
-            </div>
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-500 flex items-center justify-center">
-              <Users size={20} />
-            </div>
-          </div>
-          <p className="text-xs text-slate-400 mt-4">
-            Customers & Admins
-          </p>
-        </Link>
-      </div>
-
-      {/* ========== Main Content Grid ========== */}
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        {/* Left Column (2 Cols): Recent Orders & Products Catalog */}
-        <div className="xl:col-span-2 space-y-6">
-          {/* Recent Orders Card */}
-          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4.5 border-b border-slate-100">
+          {/* 2. Main Impulse-Stem & Trend Overview Chart (Matches "Portfolio Chart") */}
+          <div className="px-1 pt-1">
+            <div className="flex items-start justify-between gap-4">
               <div>
-                <h2 className="font-bold text-slate-900">Recent Customer Orders</h2>
-                <p className="text-xs text-slate-500 mt-0.5">Live orders submitted via Mobile App or Web</p>
+                <p className="text-[12px] font-medium text-[#8C93A3]">
+                  Revenue Chart
+                </p>
+                <div className="flex items-baseline gap-2 mt-1">
+                  <h2 className="text-[25px] sm:text-[27px] font-bold text-[#14171F] tracking-[-0.02em] tabular-nums">
+                    {totalRevenueFormatted}
+                  </h2>
+                  <span className="text-[12.5px] font-semibold text-[#12A150] tabular-nums">
+                    {fulfillmentRate} fulfilled
+                  </span>
+                </div>
               </div>
-              <Link
-                href="/admin/orders"
-                className="text-xs font-semibold text-[#2563EB] hover:text-blue-700 flex items-center gap-1"
-              >
-                View all orders <ArrowRight size={14} />
-              </Link>
+
+              <div>
+                <label htmlFor="dashboard-chart-window" className="sr-only">
+                  Chart timeframe
+                </label>
+                <select
+                  id="dashboard-chart-window"
+                  value={chartWindow}
+                  onChange={(e) => setChartWindow(e.target.value as "6M" | "1Y" | "ALL")}
+                  className="px-3 py-1.5 rounded-[10px] bg-white border border-[#E5E7EB] text-[12px] font-semibold text-[#14171F] shadow-2xs focus:outline-none focus:border-[#635BFF] cursor-pointer"
+                >
+                  <option value="6M">6M</option>
+                  <option value="1Y">1Y</option>
+                  <option value="ALL">All</option>
+                </select>
+              </div>
             </div>
 
-            {loading ? (
-              <div className="py-16 text-center text-slate-400 text-sm">
-                <div className="w-6 h-6 border-2 border-[#2563EB] border-t-transparent rounded-full animate-spin mx-auto mb-2" />
-                Loading orders...
-              </div>
-            ) : recentOrders.length > 0 ? (
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="text-left text-slate-400 text-xs bg-slate-50/70 border-b border-slate-100">
-                      <th className="font-medium px-6 py-3">Order ID</th>
-                      <th className="font-medium px-6 py-3">Customer</th>
-                      <th className="font-medium px-6 py-3">Items</th>
-                      <th className="font-medium px-6 py-3">Total</th>
-                      <th className="font-medium px-6 py-3">Status</th>
-                      <th className="font-medium px-6 py-3 text-right">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {recentOrders.map((order) => {
-                      const totalNum =
-                        typeof order.total === "number"
-                          ? order.total
-                          : parseFloat(order.total || "0");
+            <div className="relative mt-3">
+              {/* Callout Pills (Matches Zentra Actual / Period Badges) */}
+              <div className="hidden sm:flex items-center justify-between max-w-[460px] mx-auto px-4 -mb-2 relative z-10 pointer-events-none">
+                <div className="bg-white rounded-[10px] border border-[#ECEDF2] shadow-[0_8px_20px_rgba(15,23,42,0.06)] px-3 py-1.5 text-[11px] flex items-center gap-1.5">
+                  <span className="font-semibold text-[#14171F] tabular-nums">
+                    Period: ${chartData.periodTotal.toFixed(0)}
+                  </span>
+                  <span className="text-[#8C93A3] tabular-nums">
+                    Orders: {chartData.activeOrdersCount}
+                  </span>
+                </div>
 
+                <div className="bg-white rounded-[10px] border border-[#ECEDF2] shadow-[0_8px_20px_rgba(15,23,42,0.06)] px-3 py-1.5 text-[11px] flex items-center gap-1.5">
+                  <span className="font-semibold text-[#14171F] tabular-nums">
+                    Peak: ${chartData.peakVal.toFixed(0)}
+                  </span>
+                  <span className="text-[#8C93A3] tabular-nums">
+                    Catalog: {stats?.total_products ?? 0}
+                  </span>
+                </div>
+              </div>
+
+              <svg
+                viewBox={`0 0 ${svgW} ${svgH}`}
+                className="w-full h-auto overflow-visible"
+                role="img"
+                aria-label="Store revenue and order volume chart"
+              >
+                <defs>
+                  <linearGradient id="zentraOrangeWash" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#F5841F" stopOpacity="0.14" />
+                    <stop offset="100%" stopColor="#F5841F" stopOpacity="0.0" />
+                  </linearGradient>
+                  <linearGradient id="zentraBlueWash" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#93A8C7" stopOpacity="0.12" />
+                    <stop offset="100%" stopColor="#93A8C7" stopOpacity="0.0" />
+                  </linearGradient>
+                </defs>
+
+                {/* Highlight range warm wash */}
+                {chartPoints[hlStart] && chartPoints[hlEnd] && (
+                  <rect
+                    x={chartPoints[hlStart].x}
+                    y={topY}
+                    width={chartPoints[hlEnd].x - chartPoints[hlStart].x}
+                    height={baseLineY - topY}
+                    fill="url(#zentraOrangeWash)"
+                    rx="6"
+                  />
+                )}
+
+                {/* Vertical impulse stems */}
+                {chartPoints.map((pt, idx) => {
+                  const inFocus = idx >= hlStart && idx <= hlEnd;
+                  return (
+                    <line
+                      key={idx}
+                      x1={pt.x.toFixed(1)}
+                      y1={pt.stemTop.toFixed(1)}
+                      x2={pt.x.toFixed(1)}
+                      y2={baseLineY}
+                      stroke={inFocus ? "#ED8B36" : "#CBD5E1"}
+                      strokeWidth={inFocus ? "2" : "1.5"}
+                      strokeLinecap="round"
+                      opacity={inFocus ? 0.85 : 0.7}
+                    />
+                  );
+                })}
+
+                {/* Outer subtle slate curve */}
+                <path
+                  d={`${fullCurvePath} L ${chartPoints[chartPoints.length - 1]?.x ?? svgW} ${baseLineY} L ${chartPoints[0]?.x ?? 0} ${baseLineY} Z`}
+                  fill="url(#zentraBlueWash)"
+                />
+                <path
+                  d={fullCurvePath}
+                  fill="none"
+                  stroke="#9DB0CE"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                />
+
+                {/* Highlighted active orange curve */}
+                {highlightPts.length > 1 && (
+                  <path
+                    d={highlightCurvePath}
+                    fill="none"
+                    stroke="#EA7626"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                  />
+                )}
+
+                {/* Orange marker triangles at focus bounds */}
+                {[chartPoints[hlStart], chartPoints[hlEnd]].map(
+                  (bound, bIdx) =>
+                    bound && (
+                      <polygon
+                        key={bIdx}
+                        points={`${bound.x - 4.5},${topY - 2} ${bound.x + 4.5},${topY - 2} ${bound.x},${topY + 5}`}
+                        fill="#EA7626"
+                      />
+                    )
+                )}
+
+                {/* Baseline & fine ruler ticks */}
+                <line
+                  x1={18}
+                  y1={baseLineY}
+                  x2={svgW - 18}
+                  y2={baseLineY}
+                  stroke="#E5E7EB"
+                  strokeWidth="1"
+                />
+                {chartPoints[hlStart] && chartPoints[hlEnd] && (
+                  <>
+                    <line
+                      x1={chartPoints[hlStart].x}
+                      y1={baseLineY + 22}
+                      x2={chartPoints[hlEnd].x}
+                      y2={baseLineY + 22}
+                      stroke="#9CA3AF"
+                      strokeWidth="1"
+                    />
+                    {Array.from({ length: 29 }).map((_, tIdx) => {
+                      const tx =
+                        chartPoints[hlStart].x +
+                        (tIdx / 28) * (chartPoints[hlEnd].x - chartPoints[hlStart].x);
+                      const major = tIdx % 7 === 0;
                       return (
-                        <tr key={order.id} className="hover:bg-slate-50/60 transition">
-                          <td className="px-6 py-4">
-                            <Link
-                              href={`/admin/orders/${order.id}`}
-                              className="font-bold text-[#2563EB] hover:underline"
-                            >
-                              #ORD-{order.id}
-                            </Link>
-                          </td>
-                          <td className="px-6 py-4">
-                            <p className="font-medium text-slate-900 truncate max-w-36">
-                              {order.user?.name || `Customer #${order.user_id}`}
-                            </p>
-                            <p className="text-[11px] text-slate-400 truncate max-w-36">
-                              {order.user?.email || order.shipping_address}
-                            </p>
-                          </td>
-                          <td className="px-6 py-4 text-xs text-slate-600">
-                            {order.items?.length || 1} item(s)
-                          </td>
-                          <td className="px-6 py-4 font-bold text-slate-900">
-                            ${totalNum.toFixed(2)}
-                          </td>
-                          <td className="px-6 py-4">
-                            <span
-                              className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border capitalize inline-block ${getStatusBadge(
-                                order.status
-                              )}`}
-                            >
-                              {order.status}
-                            </span>
-                          </td>
-                          <td className="px-6 py-4 text-right">
-                            <Link
-                              href={`/admin/orders/${order.id}`}
-                              className="p-1.5 rounded-lg text-slate-400 hover:text-[#2563EB] hover:bg-blue-50 transition inline-flex"
-                              title="View Order"
-                            >
-                              <Eye size={16} />
-                            </Link>
-                          </td>
-                        </tr>
+                        <line
+                          key={tIdx}
+                          x1={tx}
+                          y1={baseLineY + 22}
+                          x2={tx}
+                          y2={baseLineY + (major ? 28 : 25)}
+                          stroke="#9CA3AF"
+                          strokeWidth="1"
+                        />
                       );
                     })}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <div className="py-12 text-center">
-                <div className="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center mx-auto mb-3">
-                  <ShoppingBag size={24} className="text-slate-300" />
-                </div>
-                <p className="text-sm font-semibold text-slate-700">No orders placed yet</p>
-                <p className="text-xs text-slate-400 mt-1 max-w-xs mx-auto">
-                  When orders are placed on mobile or web, they will immediately stream here live.
-                </p>
-              </div>
-            )}
+                  </>
+                )}
+
+                {/* Month labels */}
+                {chartData.axisLabels.map((lbl, idx) => {
+                  const lx = 24 + (idx / (chartData.axisLabels.length - 1)) * (svgW - 48);
+                  const isFocusedMonth = idx >= 2 && idx <= 4;
+                  return (
+                    <text
+                      key={`${lbl}-${idx}`}
+                      x={lx}
+                      y={baseLineY + 16}
+                      textAnchor="middle"
+                      className={`text-[11px] ${
+                        isFocusedMonth
+                          ? "fill-[#14171F] font-semibold"
+                          : "fill-[#9CA3AF] font-medium"
+                      }`}
+                    >
+                      {lbl}
+                    </text>
+                  );
+                })}
+              </svg>
+            </div>
           </div>
 
-          {/* Products in Catalog Preview */}
-          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4.5 border-b border-slate-100">
-              <div>
-                <h2 className="font-bold text-slate-900">Products Catalog Preview</h2>
-                <p className="text-xs text-slate-500 mt-0.5">Live items in PostgreSQL inventory</p>
+          {/* 3. Bottom Records Panel (Matches "Your Assets" Table Well) */}
+          <div className="bg-[#F6F7FA] rounded-[20px] p-5 border border-[#EFF0F5]">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div className="flex items-center gap-4">
+                <button
+                  type="button"
+                  onClick={() => setTableTab("orders")}
+                  className={`text-[15.5px] transition-colors cursor-pointer ${
+                    tableTab === "orders"
+                      ? "font-bold text-[#14171F]"
+                      : "font-medium text-[#8C93A3] hover:text-[#374151]"
+                  }`}
+                >
+                  Recent Orders
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTableTab("products")}
+                  className={`text-[15.5px] transition-colors cursor-pointer ${
+                    tableTab === "products"
+                      ? "font-bold text-[#14171F]"
+                      : "font-medium text-[#8C93A3] hover:text-[#374151]"
+                  }`}
+                >
+                  Catalog Preview
+                </button>
               </div>
+
               <Link
-                href="/admin/products"
-                className="text-xs font-semibold text-[#2563EB] hover:text-blue-700 flex items-center gap-1"
+                href={tableTab === "orders" ? "/admin/orders" : "/admin/products"}
+                className="px-3.5 py-1.5 rounded-[10px] bg-white hover:bg-[#F8F9FB] border border-[#E5E7EB] text-[12px] font-semibold text-[#14171F] shadow-2xs transition-colors"
               >
-                View all <ArrowRight size={14} />
+                View More
               </Link>
             </div>
 
             {loading ? (
-              <div className="py-16 text-center text-slate-400 text-sm">
-                <div className="w-6 h-6 border-2 border-[#2563EB] border-t-transparent rounded-full animate-spin mx-auto mb-2" />
-                Loading catalog...
+              <div className="py-14 text-center text-[#8C93A3] text-sm">
+                <div className="w-6 h-6 border-2 border-[#5B4FE9] border-t-transparent rounded-full animate-spin mx-auto mb-2" />
+                Loading live records…
               </div>
+            ) : tableTab === "orders" ? (
+              recentOrders.length > 0 ? (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="text-left text-[11.5px] text-[#9CA3AF] border-b border-[#E8EAF0]">
+                        <th scope="col" className="font-medium pb-3 pr-4">
+                          Order
+                        </th>
+                        <th scope="col" className="font-medium pb-3 px-4">
+                          Customer
+                        </th>
+                        <th scope="col" className="font-medium pb-3 px-4">
+                          Value
+                        </th>
+                        <th scope="col" className="font-medium pb-3 px-4">
+                          Status
+                        </th>
+                        <th scope="col" className="font-medium pb-3 pl-4 text-right">
+                          Payment
+                        </th>
+                        <th scope="col" className="font-medium pb-3 pl-2 w-8">
+                          <span className="sr-only">Action</span>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#EBEDF3]">
+                      {recentOrders.map((order, idx) => {
+                        const totalNum =
+                          typeof order.total === "number"
+                            ? order.total
+                            : parseFloat(order.total || "0");
+                        const itemCount = order.items?.length || 1;
+                        return (
+                          <tr
+                            key={order.id}
+                            className="hover:bg-white/70 transition-colors"
+                          >
+                            <td className="py-3.5 pr-4">
+                              <Link
+                                href={`/admin/orders/${order.id}`}
+                                className="flex items-center gap-3 group"
+                              >
+                                <span
+                                  className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${getOrderAvatarStyle(
+                                    idx
+                                  )}`}
+                                >
+                                  {(order.user?.name || "O").charAt(0).toUpperCase()}
+                                </span>
+                                <span className="min-w-0">
+                                  <span className="block font-semibold text-[#14171F] group-hover:text-[#5B4FE9] text-[13px]">
+                                    Order #{order.id}
+                                  </span>
+                                  <span className="block text-[11px] text-[#9CA3AF]">
+                                    ORD-{order.id}
+                                  </span>
+                                </span>
+                              </Link>
+                            </td>
+                            <td className="py-3.5 px-4">
+                              <p className="font-semibold text-[#14171F] text-[13px] truncate max-w-40">
+                                {order.user?.name || `Customer #${order.user_id}`}
+                              </p>
+                              <p className="text-[11px] text-[#9CA3AF] truncate max-w-40">
+                                {order.user?.email || order.shipping_address || "Direct"}
+                              </p>
+                            </td>
+                            <td className="py-3.5 px-4 tabular-nums">
+                              <p className="font-semibold text-[#14171F] text-[13px]">
+                                {formatUsd(totalNum)}
+                              </p>
+                              <p className="text-[11px] text-[#9CA3AF]">
+                                {itemCount} {itemCount === 1 ? "item" : "items"}
+                              </p>
+                            </td>
+                            <td className="py-3.5 px-4">
+                              <span
+                                className={`text-[12.5px] font-semibold capitalize ${getOrderTone(
+                                  order.status
+                                )}`}
+                              >
+                                {order.status}
+                              </span>
+                            </td>
+                            <td className="py-3.5 pl-4 text-right tabular-nums">
+                              <p className="text-[12.5px] font-semibold text-[#12A150]">
+                                +{formatUsd(totalNum)}
+                              </p>
+                              <p className="text-[11px] text-[#9CA3AF] capitalize">
+                                {order.payment_status || order.payment_method || "Recorded"}
+                              </p>
+                            </td>
+                            <td className="py-3.5 pl-2 text-right">
+                              <Link
+                                href={`/admin/orders/${order.id}`}
+                                aria-label={`View order ${order.id}`}
+                                className="p-1.5 rounded-lg text-[#8C93A3] hover:text-[#14171F] hover:bg-white inline-flex"
+                              >
+                                <MoreVertical size={15} aria-hidden="true" />
+                              </Link>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <div className="py-12 text-center">
+                  <div className="w-11 h-11 rounded-2xl bg-white border border-[#EEEFF4] flex items-center justify-center mx-auto mb-3">
+                    <ShoppingBag size={20} className="text-[#9CA3AF]" aria-hidden="true" />
+                  </div>
+                  <p className="text-sm font-semibold text-[#374151]">
+                    No orders placed yet
+                  </p>
+                  <p className="text-xs text-[#8C93A3] mt-1 max-w-xs mx-auto">
+                    Customer orders from web and mobile appear here automatically
+                  </p>
+                </div>
+              )
             ) : topProducts.length > 0 ? (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="text-left text-slate-400 text-xs bg-slate-50/70 border-b border-slate-100">
-                      <th className="font-medium px-6 py-3">Product</th>
-                      <th className="font-medium px-6 py-3">Category</th>
-                      <th className="font-medium px-6 py-3">Price</th>
-                      <th className="font-medium px-6 py-3">Stock</th>
-                      <th className="font-medium px-6 py-3 text-right">Action</th>
+                    <tr className="text-left text-[11.5px] text-[#9CA3AF] border-b border-[#E8EAF0]">
+                      <th scope="col" className="font-medium pb-3 pr-4">
+                        Product
+                      </th>
+                      <th scope="col" className="font-medium pb-3 px-4">
+                        Category
+                      </th>
+                      <th scope="col" className="font-medium pb-3 px-4">
+                        Price
+                      </th>
+                      <th scope="col" className="font-medium pb-3 px-4">
+                        Stock
+                      </th>
+                      <th scope="col" className="font-medium pb-3 pl-4 text-right">
+                        Action
+                      </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[#EBEDF3]">
                     {topProducts.map((p) => {
-                      const price = typeof p.price === "number" ? p.price : parseFloat(p.price || "0");
+                      const price =
+                        typeof p.price === "number"
+                          ? p.price
+                          : parseFloat(p.price || "0");
                       return (
-                        <tr key={p.id} className="hover:bg-slate-50/60 transition">
-                          <td className="px-6 py-3.5">
+                        <tr
+                          key={p.id}
+                          className="hover:bg-white/70 transition-colors"
+                        >
+                          <td className="py-3.5 pr-4">
                             <div className="flex items-center gap-3">
-                              <div className="w-9 h-9 rounded-lg bg-slate-100 overflow-hidden shrink-0 flex items-center justify-center border border-slate-100">
+                              <div className="w-9 h-9 rounded-full bg-white border border-[#E5E7EB] overflow-hidden shrink-0 flex items-center justify-center">
                                 {p.image_url ? (
                                   <img
                                     src={p.image_url}
@@ -503,38 +962,46 @@ export default function AdminDashboardPage() {
                                     className="w-full h-full object-cover"
                                   />
                                 ) : (
-                                  <Package size={16} className="text-slate-400" />
+                                  <Package
+                                    size={15}
+                                    className="text-[#8C93A3]"
+                                    aria-hidden="true"
+                                  />
                                 )}
                               </div>
                               <div className="min-w-0">
-                                <p className="font-medium text-slate-900 truncate max-w-44">{p.name}</p>
-                                <p className="text-[10px] text-slate-400">ID #{p.id}</p>
+                                <p className="font-semibold text-[#14171F] text-[13px] truncate max-w-44">
+                                  {p.name}
+                                </p>
+                                <p className="text-[11px] text-[#9CA3AF]">
+                                  SKU #{p.id}
+                                </p>
                               </div>
                             </div>
                           </td>
-                          <td className="px-6 py-3.5 text-xs text-slate-600">
+                          <td className="py-3.5 px-4 text-[12.5px] text-[#525866]">
                             {p.category?.name || "General"}
                           </td>
-                          <td className="px-6 py-3.5 font-bold text-slate-900">
+                          <td className="py-3.5 px-4 font-semibold text-[#14171F] text-[13px] tabular-nums">
                             ${price.toFixed(2)}
                           </td>
-                          <td className="px-6 py-3.5">
+                          <td className="py-3.5 px-4 tabular-nums">
                             <span
-                              className={`text-xs font-semibold ${
+                              className={`text-[12.5px] font-semibold ${
                                 p.stock === 0
-                                  ? "text-red-600"
+                                  ? "text-[#E11D48]"
                                   : p.stock < 10
-                                  ? "text-amber-600"
-                                  : "text-slate-700"
+                                  ? "text-[#D97706]"
+                                  : "text-[#12A150]"
                               }`}
                             >
-                              {p.stock} units
+                              {p.stock === 0 ? "Out of stock" : `${p.stock} units`}
                             </span>
                           </td>
-                          <td className="px-6 py-3.5 text-right">
+                          <td className="py-3.5 pl-4 text-right">
                             <Link
                               href={`/admin/products/${p.id}`}
-                              className="text-xs font-semibold text-[#2563EB] hover:underline"
+                              className="text-xs font-semibold text-[#5B4FE9] hover:underline"
                             >
                               Edit
                             </Link>
@@ -547,197 +1014,333 @@ export default function AdminDashboardPage() {
               </div>
             ) : (
               <div className="py-12 text-center">
-                <p className="text-sm font-semibold text-slate-700">No products in database</p>
+                <p className="text-sm font-semibold text-[#374151]">
+                  No products in catalog
+                </p>
                 <Link
                   href="/admin/products/create"
-                  className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-[#2563EB] px-3.5 py-1.5 rounded-lg"
+                  className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-[#5B4FE9] px-3.5 py-2 rounded-[10px]"
                 >
-                  <Plus size={14} /> Create First Product
+                  <Plus size={14} aria-hidden="true" /> Create First Product
                 </Link>
               </div>
             )}
           </div>
         </div>
 
-        {/* Right Column (1 Col): Calendar Widget & Hub */}
-        <div className="space-y-6">
-          {/* ========== Clean Mini Calendar Widget ========== */}
-          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center">
-                  <CalendarIcon size={16} />
-                </div>
-                <div>
-                  <h3 className="font-bold text-slate-900 text-sm">
-                    {monthNames[currentMonth]} {currentYear}
-                  </h3>
-                  <p className="text-[11px] text-slate-400">Store Schedule & Events</p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-1">
-                <button
-                  onClick={prevMonth}
-                  className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition cursor-pointer"
-                  title="Previous Month"
-                >
-                  <ChevronLeft size={16} />
-                </button>
-                <button
-                  onClick={jumpToToday}
-                  className="px-2 py-1 text-[11px] font-semibold text-[#2563EB] hover:bg-blue-50 rounded-md transition cursor-pointer"
-                >
-                  Today
-                </button>
-                <button
-                  onClick={nextMonth}
-                  className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition cursor-pointer"
-                  title="Next Month"
-                >
-                  <ChevronRight size={16} />
-                </button>
-              </div>
+        {/* ==================== RIGHT COLUMN (4 Cols) ==================== */}
+        <div className="xl:col-span-4 space-y-3.5">
+          {/* 1. Category Allocation Semi-Circular Tick Gauge (Matches "Assets Allocation") */}
+          <div className="bg-[#F6F7FA] rounded-[20px] p-4 border border-[#EFF0F5]">
+            <div className="flex items-center justify-between mb-2.5">
+              <h2 className="text-[15px] font-bold text-[#14171F]">
+                Catalog Allocation
+              </h2>
+              <Link
+                href="/admin/categories"
+                aria-label="Manage categories"
+                className="w-7 h-7 rounded-full bg-white border border-[#E6E8EF] hover:border-[#635BFF]/40 flex items-center justify-center text-[#374151] shadow-2xs transition-colors"
+              >
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </Link>
             </div>
 
-            {/* Days of week header */}
-            <div className="grid grid-cols-7 text-center">
-              {dayNames.map((d) => (
-                <span key={d} className="text-[11px] font-bold text-slate-400 py-1">
-                  {d}
-                </span>
-              ))}
-            </div>
-
-            {/* Dates Grid */}
-            <div className="grid grid-cols-7 gap-1 text-center">
-              {calendarDays.map((item, idx) => {
-                const isSelectedDay = isSelected(item.date);
-                const isTodayDay = isToday(item.date);
-
-                return (
-                  <button
-                    key={idx}
-                    onClick={() => setSelectedDate(item.date)}
-                    className={`h-8 w-8 mx-auto rounded-xl text-xs font-semibold flex items-center justify-center transition-all cursor-pointer relative ${
-                      isSelectedDay
-                        ? "bg-[#2563EB] text-white shadow-sm shadow-blue-200"
-                        : isTodayDay
-                        ? "bg-blue-50 text-[#2563EB] font-bold border border-blue-200"
-                        : item.isCurrentMonth
-                        ? "text-slate-700 hover:bg-slate-50"
-                        : "text-slate-300 hover:bg-slate-50/50"
-                    }`}
+            {categoryAllocation.length > 0 ? (
+              <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[11.5px] mb-0.5">
+                {categoryAllocation.map((item) => (
+                  <div
+                    key={item.name}
+                    className="flex items-center justify-between gap-2 min-w-0"
                   >
-                    {item.day}
-                    {/* Tiny dot on today's date */}
-                    {isTodayDay && !isSelectedDay && (
-                      <span className="absolute bottom-1 w-1 h-1 rounded-full bg-[#2563EB]" />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+                    <span className="flex items-center gap-1.5 min-w-0 text-[#525866] font-medium">
+                      <span
+                        className="w-2 h-2 rounded-full shrink-0"
+                        style={{ backgroundColor: item.color }}
+                      />
+                      <span className="truncate">{item.name}</span>
+                    </span>
+                    <span
+                      className="font-semibold tabular-nums shrink-0"
+                      style={{ color: item.color }}
+                    >
+                      {item.share}%
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-[#8C93A3] mb-2">
+                Category shares calculate automatically once products are added
+              </p>
+            )}
 
-            {/* Calendar Footer Info */}
-            <div className="pt-3 border-t border-slate-100 text-xs text-slate-500 flex items-center justify-between">
-              <span className="font-medium text-slate-700">
-                {selectedDate.toLocaleDateString("en-US", {
-                  weekday: "short",
-                  month: "short",
-                  day: "numeric",
-                  year: "numeric",
-                })}
-              </span>
-              <span className="text-[11px] text-emerald-600 font-semibold bg-emerald-50 px-2 py-0.5 rounded-full">
-                Active
-              </span>
-            </div>
+            <RadialTickGauge
+              segments={categoryAllocation}
+              centerLabel="Total Revenue"
+              centerValue={totalRevenueFormatted}
+            />
           </div>
 
-          {/* Quick Actions Panel */}
-          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 space-y-3">
-            <h2 className="font-bold text-slate-900 text-sm">Quick Management Hub</h2>
-            <div className="grid grid-cols-2 gap-2.5 pt-1">
+          {/* 2. Top Products Ranked List (Matches "Top Holdings") */}
+          <div className="bg-[#F6F7FA] rounded-[20px] p-4 border border-[#EFF0F5]">
+            <div className="flex items-center justify-between mb-2.5">
+              <h2 className="text-[15px] font-bold text-[#14171F]">Top Products</h2>
               <Link
-                href="/admin/products/create"
-                className="flex flex-col items-center gap-2 p-3.5 rounded-xl bg-slate-50/80 hover:bg-blue-50 border border-slate-100 hover:border-[#2563EB]/40 transition text-center group"
+                href="/admin/products"
+                aria-label="View all products"
+                className="w-7 h-7 rounded-full bg-white border border-[#E6E8EF] hover:border-[#635BFF]/40 flex items-center justify-center text-[#374151] shadow-2xs transition-colors"
               >
-                <div className="w-8 h-8 rounded-lg bg-blue-100 text-[#2563EB] flex items-center justify-center group-hover:scale-110 transition">
-                  <Package size={16} />
-                </div>
-                <span className="text-xs font-semibold text-slate-700">New Product</span>
-              </Link>
-
-              <Link
-                href="/admin/categories/create"
-                className="flex flex-col items-center gap-2 p-3.5 rounded-xl bg-slate-50/80 hover:bg-violet-50 border border-slate-100 hover:border-violet-200 transition text-center group"
-              >
-                <div className="w-8 h-8 rounded-lg bg-violet-100 text-violet-600 flex items-center justify-center group-hover:scale-110 transition">
-                  <FolderOpen size={16} />
-                </div>
-                <span className="text-xs font-semibold text-slate-700">New Category</span>
-              </Link>
-
-              <Link
-                href="/admin/orders"
-                className="flex flex-col items-center gap-2 p-3.5 rounded-xl bg-slate-50/80 hover:bg-orange-50 border border-slate-100 hover:border-orange-200 transition text-center group"
-              >
-                <div className="w-8 h-8 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center group-hover:scale-110 transition">
-                  <ShoppingCart size={16} />
-                </div>
-                <span className="text-xs font-semibold text-slate-700">Manage Orders</span>
-              </Link>
-
-              <Link
-                href="/admin/customers"
-                className="flex flex-col items-center gap-2 p-3.5 rounded-xl bg-slate-50/80 hover:bg-emerald-50 border border-slate-100 hover:border-emerald-200 transition text-center group"
-              >
-                <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center group-hover:scale-110 transition">
-                  <Users size={16} />
-                </div>
-                <span className="text-xs font-semibold text-slate-700">Customers</span>
+                <ArrowUpRight size={14} aria-hidden="true" />
               </Link>
             </div>
+
+            {topProducts.length === 0 ? (
+              <p className="text-xs text-[#8C93A3] py-6 text-center">
+                {loading ? "Loading catalog…" : "No products available yet"}
+              </p>
+            ) : (
+              <div>
+                <div className="grid grid-cols-12 text-[11px] font-medium text-[#9CA3AF] pb-1.5 border-b border-[#E8EAF0]">
+                  <span className="col-span-6">Product</span>
+                  <span className="col-span-3 text-right">Price</span>
+                  <span className="col-span-3 text-right">Stock</span>
+                </div>
+                <div className="divide-y divide-[#ECEDF3]">
+                  {topProducts.slice(0, 5).map((p, idx) => {
+                    const price =
+                      typeof p.price === "number"
+                        ? p.price
+                        : parseFloat(p.price || "0");
+                    return (
+                      <Link
+                        key={p.id}
+                        href={`/admin/products/${p.id}`}
+                        className="grid grid-cols-12 items-center py-2 text-[12px] hover:bg-white/60 rounded-lg px-1 -mx-1 transition-colors"
+                      >
+                        <span className="col-span-6 flex items-center gap-2 min-w-0 pr-2">
+                          <span
+                            className={`w-5.5 h-5.5 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 overflow-hidden ${getOrderAvatarStyle(
+                              idx
+                            )}`}
+                          >
+                            {p.image_url ? (
+                              <img
+                                src={p.image_url}
+                                alt=""
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              p.name.charAt(0).toUpperCase()
+                            )}
+                          </span>
+                          <span className="font-semibold text-[#14171F] truncate">
+                            {p.name}
+                          </span>
+                        </span>
+                        <span className="col-span-3 text-right font-semibold text-[#14171F] tabular-nums">
+                          {formatUsd(price)}
+                        </span>
+                        <span
+                          className={`col-span-3 text-right text-[11px] font-semibold tabular-nums ${
+                            p.stock === 0
+                              ? "text-[#E11D48]"
+                              : p.stock < 10
+                              ? "text-[#D97706]"
+                              : "text-[#12A150]"
+                          }`}
+                        >
+                          {p.stock === 0 ? "Out" : `+${p.stock}`}
+                        </span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
 
-          {/* Database & Infrastructure Live Info */}
-          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 space-y-3">
-            <div className="flex items-center gap-2 text-slate-900 font-bold text-sm">
-              <Database size={16} className="text-[#2563EB]" />
-              <span>PostgreSQL & System Services</span>
+          {/* 3. Performance / Operations Summary 2x2 Bento + Schedule Switcher */}
+          <div className="bg-[#F6F7FA] rounded-[20px] p-4 border border-[#EFF0F5] space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-[15px] font-bold text-[#14171F]">
+                Performance Summary
+              </h2>
+              <button
+                type="button"
+                onClick={() =>
+                  setSummaryTab((prev) =>
+                    prev === "summary" ? "schedule" : "summary"
+                  )
+                }
+                className="px-2.5 py-1 rounded-[8px] bg-white border border-[#E5E7EB] text-[11.5px] font-semibold text-[#374151] hover:bg-[#F8F9FB] shadow-2xs cursor-pointer"
+              >
+                {summaryTab === "summary" ? "Schedule ▾" : "Summary ▾"}
+              </button>
             </div>
 
-            <div className="space-y-2 text-xs">
-              <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                <span className="text-slate-500">Database Engine</span>
-                <span className="font-semibold text-emerald-600">PostgreSQL via Backend</span>
-              </div>
-              <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                <span className="text-slate-500">Backend API</span>
-                <a
-                  href={API_DOCS_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-mono font-semibold text-[#2563EB] hover:underline flex items-center gap-1"
+            {summaryTab === "summary" ? (
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="bg-white rounded-[14px] p-3.5 border border-[#EEEFF4] flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-[10px] bg-[#16B364] text-white flex items-center justify-center shrink-0">
+                    <TrendingUp size={17} aria-hidden="true" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[11px] text-[#8C93A3] truncate">Fulfillment</p>
+                    <p className="text-[15px] font-bold text-[#14171F] tabular-nums">
+                      {fulfillmentRate}
+                    </p>
+                  </div>
+                </div>
+
+                <Link
+                  href="/admin/orders"
+                  className="bg-white rounded-[14px] p-3.5 border border-[#EEEFF4] hover:border-[#635BFF]/35 flex items-center gap-3 transition-colors"
                 >
-                  Swagger Docs ↗
-                </a>
-              </div>
-              {process.env.NODE_ENV !== "production" && (
-              <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                <span className="text-slate-500">pgAdmin 4 GUI</span>
-                <a
-                  href="http://localhost:5050"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-semibold text-[#2563EB] hover:underline flex items-center gap-1"
+                  <div className="w-9 h-9 rounded-[10px] bg-[#635BFF] text-white flex items-center justify-center shrink-0">
+                    <ShoppingCart size={17} aria-hidden="true" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[11px] text-[#8C93A3] truncate">Open Orders</p>
+                    <p className="text-[15px] font-bold text-[#14171F] tabular-nums">
+                      {stats?.pending_orders_count ?? 0}
+                    </p>
+                  </div>
+                </Link>
+
+                <Link
+                  href="/admin/inventory"
+                  className="bg-white rounded-[14px] p-3.5 border border-[#EEEFF4] hover:border-[#635BFF]/35 flex items-center gap-3 transition-colors"
                 >
-                  :5050 Web GUI ↗
-                </a>
+                  <div className="w-9 h-9 rounded-[10px] bg-[#F5841F] text-white flex items-center justify-center shrink-0">
+                    <Clock size={17} aria-hidden="true" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[11px] text-[#8C93A3] truncate">Low Stock</p>
+                    <p className="text-[15px] font-bold text-[#14171F] tabular-nums">
+                      {stats?.low_stock_count ?? 0} items
+                    </p>
+                  </div>
+                </Link>
+
+                <Link
+                  href="/admin/categories"
+                  className="bg-white rounded-[14px] p-3.5 border border-[#EEEFF4] hover:border-[#635BFF]/35 flex items-center gap-3 transition-colors"
+                >
+                  <div className="w-9 h-9 rounded-[10px] bg-[#3B82F6] text-white flex items-center justify-center shrink-0">
+                    <Layers size={17} aria-hidden="true" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[11px] text-[#8C93A3] truncate">PostgreSQL</p>
+                    <p className="text-[15px] font-bold text-[#12A150]">Online</p>
+                  </div>
+                </Link>
               </div>
-              )}
-            </div>
+            ) : (
+              <div className="bg-white rounded-[14px] p-3.5 border border-[#EEEFF4] space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-[#14171F]">
+                    {monthNames[currentMonth]} {currentYear}
+                  </span>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setCalendarDate(new Date(currentYear, currentMonth - 1, 1))
+                      }
+                      aria-label="Previous month"
+                      className="p-1 rounded-md hover:bg-[#F6F7FA] text-[#525866] cursor-pointer"
+                    >
+                      <ChevronLeft size={14} aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const t = new Date();
+                        setCalendarDate(t);
+                        setSelectedDate(t);
+                      }}
+                      className="px-2 py-0.5 text-[11px] font-semibold text-[#5B4FE9] hover:bg-[#F1F0FF] rounded-md cursor-pointer"
+                    >
+                      Today
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setCalendarDate(new Date(currentYear, currentMonth + 1, 1))
+                      }
+                      aria-label="Next month"
+                      className="p-1 rounded-md hover:bg-[#F6F7FA] text-[#525866] cursor-pointer"
+                    >
+                      <ChevronRight size={14} aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-7 text-center">
+                  {dayNames.map((d) => (
+                    <span
+                      key={d}
+                      className="text-[10.5px] font-semibold text-[#9CA3AF] py-0.5"
+                    >
+                      {d}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-7 gap-0.5 text-center">
+                  {calendarDays.map((item, idx) => {
+                    const selected = isSelected(item.date);
+                    const today = isToday(item.date);
+                    return (
+                      <button
+                        type="button"
+                        key={idx}
+                        onClick={() => setSelectedDate(item.date)}
+                        className={`h-7 w-7 mx-auto rounded-lg text-[11px] font-semibold flex items-center justify-center cursor-pointer ${
+                          selected
+                            ? "bg-[#5B4FE9] text-white"
+                            : today
+                            ? "bg-[#F1F0FF] text-[#5B4FE9]"
+                            : item.isCurrentMonth
+                            ? "text-[#374151] hover:bg-[#F6F7FA]"
+                            : "text-[#CBD5E1]"
+                        }`}
+                      >
+                        {item.day}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="pt-2 border-t border-[#F0F1F5] flex items-center justify-between text-[11px]">
+                  <span className="flex items-center gap-1.5 text-[#525866]">
+                    <Database size={12} className="text-[#5B4FE9]" aria-hidden="true" />
+                    <a
+                      href={API_DOCS_URL}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-semibold text-[#5B4FE9] hover:underline"
+                    >
+                      Swagger API ↗
+                    </a>
+                  </span>
+                  <Link
+                    href="/admin/categories/create"
+                    className="font-semibold text-[#525866] hover:text-[#14171F] inline-flex items-center gap-1"
+                  >
+                    <FolderOpen size={12} aria-hidden="true" /> New Category
+                  </Link>
+                </div>
+              </div>
+            )}
+
+            <Link
+              href="/admin/analytics"
+              className="w-full py-2.5 px-4 rounded-[12px] bg-white hover:bg-[#F8F9FB] border border-[#E5E7EB] text-[12.5px] font-semibold text-[#374151] flex items-center justify-center gap-1.5 shadow-2xs transition-colors"
+            >
+              <span>See Full Analytics</span>
+              <ArrowUpRight size={14} className="text-[#6B7280]" aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </div>

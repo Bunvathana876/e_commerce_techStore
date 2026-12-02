@@ -160,8 +160,8 @@ export default function OrderDetailPage() {
   if (loading) {
     return (
       <div className="max-w-5xl mx-auto py-24 text-center">
-        <div className="w-10 h-10 border-3 border-[#7699F0] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-        <p className="text-gray-500 font-medium">Fetching order #{rawId} details from database...</p>
+        <div className="w-10 h-10 border-3 border-[#5B4FE9] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+        <p className="text-[#8C93A3] font-medium">Fetching order #{rawId} details from database...</p>
       </div>
     );
   }
@@ -172,11 +172,11 @@ export default function OrderDetailPage() {
         <div className="w-16 h-16 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center mx-auto">
           <AlertCircle size={32} />
         </div>
-        <h2 className="text-xl font-bold text-gray-900">Order Not Found</h2>
-        <p className="text-sm text-gray-500">{error || "Could not retrieve the requested order."}</p>
+        <h2 className="text-xl font-bold text-[#14171F]">Order Not Found</h2>
+        <p className="text-sm text-[#8C93A3]">{error || "Could not retrieve the requested order."}</p>
         <Link
           href="/admin/orders"
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#7699F0] text-white font-medium hover:bg-[#6085e6] transition text-sm shadow-sm"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#5B4FE9] text-white font-medium hover:bg-[#4E43DC] transition text-sm shadow-sm"
         >
           <ArrowLeft size={16} />
           Back to Orders List
@@ -251,7 +251,7 @@ export default function OrderDetailPage() {
           </Link>
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-bold text-gray-900">
+              <h1 className="text-2xl font-bold text-[#14171F]">
                 Order #ORD-{order.id}
               </h1>
               <span
@@ -261,16 +261,16 @@ export default function OrderDetailPage() {
                     : currentStatus === "delivered"
                     ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                     : currentStatus === "shipped"
-                    ? "bg-indigo-50 text-indigo-700 border border-indigo-200"
+                    ? "bg-[#F1F0FF] text-[#4E43DC] border border-indigo-200"
                     : currentStatus === "processing"
-                    ? "bg-blue-50 text-blue-700 border border-blue-200"
+                    ? "bg-[#F1F0FF] text-blue-700 border border-blue-200"
                     : "bg-amber-50 text-amber-700 border border-amber-200"
                 }`}
               >
                 {order.status}
               </span>
             </div>
-            <p className="text-xs text-gray-500 mt-1 flex items-center gap-2">
+            <p className="text-xs text-[#8C93A3] mt-1 flex items-center gap-2">
               <Calendar size={14} className="text-gray-400" />
               Placed on {createdDateFormatted}
             </p>
@@ -292,7 +292,7 @@ export default function OrderDetailPage() {
             disabled={updating}
             className="p-2.5 rounded-xl bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 transition shadow-sm flex items-center gap-2 text-sm font-medium"
           >
-            <RefreshCw size={16} className={updating ? "animate-spin text-[#7699F0]" : ""} />
+            <RefreshCw size={16} className={updating ? "animate-spin text-[#5B4FE9]" : ""} />
             <span className="hidden sm:inline">Refresh</span>
           </button>
           <button
@@ -306,11 +306,11 @@ export default function OrderDetailPage() {
       </div>
 
       {/* Interactive Status & Live Management Banner */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-gray-100 pb-4">
+      <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-6 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#ECEDF2] pb-4">
           <div>
-            <h2 className="font-bold text-gray-900 text-base">Fulfillment & Status</h2>
-            <p className="text-xs text-gray-500 mt-0.5">
+            <h2 className="font-bold text-[#14171F] text-base">Fulfillment & Status</h2>
+            <p className="text-xs text-[#8C93A3] mt-0.5">
               Change the order progress or payment confirmation in real-time
             </p>
           </div>
@@ -321,7 +321,7 @@ export default function OrderDetailPage() {
                 value={order.status}
                 disabled={updating}
                 onChange={(e) => handleUpdateStatus(e.target.value, undefined)}
-                className="text-xs font-semibold px-3 py-1.5 rounded-xl border border-gray-200 bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#7699F0] capitalize cursor-pointer transition"
+                className="text-xs font-semibold px-3 py-1.5 rounded-xl border border-gray-200 bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9] capitalize cursor-pointer transition"
               >
                 <option value="pending">Pending</option>
                 <option value="processing">Processing</option>
@@ -337,7 +337,7 @@ export default function OrderDetailPage() {
                 value={order.payment_status}
                 disabled={updating}
                 onChange={(e) => handleUpdateStatus(undefined, e.target.value)}
-                className="text-xs font-semibold px-3 py-1.5 rounded-xl border border-gray-200 bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#7699F0] capitalize cursor-pointer transition"
+                className="text-xs font-semibold px-3 py-1.5 rounded-xl border border-gray-200 bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9] capitalize cursor-pointer transition"
               >
                 <option value="pending">Pending</option>
                 <option value="paid">Paid</option>
@@ -363,7 +363,7 @@ export default function OrderDetailPage() {
             {/* Background line */}
             <div className="absolute top-7 left-8 right-8 h-1 bg-gray-100 -z-0" />
             <div
-              className="absolute top-7 left-8 h-1 bg-[#7699F0] transition-all duration-500 -z-0"
+              className="absolute top-7 left-8 h-1 bg-[#5B4FE9] transition-all duration-500 -z-0"
               style={{
                 width: `${(currentStepIndex / (STEPS.length - 1)) * 100}%`,
               }}
@@ -385,7 +385,7 @@ export default function OrderDetailPage() {
                     <div
                       className={`w-11 h-11 rounded-full flex items-center justify-center transition-all ${
                         isPassed
-                          ? "bg-[#7699F0] text-white shadow-md shadow-blue-200 scale-105"
+                          ? "bg-[#5B4FE9] text-white shadow-md shadow-blue-200 scale-105"
                           : "bg-gray-100 text-gray-400 group-hover:bg-gray-200"
                       }`}
                     >
@@ -393,7 +393,7 @@ export default function OrderDetailPage() {
                     </div>
                     <p
                       className={`text-xs mt-2 font-bold transition ${
-                        isPassed ? "text-gray-900" : "text-gray-400"
+                        isPassed ? "text-[#14171F]" : "text-gray-400"
                       }`}
                     >
                       {step.label}
@@ -414,15 +414,15 @@ export default function OrderDetailPage() {
         {/* Left Column (2 Cols): Items Snapshot */}
         <div className="lg:col-span-2 space-y-6">
           {/* Items Card */}
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-              <h2 className="font-bold text-gray-900">Ordered Items</h2>
-              <span className="text-xs font-semibold text-gray-500">
+          <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] overflow-hidden">
+            <div className="px-6 py-4 border-b border-[#ECEDF2] flex items-center justify-between">
+              <h2 className="font-bold text-[#14171F]">Ordered Items</h2>
+              <span className="text-xs font-semibold text-[#8C93A3]">
                 {order.items?.length || 0} product(s)
               </span>
             </div>
 
-            <div className="divide-y divide-gray-100">
+            <div className="divide-y divide-[#F0F1F5]">
               {order.items && order.items.length > 0 ? (
                 order.items.map((item) => {
                   const priceNum =
@@ -437,16 +437,16 @@ export default function OrderDetailPage() {
                   return (
                     <div key={item.id} className="flex items-center gap-4 p-5 hover:bg-gray-50/50 transition">
                       <div className="w-14 h-14 rounded-xl overflow-hidden bg-gray-100 flex items-center justify-center flex-shrink-0 text-gray-400 border border-gray-200">
-                        <Package size={22} className="text-[#7699F0]" />
+                        <Package size={22} className="text-[#5B4FE9]" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-gray-900 truncate">{item.product_name}</p>
-                        <p className="text-xs text-gray-500 mt-1">
+                        <p className="font-semibold text-[#14171F] truncate">{item.product_name}</p>
+                        <p className="text-xs text-[#8C93A3] mt-1">
                           Unit Price: ${priceNum.toFixed(2)} &bull; Qty: {item.quantity}
                         </p>
                       </div>
                       <div className="text-right">
-                        <p className="font-bold text-gray-900">${subtotalNum.toFixed(2)}</p>
+                        <p className="font-bold text-[#14171F]">${subtotalNum.toFixed(2)}</p>
                       </div>
                     </div>
                   );
@@ -459,10 +459,10 @@ export default function OrderDetailPage() {
             </div>
 
             {/* Financial Summary */}
-            <div className="px-6 py-4 bg-gray-50/60 border-t border-gray-100 space-y-2.5">
+            <div className="px-6 py-4 bg-gray-50/60 border-t border-[#ECEDF2] space-y-2.5">
               <div className="flex justify-between text-sm">
-                <span className="text-gray-500">Subtotal</span>
-                <span className="font-medium text-gray-900">${subtotalNum.toFixed(2)}</span>
+                <span className="text-[#8C93A3]">Subtotal</span>
+                <span className="font-medium text-[#14171F]">${subtotalNum.toFixed(2)}</span>
               </div>
 
               {discountNum > 0 && (
@@ -476,8 +476,8 @@ export default function OrderDetailPage() {
               )}
 
               <div className="flex justify-between text-sm">
-                <span className="text-gray-500">Shipping Fee</span>
-                <span className="font-medium text-gray-900">
+                <span className="text-[#8C93A3]">Shipping Fee</span>
+                <span className="font-medium text-[#14171F]">
                   {shippingNum === 0 ? (
                     <span className="text-emerald-600 font-semibold">Free</span>
                   ) : (
@@ -486,9 +486,9 @@ export default function OrderDetailPage() {
                 </span>
               </div>
 
-              <div className="flex justify-between text-base font-bold pt-3 border-t border-gray-200 text-gray-900">
+              <div className="flex justify-between text-base font-bold pt-3 border-t border-gray-200 text-[#14171F]">
                 <span>Total Amount</span>
-                <span className="text-lg text-[#7699F0]">${totalNum.toFixed(2)}</span>
+                <span className="text-lg text-[#5B4FE9]">${totalNum.toFixed(2)}</span>
               </div>
             </div>
           </div>
@@ -497,18 +497,18 @@ export default function OrderDetailPage() {
         {/* Right Column (1 Col): Customer, Shipping, Payment */}
         <div className="space-y-6">
           {/* Customer Details */}
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-3">
-            <div className="flex items-center gap-2 text-gray-900 font-bold border-b border-gray-100 pb-3">
-              <User size={18} className="text-[#7699F0]" />
+          <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-5 space-y-3">
+            <div className="flex items-center gap-2 text-[#14171F] font-bold border-b border-[#ECEDF2] pb-3">
+              <User size={18} className="text-[#5B4FE9]" />
               <span>Customer</span>
             </div>
 
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-blue-50 text-[#7699F0] font-bold text-sm flex items-center justify-center flex-shrink-0 uppercase">
+              <div className="w-10 h-10 rounded-full bg-[#F1F0FF] text-[#5B4FE9] font-bold text-sm flex items-center justify-center flex-shrink-0 uppercase">
                 {order.user?.name ? order.user.name.charAt(0) : "U"}
               </div>
               <div className="min-w-0">
-                <p className="font-bold text-gray-900 truncate">
+                <p className="font-bold text-[#14171F] truncate">
                   {order.user?.name || `Customer #${order.user_id}`}
                 </p>
                 <p className="text-xs text-gray-400">User ID: #{order.user_id}</p>
@@ -532,9 +532,9 @@ export default function OrderDetailPage() {
           </div>
 
           {/* Shipping Address */}
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-3">
-            <div className="flex items-center gap-2 text-gray-900 font-bold border-b border-gray-100 pb-3">
-              <MapPin size={18} className="text-[#7699F0]" />
+          <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-5 space-y-3">
+            <div className="flex items-center gap-2 text-[#14171F] font-bold border-b border-[#ECEDF2] pb-3">
+              <MapPin size={18} className="text-[#5B4FE9]" />
               <span>Shipping Address</span>
             </div>
             <div className="text-sm text-gray-700 bg-gray-50 rounded-xl p-3 border border-gray-100 leading-relaxed">
@@ -543,9 +543,9 @@ export default function OrderDetailPage() {
           </div>
 
           {/* Payment Information */}
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-3">
-            <div className="flex items-center gap-2 text-gray-900 font-bold border-b border-gray-100 pb-3">
-              <CreditCard size={18} className="text-[#7699F0]" />
+          <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-5 space-y-3">
+            <div className="flex items-center gap-2 text-[#14171F] font-bold border-b border-[#ECEDF2] pb-3">
+              <CreditCard size={18} className="text-[#5B4FE9]" />
               <span>Payment Details</span>
             </div>
             <div className="space-y-2.5 text-xs">
@@ -577,9 +577,9 @@ export default function OrderDetailPage() {
           </div>
 
           {/* Shipment & Tracking Management */}
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-4">
-            <div className="flex items-center gap-2 text-gray-900 font-bold border-b border-gray-100 pb-3">
-              <Truck size={18} className="text-[#7699F0]" />
+          <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-5 space-y-4">
+            <div className="flex items-center gap-2 text-[#14171F] font-bold border-b border-[#ECEDF2] pb-3">
+              <Truck size={18} className="text-[#5B4FE9]" />
               <span>Shipment & Tracking</span>
             </div>
 
@@ -684,14 +684,14 @@ export default function OrderDetailPage() {
               <button
                 type="submit"
                 disabled={savingTracking}
-                className="w-full py-2.5 rounded-xl bg-[#7699F0] hover:bg-blue-600 disabled:opacity-50 text-white font-semibold transition"
+                className="w-full py-2.5 rounded-xl bg-[#5B4FE9] hover:bg-[#4E43DC] disabled:opacity-50 text-white font-semibold transition"
               >
                 {savingTracking ? "Saving Tracking…" : "Save Shipment Tracking"}
               </button>
             </form>
 
             {tracking && tracking.events.length > 0 && (
-              <div className="pt-3 border-t border-gray-100 space-y-2">
+              <div className="pt-3 border-t border-[#ECEDF2] space-y-2">
                 <p className="text-[11px] font-bold uppercase text-gray-400">
                   Timeline ({tracking.events.length})
                 </p>
@@ -704,7 +704,7 @@ export default function OrderDetailPage() {
                           {new Date(ev.occurred_at).toLocaleDateString()}
                         </span>
                       </div>
-                      {ev.description && <p className="text-gray-500 mt-0.5">{ev.description}</p>}
+                      {ev.description && <p className="text-[#8C93A3] mt-0.5">{ev.description}</p>}
                     </li>
                   ))}
                 </ul>
@@ -722,8 +722,8 @@ export default function OrderDetailPage() {
               <AlertCircle size={24} />
             </div>
             <div className="text-center">
-              <h3 className="text-lg font-bold text-gray-900">Delete Order #ORD-{order.id}?</h3>
-              <p className="text-sm text-gray-500 mt-1">
+              <h3 className="text-lg font-bold text-[#14171F]">Delete Order #ORD-{order.id}?</h3>
+              <p className="text-sm text-[#8C93A3] mt-1">
                 Are you sure you want to delete this order from PostgreSQL? This action cannot be undone.
               </p>
             </div>

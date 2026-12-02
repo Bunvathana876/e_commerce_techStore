@@ -74,8 +74,8 @@ export default function CreateEmployeePage() {
           <ArrowLeft size={18} />
         </Link>
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Add New Team Member</h1>
-          <p className="text-sm text-gray-500 mt-0.5">
+          <h1 className="text-2xl font-bold text-[#14171F]">Add New Team Member</h1>
+          <p className="text-sm text-[#8C93A3] mt-0.5">
             Create an employee or manager account in PostgreSQL
           </p>
         </div>
@@ -97,8 +97,8 @@ export default function CreateEmployeePage() {
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Info */}
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-5">
-          <h2 className="font-semibold text-gray-900">Account Credentials & Details</h2>
+        <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-6 space-y-5">
+          <h2 className="font-semibold text-[#14171F]">Account Credentials & Details</h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div>
@@ -112,7 +112,7 @@ export default function CreateEmployeePage() {
                 onChange={handleChange}
                 placeholder="e.g. Sokha Chan"
                 required
-                className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+                className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
               />
             </div>
 
@@ -127,7 +127,7 @@ export default function CreateEmployeePage() {
                 onChange={handleChange}
                 placeholder="employee@company.com"
                 required
-                className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+                className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
               />
             </div>
           </div>
@@ -145,7 +145,7 @@ export default function CreateEmployeePage() {
                 placeholder="At least 6 characters"
                 required
                 minLength={6}
-                className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+                className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
               />
             </div>
 
@@ -159,7 +159,7 @@ export default function CreateEmployeePage() {
                 value={form.phone}
                 onChange={handleChange}
                 placeholder="+855 12 345 678"
-                className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+                className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
               />
             </div>
           </div>
@@ -174,7 +174,7 @@ export default function CreateEmployeePage() {
                 value={form.role}
                 onChange={handleChange}
                 required
-                className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+                className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
               >
                 <option value="seller">Seller / Staff</option>
                 <option value="admin">Admin</option>
@@ -189,7 +189,7 @@ export default function CreateEmployeePage() {
                 name="status"
                 value={form.status}
                 onChange={handleChange}
-                className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+                className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
               >
                 <option value="Active">Active (Login Allowed)</option>
                 <option value="Inactive">Inactive (Disabled)</option>
@@ -209,7 +209,7 @@ export default function CreateEmployeePage() {
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-semibold text-white bg-[#7699F0] rounded-xl hover:bg-blue-600 disabled:opacity-50 transition shadow-sm"
+            className="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-semibold text-white bg-[#5B4FE9] rounded-xl hover:bg-[#4E43DC] disabled:opacity-50 transition shadow-sm"
           >
             {submitting && <Loader2 size={16} className="animate-spin" />}
             {submitting ? "Saving to PostgreSQL..." : "Create Team Member"}

@@ -311,7 +311,7 @@ export default function SellerStorePage() {
               <button
                 type="button"
                 onClick={fetchStoreProfile}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#5B4FE9] hover:bg-[#4E43DC] text-white text-xs font-bold transition"
               >
                 <RefreshCw size={14} />
                 <span>Check Again</span>
@@ -335,7 +335,7 @@ export default function SellerStorePage() {
               <button
                 type="button"
                 onClick={fetchStoreProfile}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition shadow-md shadow-blue-600/20"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#5B4FE9] hover:bg-[#4E43DC] text-white text-xs font-bold transition shadow-md shadow-blue-600/20"
               >
                 <RefreshCw size={14} />
                 <span>Retry Connection</span>
@@ -488,7 +488,7 @@ export default function SellerStorePage() {
             </div>
 
             <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 text-center">
-              <div className="flex items-center justify-center gap-1 text-blue-600 text-xs font-bold">
+              <div className="flex items-center justify-center gap-1 text-[#5B4FE9] text-xs font-bold">
                 <Package size={13} />
                 <span>{seller.products_count ?? 0}</span>
               </div>
@@ -542,7 +542,7 @@ export default function SellerStorePage() {
                     className={`w-full pl-10 pr-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition focus:outline-hidden ${
                       errors.name
                         ? "border-red-400 bg-red-50/20 text-red-900 focus:border-red-500 focus:ring-2 focus:ring-red-200"
-                        : "border-slate-200 bg-white text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                        : "border-slate-200 bg-white text-slate-900 focus:border-[#5B4FE9] focus:ring-2 focus:ring-blue-100"
                     } ${!isApproved ? "bg-slate-50 text-slate-500 cursor-not-allowed" : ""}`}
                   />
                 </div>
@@ -576,7 +576,7 @@ export default function SellerStorePage() {
                     className={`w-full pl-10 pr-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition focus:outline-hidden ${
                       errors.phone
                         ? "border-red-400 bg-red-50/20 text-red-900 focus:border-red-500 focus:ring-2 focus:ring-red-200"
-                        : "border-slate-200 bg-white text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                        : "border-slate-200 bg-white text-slate-900 focus:border-[#5B4FE9] focus:ring-2 focus:ring-blue-100"
                     } ${!isApproved ? "bg-slate-50 text-slate-500 cursor-not-allowed" : ""}`}
                   />
                 </div>
@@ -610,7 +610,7 @@ export default function SellerStorePage() {
                     className={`w-full pl-10 pr-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition focus:outline-hidden ${
                       errors.address
                         ? "border-red-400 bg-red-50/20 text-red-900 focus:border-red-500 focus:ring-2 focus:ring-red-200"
-                        : "border-slate-200 bg-white text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                        : "border-slate-200 bg-white text-slate-900 focus:border-[#5B4FE9] focus:ring-2 focus:ring-blue-100"
                     } ${!isApproved ? "bg-slate-50 text-slate-500 cursor-not-allowed" : ""}`}
                   />
                 </div>
@@ -644,7 +644,7 @@ export default function SellerStorePage() {
                     className={`w-full pl-10 pr-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition focus:outline-hidden ${
                       errors.logo
                         ? "border-red-400 bg-red-50/20 text-red-900 focus:border-red-500 focus:ring-2 focus:ring-red-200"
-                        : "border-slate-200 bg-white text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                        : "border-slate-200 bg-white text-slate-900 focus:border-[#5B4FE9] focus:ring-2 focus:ring-blue-100"
                     } ${!isApproved ? "bg-slate-50 text-slate-500 cursor-not-allowed" : ""}`}
                   />
                 </div>
@@ -674,7 +674,7 @@ export default function SellerStorePage() {
                   className={`w-full p-3.5 rounded-xl border text-xs sm:text-sm font-medium transition focus:outline-hidden ${
                     errors.description
                       ? "border-red-400 bg-red-50/20 text-red-900 focus:border-red-500 focus:ring-2 focus:ring-red-200"
-                      : "border-slate-200 bg-white text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                      : "border-slate-200 bg-white text-slate-900 focus:border-[#5B4FE9] focus:ring-2 focus:ring-blue-100"
                   } ${!isApproved ? "bg-slate-50 text-slate-500 cursor-not-allowed" : ""}`}
                 />
                 {errors.description && (
@@ -744,7 +744,7 @@ export default function SellerStorePage() {
               <button
                 type="submit"
                 disabled={!isApproved || !isDirty || saving}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition shadow-md shadow-blue-600/25 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#5B4FE9] hover:bg-[#4E43DC] text-white text-xs font-bold transition shadow-md shadow-blue-600/25 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {saving ? (
                   <>

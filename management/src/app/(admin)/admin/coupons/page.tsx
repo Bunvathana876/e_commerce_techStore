@@ -386,7 +386,7 @@ export default function AdminCouponsPage() {
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#5B4FE9] hover:bg-[#4E43DC] text-white text-sm font-semibold shadow-sm cursor-pointer"
           >
             <Plus size={16} aria-hidden="true" />
             Create Coupon
@@ -440,7 +440,7 @@ export default function AdminCouponsPage() {
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
             Total Redemptions
           </p>
-          <p className="text-2xl font-bold text-blue-600 mt-2">{kpis.totalRedemptions}</p>
+          <p className="text-2xl font-bold text-[#5B4FE9] mt-2">{kpis.totalRedemptions}</p>
         </div>
         <div className="rounded-2xl bg-white border border-slate-100 p-5 shadow-xs">
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
@@ -467,7 +467,7 @@ export default function AdminCouponsPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by code or description…"
-            className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
           />
         </div>
 
@@ -479,7 +479,7 @@ export default function AdminCouponsPage() {
             id="coupon-status-filter"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
-            className="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
           >
             <option value="all">All Statuses</option>
             <option value="active">Active Only</option>
@@ -493,7 +493,7 @@ export default function AdminCouponsPage() {
             id="coupon-type-filter"
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value as typeof typeFilter)}
-            className="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
           >
             <option value="all">All Discount Types</option>
             <option value="percent">Percentage (%)</option>
@@ -504,7 +504,7 @@ export default function AdminCouponsPage() {
 
       {/* Main Content */}
       {loading ? (
-        <div className="rounded-2xl bg-white border border-slate-100 py-20 flex flex-col items-center justify-center text-blue-600">
+        <div className="rounded-2xl bg-white border border-slate-100 py-20 flex flex-col items-center justify-center text-[#5B4FE9]">
           <Loader2 size={32} className="animate-spin mb-3" aria-hidden="true" />
           <p className="text-sm text-slate-600 font-medium">Loading coupons from PostgreSQL…</p>
         </div>
@@ -555,14 +555,14 @@ export default function AdminCouponsPage() {
                   <th scope="col" className="px-5 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#F0F1F5]">
                 {filteredCoupons.map((c) => {
                   const isPercent = c.discount_type === "percent";
                   return (
-                    <tr key={c.id} className="hover:bg-slate-50/70 transition-colors">
+                    <tr key={c.id} className="hover:bg-[#F8F9FB] transition-colors">
                       <th scope="row" className="px-5 py-4 font-semibold text-slate-900">
                         <div>
-                          <span className="font-mono text-sm font-bold text-blue-600">
+                          <span className="font-mono text-sm font-bold text-[#5B4FE9]">
                             {c.code}
                           </span>
                           {c.description && (
@@ -622,7 +622,7 @@ export default function AdminCouponsPage() {
                             type="button"
                             onClick={() => openEditModal(c)}
                             aria-label={`Edit ${c.code}`}
-                            className="p-2 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition"
+                            className="p-2 rounded-lg text-slate-500 hover:text-[#5B4FE9] hover:bg-[#F1F0FF] transition"
                           >
                             <Edit3 size={15} aria-hidden="true" />
                           </button>
@@ -698,7 +698,7 @@ export default function AdminCouponsPage() {
                     setFormState((s) => ({ ...s, code: e.target.value.toUpperCase() }))
                   }
                   placeholder="WELCOME10"
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm uppercase font-mono disabled:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm uppercase font-mono disabled:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
                 />
               </div>
 
@@ -716,7 +716,7 @@ export default function AdminCouponsPage() {
                       discount_type: e.target.value === "fixed" ? "fixed" : "percent",
                     }))
                   }
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
                 >
                   <option value="percent">Percentage (%)</option>
                   <option value="fixed">Fixed Amount ($)</option>
@@ -736,7 +736,7 @@ export default function AdminCouponsPage() {
                 value={formState.description}
                 onChange={(e) => setFormState((s) => ({ ...s, description: e.target.value }))}
                 placeholder="10% welcome discount for new customers"
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
               />
             </div>
 
@@ -755,7 +755,7 @@ export default function AdminCouponsPage() {
                   required
                   value={formState.discount_value}
                   onChange={(e) => setFormState((s) => ({ ...s, discount_value: e.target.value }))}
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
                 />
               </div>
 
@@ -771,7 +771,7 @@ export default function AdminCouponsPage() {
                   min="0"
                   value={formState.min_order_amount}
                   onChange={(e) => setFormState((s) => ({ ...s, min_order_amount: e.target.value }))}
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
                 />
               </div>
 
@@ -788,7 +788,7 @@ export default function AdminCouponsPage() {
                   value={formState.max_discount_amount}
                   onChange={(e) => setFormState((s) => ({ ...s, max_discount_amount: e.target.value }))}
                   placeholder="Optional"
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
                 />
               </div>
             </div>
@@ -806,7 +806,7 @@ export default function AdminCouponsPage() {
                   value={formState.usage_limit}
                   onChange={(e) => setFormState((s) => ({ ...s, usage_limit: e.target.value }))}
                   placeholder="Unlimited"
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
                 />
               </div>
 
@@ -822,7 +822,7 @@ export default function AdminCouponsPage() {
                   value={formState.per_user_limit}
                   onChange={(e) => setFormState((s) => ({ ...s, per_user_limit: e.target.value }))}
                   placeholder="Unlimited"
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
                 />
               </div>
 
@@ -836,7 +836,7 @@ export default function AdminCouponsPage() {
                   type="date"
                   value={formState.expires_at}
                   onChange={(e) => setFormState((s) => ({ ...s, expires_at: e.target.value }))}
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
                 />
               </div>
             </div>
@@ -862,7 +862,7 @@ export default function AdminCouponsPage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-sm font-semibold"
+                className="px-5 py-2 rounded-xl bg-[#5B4FE9] hover:bg-[#4E43DC] disabled:opacity-50 text-white text-sm font-semibold"
               >
                 {saving ? "Saving…" : editingCoupon ? "Save Changes" : "Create Coupon"}
               </button>

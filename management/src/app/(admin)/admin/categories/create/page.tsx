@@ -104,8 +104,8 @@ export default function CreateCategoryPage() {
           <ArrowLeft size={18} />
         </Link>
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Add New Category</h1>
-          <p className="text-sm text-gray-500 mt-0.5">
+          <h1 className="text-2xl font-bold text-[#14171F]">Add New Category</h1>
+          <p className="text-sm text-[#8C93A3] mt-0.5">
             Create a category and store it directly in PostgreSQL database
           </p>
         </div>
@@ -127,9 +127,9 @@ export default function CreateCategoryPage() {
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Category Image */}
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-4">
-          <h2 className="font-semibold text-gray-900 flex items-center gap-2">
-            <FolderOpen size={18} className="text-[#7699F0]" />
+        <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-6 space-y-4">
+          <h2 className="font-semibold text-[#14171F] flex items-center gap-2">
+            <FolderOpen size={18} className="text-[#5B4FE9]" />
             Category Image
           </h2>
 
@@ -152,8 +152,8 @@ export default function CreateCategoryPage() {
             onClick={() => fileInputRef.current?.click()}
             className={`border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition ${
               isDragging
-                ? "border-[#7699F0] bg-blue-50/50"
-                : "border-gray-200 hover:border-[#7699F0]"
+                ? "border-[#5B4FE9] bg-[#F1F0FF]/60"
+                : "border-gray-200 hover:border-[#5B4FE9]"
             }`}
           >
             <input
@@ -169,7 +169,7 @@ export default function CreateCategoryPage() {
             />
 
             {uploadingImage ? (
-              <div className="py-4 flex flex-col items-center justify-center text-[#7699F0]">
+              <div className="py-4 flex flex-col items-center justify-center text-[#5B4FE9]">
                 <Loader2 size={32} className="animate-spin mb-2" />
                 <p className="text-sm font-medium">Uploading to local server...</p>
               </div>
@@ -190,7 +190,7 @@ export default function CreateCategoryPage() {
               </div>
             ) : (
               <div className="py-3 space-y-2">
-                <div className="w-12 h-12 rounded-2xl bg-blue-50 text-[#7699F0] flex items-center justify-center mx-auto">
+                <div className="w-12 h-12 rounded-2xl bg-[#F1F0FF] text-[#5B4FE9] flex items-center justify-center mx-auto">
                   <Upload size={22} />
                 </div>
                 <p className="text-sm font-semibold text-gray-700">
@@ -202,7 +202,7 @@ export default function CreateCategoryPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-gray-500 mb-1 flex items-center gap-1">
+            <label className="block text-xs font-medium text-[#8C93A3] mb-1 flex items-center gap-1">
               <Link2 size={12} /> Or Direct Image URL:
             </label>
             <input
@@ -211,14 +211,14 @@ export default function CreateCategoryPage() {
               value={form.image}
               onChange={handleChange}
               placeholder="https://images.unsplash.com/..."
-              className="w-full px-4 py-2 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+              className="w-full px-4 py-2 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
             />
           </div>
         </div>
 
         {/* Basic Info */}
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-5">
-          <h2 className="font-semibold text-gray-900">Category Information</h2>
+        <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-6 space-y-5">
+          <h2 className="font-semibold text-[#14171F]">Category Information</h2>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1.5">
@@ -231,7 +231,7 @@ export default function CreateCategoryPage() {
               onChange={handleChange}
               placeholder="e.g. Smart Watches"
               required
-              className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+              className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
             />
           </div>
 
@@ -245,7 +245,7 @@ export default function CreateCategoryPage() {
               onChange={handleChange}
               rows={3}
               placeholder="Describe this product category..."
-              className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0] resize-none"
+              className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9] resize-none"
             />
           </div>
 
@@ -262,7 +262,7 @@ export default function CreateCategoryPage() {
                   is_active: e.target.value === "true",
                 }))
               }
-              className="w-full px-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+              className="w-full px-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
             >
               <option value="true">Active (Visible)</option>
               <option value="false">Inactive (Hidden)</option>
@@ -281,7 +281,7 @@ export default function CreateCategoryPage() {
           <button
             type="submit"
             disabled={submitting || uploadingImage}
-            className="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-semibold text-white bg-[#7699F0] rounded-xl hover:bg-blue-600 disabled:opacity-50 transition shadow-sm"
+            className="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-semibold text-white bg-[#5B4FE9] rounded-xl hover:bg-[#4E43DC] disabled:opacity-50 transition shadow-sm"
           >
             {submitting && <Loader2 size={16} className="animate-spin" />}
             {submitting ? "Saving to PostgreSQL..." : "Save Category"}

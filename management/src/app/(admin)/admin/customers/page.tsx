@@ -95,8 +95,8 @@ export default function CustomersPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Users & Customers</h1>
-        <p className="text-sm text-gray-500 mt-1">
+        <h1 className="text-2xl font-bold text-[#14171F]">Users & Customers</h1>
+        <p className="text-sm text-[#8C93A3] mt-1">
           {filtered.length} users found in PostgreSQL database
         </p>
       </div>
@@ -128,7 +128,7 @@ export default function CustomersPage() {
       )}
 
       {/* Search + Filters */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 space-y-4">
+      <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-4 space-y-4">
         <div className="relative">
           <Search
             className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
@@ -139,7 +139,7 @@ export default function CustomersPage() {
             placeholder="Search by name or email..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-11 pr-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0] transition"
+            className="w-full pl-11 pr-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9] transition"
           />
         </div>
 
@@ -152,7 +152,7 @@ export default function CustomersPage() {
                 onClick={() => setStatusFilter(status)}
                 className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-all ${
                   statusFilter === status
-                    ? "bg-[#7699F0] text-white shadow-sm"
+                    ? "bg-[#5B4FE9] text-white shadow-sm"
                     : "bg-gray-50 text-gray-600 hover:bg-gray-100"
                 }`}
               >
@@ -169,7 +169,7 @@ export default function CustomersPage() {
                 onClick={() => setRoleFilter(role)}
                 className={`px-3.5 py-1.5 text-xs font-medium rounded-lg capitalize transition-all ${
                   roleFilter === role
-                    ? "bg-[#7699F0] text-white shadow-sm"
+                    ? "bg-[#5B4FE9] text-white shadow-sm"
                     : "bg-gray-50 text-gray-600 hover:bg-gray-100"
                 }`}
               >
@@ -181,17 +181,17 @@ export default function CustomersPage() {
       </div>
 
       {/* Customers Table */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] overflow-hidden">
         {loading ? (
           <div className="py-20 flex flex-col items-center justify-center text-gray-400">
-            <Loader2 className="animate-spin text-[#7699F0] mb-2" size={32} />
+            <Loader2 className="animate-spin text-[#5B4FE9] mb-2" size={32} />
             <p className="text-sm">Loading users from database...</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-gray-500 bg-gray-50/70">
+                <tr className="text-left text-[#8C93A3] bg-[#F8F9FB]">
                   <th className="font-medium px-6 py-4">User</th>
                   <th className="font-medium px-6 py-4">Contact</th>
                   <th className="font-medium px-6 py-4">Role</th>
@@ -200,7 +200,7 @@ export default function CustomersPage() {
                   <th className="font-medium px-6 py-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-[#F0F1F5]">
                 {filtered.map((user) => (
                   <tr
                     key={user.id}
@@ -219,7 +219,7 @@ export default function CustomersPage() {
                           className="w-10 h-10 rounded-full object-cover border border-gray-100"
                         />
                         <div>
-                          <p className="font-medium text-gray-900">{user.name}</p>
+                          <p className="font-medium text-[#14171F]">{user.name}</p>
                           <p className="text-xs text-gray-400">ID: #{user.id}</p>
                         </div>
                       </div>
@@ -239,7 +239,7 @@ export default function CustomersPage() {
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 capitalize">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-[#F1F0FF] text-blue-700 capitalize">
                         <Shield size={12} />
                         {user.role}
                       </span>
@@ -260,7 +260,7 @@ export default function CustomersPage() {
                         {user.is_active ? "Active" : "Inactive"}
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-gray-500 text-xs">
+                    <td className="px-6 py-4 text-[#8C93A3] text-xs">
                       {user.created_at
                         ? new Date(user.created_at).toLocaleDateString()
                         : "N/A"}
@@ -269,7 +269,7 @@ export default function CustomersPage() {
                       <div className="flex items-center justify-end gap-1.5">
                         <Link
                           href={`/admin/customers/${user.id}`}
-                          className="p-2 rounded-lg text-gray-400 hover:text-[#7699F0] hover:bg-blue-50 transition"
+                          className="p-2 rounded-lg text-gray-400 hover:text-[#5B4FE9] hover:bg-[#F1F0FF] transition"
                           title="View Details"
                         >
                           <Eye size={16} />
@@ -305,8 +305,8 @@ export default function CustomersPage() {
 
         {/* Pagination */}
         {!loading && filtered.length > 0 && (
-          <div className="flex items-center justify-between px-6 py-4 border-t border-gray-100">
-            <p className="text-sm text-gray-500">
+          <div className="flex items-center justify-between px-6 py-4 border-t border-[#ECEDF2]">
+            <p className="text-sm text-[#8C93A3]">
               Showing <span className="font-medium">1–{filtered.length}</span> of{" "}
               <span className="font-medium">{filtered.length}</span>
             </p>
@@ -331,14 +331,14 @@ export default function CustomersPage() {
                 <AlertTriangle size={20} />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-gray-900">Delete User</h3>
-                <p className="text-xs text-gray-500">This action cannot be undone.</p>
+                <h3 className="text-lg font-bold text-[#14171F]">Delete User</h3>
+                <p className="text-xs text-[#8C93A3]">This action cannot be undone.</p>
               </div>
             </div>
 
             <p className="text-sm text-gray-600">
               Are you sure you want to delete user{" "}
-              <span className="font-semibold text-gray-900">
+              <span className="font-semibold text-[#14171F]">
                 &ldquo;{userToDelete.name}&rdquo;
               </span>{" "}
               (ID: #{userToDelete.id}, {userToDelete.email}) from PostgreSQL?

@@ -148,7 +148,7 @@ export default function TransactionsPage() {
           <button
             type="button"
             onClick={() => void loadData()}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-slate-900 text-white rounded-xl text-sm font-medium hover:bg-slate-800 transition cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-[#5B4FE9] hover:bg-[#4E43DC] text-white rounded-[11px] text-sm font-medium hover:bg-slate-800 transition cursor-pointer"
           >
             <RefreshCw size={15} className={loading ? "animate-spin" : ""} />
             Refresh
@@ -164,7 +164,7 @@ export default function TransactionsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search reference, order ID, customer, or method..."
-            className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:bg-white"
+            className="w-full pl-10 pr-4 py-2 bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:bg-white"
           />
         </div>
         <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
@@ -225,13 +225,13 @@ export default function TransactionsPage() {
                   <th className="px-5 py-3.5">Timestamp</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#F0F1F5]">
                 {rows.map((row) => (
-                  <tr key={row.ref} className="hover:bg-slate-50/70 transition">
+                  <tr key={row.ref} className="hover:bg-[#F8F9FB] transition">
                     <td className="px-5 py-3.5 font-mono text-xs font-semibold">
                       <Link
                         href={`/admin/transactions/${encodeURIComponent(row.ref)}`}
-                        className="text-blue-600 hover:underline"
+                        className="text-[#5B4FE9] hover:underline"
                       >
                         {row.ref}
                       </Link>
@@ -255,7 +255,7 @@ export default function TransactionsPage() {
                     <td className="px-5 py-3.5">
                       <Link
                         href={`/admin/orders/${row.orderId}`}
-                        className="text-slate-700 hover:text-blue-600 font-medium"
+                        className="text-slate-700 hover:text-[#5B4FE9] font-medium"
                       >
                         #{row.orderId}
                       </Link>

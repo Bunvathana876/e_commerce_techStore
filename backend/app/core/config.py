@@ -1,8 +1,11 @@
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_BACKEND_ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 
 INSECURE_DEV_SECRETS: set[str] = {
     "dev_secret_key_change_me_super_secure_12345",
@@ -130,7 +133,7 @@ class Settings(BaseSettings):
     PAYMENT_CURRENCY: str = "USD"
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=".env" if Path(".env").is_file() else str(_BACKEND_ENV_FILE),
         env_file_encoding="utf-8",
         extra="ignore",
     )

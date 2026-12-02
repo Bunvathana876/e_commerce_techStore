@@ -176,7 +176,7 @@ export default function SellerProductsPage() {
             <h1 className="text-2xl font-black text-slate-900 tracking-tight">
               Product Catalog
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold">
+            <span className="px-2.5 py-0.5 rounded-full bg-[#F1F0FF] border border-blue-200 text-blue-700 text-xs font-bold">
               {total} {total === 1 ? "Product" : "Products"}
             </span>
           </div>
@@ -261,7 +261,7 @@ export default function SellerProductsPage() {
                 }}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${
                   active
-                    ? "bg-slate-900 text-white shadow-xs"
+                    ? "bg-[#5B4FE9] text-white shadow-xs"
                     : "bg-slate-50 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                 }`}
               >
@@ -286,7 +286,7 @@ export default function SellerProductsPage() {
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search products by title or description..."
-              className="w-full pl-10 pr-20 py-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition"
+              className="w-full pl-10 pr-20 py-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-[#5B4FE9] focus:ring-2 focus:ring-blue-100 transition"
             />
             {searchInput && (
               <button
@@ -300,7 +300,7 @@ export default function SellerProductsPage() {
             )}
             <button
               type="submit"
-              className="absolute right-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition shadow-xs"
+              className="absolute right-1.5 px-3 py-1.5 rounded-lg bg-[#5B4FE9] hover:bg-[#4E43DC] text-white text-xs font-bold transition shadow-xs"
             >
               Search
             </button>
@@ -317,7 +317,7 @@ export default function SellerProductsPage() {
                 setSelectedCategory(e.target.value);
                 setPage(1);
               }}
-              className="w-full pl-9 pr-8 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 focus:outline-hidden focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition appearance-none cursor-pointer"
+              className="w-full pl-9 pr-8 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 focus:outline-hidden focus:border-[#5B4FE9] focus:ring-2 focus:ring-blue-100 transition appearance-none cursor-pointer"
             >
               <option value="all">All Categories</option>
               {categories.map((cat) => (
@@ -333,7 +333,7 @@ export default function SellerProductsPage() {
       {/* Main Content Area */}
       {loading ? (
         /* Loading Skeleton */
-        <div className="rounded-2xl bg-white border border-slate-200/80 shadow-xs overflow-hidden divide-y divide-slate-100">
+        <div className="rounded-2xl bg-white border border-slate-200/80 shadow-xs overflow-hidden divide-y divide-[#F0F1F5]">
           <div className="p-4 bg-slate-50/60 flex items-center justify-between">
             <div className="h-4 w-32 bg-slate-200 rounded animate-pulse" />
             <div className="h-4 w-24 bg-slate-200 rounded animate-pulse" />
@@ -366,7 +366,7 @@ export default function SellerProductsPage() {
           <button
             type="button"
             onClick={loadProducts}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition shadow-md shadow-blue-600/20"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#5B4FE9] hover:bg-[#4E43DC] text-white text-xs font-bold transition shadow-md shadow-blue-600/20"
           >
             <RefreshCw size={14} />
             <span>Retry Loading</span>
@@ -395,7 +395,7 @@ export default function SellerProductsPage() {
             <button
               type="button"
               onClick={handleResetFilters}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#5B4FE9] hover:bg-[#4E43DC] text-white text-xs font-bold transition"
             >
               <span>Reset Filters</span>
             </button>
@@ -416,7 +416,7 @@ export default function SellerProductsPage() {
                   <th className="py-3.5 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
+              <tbody className="divide-y divide-[#F0F1F5] text-xs sm:text-sm">
                 {products.map((product) => {
                   const numPrice = Number(product.price);
                   const numDiscount = product.discount_price
@@ -427,7 +427,7 @@ export default function SellerProductsPage() {
                   return (
                     <tr
                       key={product.id}
-                      className="hover:bg-slate-50/70 transition-colors"
+                      className="hover:bg-[#F8F9FB] transition-colors"
                     >
                       {/* Product Thumbnail & Title */}
                       <td className="py-4 px-4 sm:px-6">
@@ -534,7 +534,7 @@ export default function SellerProductsPage() {
                               href={`${STOREFRONT_URL}/product/${product.id}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="p-2 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition"
+                              className="p-2 rounded-lg text-slate-400 hover:text-[#5B4FE9] hover:bg-[#F1F0FF] transition"
                               title="View on Public Storefront"
                             >
                               <ExternalLink size={15} />

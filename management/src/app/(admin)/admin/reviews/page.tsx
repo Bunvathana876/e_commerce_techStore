@@ -161,8 +161,8 @@ export default function ReviewsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Reviews & Moderation</h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <h1 className="text-2xl font-bold text-[#14171F]">Reviews & Moderation</h1>
+          <p className="text-sm text-[#8C93A3] mt-1">
             Real customer reviews and ratings synchronized live with PostgreSQL
           </p>
         </div>
@@ -171,7 +171,7 @@ export default function ReviewsPage() {
           disabled={loading}
           className="p-2.5 rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 transition self-start sm:self-auto flex items-center gap-2 text-sm font-medium shadow-sm cursor-pointer"
         >
-          <RefreshCw size={16} className={loading ? "animate-spin text-[#7699F0]" : ""} />
+          <RefreshCw size={16} className={loading ? "animate-spin text-[#5B4FE9]" : ""} />
           Refresh
         </button>
       </div>
@@ -181,9 +181,9 @@ export default function ReviewsPage() {
         <div className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm flex items-center justify-between">
           <div>
             <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Total Reviews</p>
-            <p className="text-2xl font-bold text-gray-900 mt-1">{reviews.length}</p>
+            <p className="text-2xl font-bold text-[#14171F] mt-1">{reviews.length}</p>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#7699F0] flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-[#F1F0FF] text-[#5B4FE9] flex items-center justify-center">
             <MessageSquare size={20} />
           </div>
         </div>
@@ -212,7 +212,7 @@ export default function ReviewsPage() {
           <div>
             <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Average Rating</p>
             <div className="flex items-center gap-1.5 mt-1">
-              <p className="text-2xl font-bold text-gray-900">{avgRating}</p>
+              <p className="text-2xl font-bold text-[#14171F]">{avgRating}</p>
               <span className="text-amber-400 text-lg">★</span>
             </div>
           </div>
@@ -223,7 +223,7 @@ export default function ReviewsPage() {
       </div>
 
       {/* Search + Filters */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 space-y-4">
+      <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-4 space-y-4">
         <div className="relative">
           <Search
             className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
@@ -234,7 +234,7 @@ export default function ReviewsPage() {
             placeholder="Search by product name, customer name, email, or comment..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-11 pr-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0] transition"
+            className="w-full pl-11 pr-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9] transition"
           />
         </div>
 
@@ -247,7 +247,7 @@ export default function ReviewsPage() {
                 onClick={() => setStatusFilter(status)}
                 className={`px-3.5 py-1.5 text-xs font-semibold rounded-xl transition-all capitalize cursor-pointer ${
                   statusFilter === status
-                    ? "bg-[#7699F0] text-white shadow-sm"
+                    ? "bg-[#5B4FE9] text-white shadow-sm"
                     : "bg-gray-50 text-gray-600 hover:bg-gray-100"
                 }`}
               >
@@ -282,9 +282,9 @@ export default function ReviewsPage() {
 
       {/* Reviews List */}
       {loading ? (
-        <div className="py-20 text-center bg-white rounded-2xl border border-gray-100 shadow-sm">
-          <div className="w-8 h-8 border-3 border-[#7699F0] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-          <p className="text-sm text-gray-500">Loading reviews from PostgreSQL...</p>
+        <div className="py-20 text-center bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)]">
+          <div className="w-8 h-8 border-3 border-[#5B4FE9] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+          <p className="text-sm text-[#8C93A3]">Loading reviews from PostgreSQL...</p>
         </div>
       ) : filtered.length > 0 ? (
         <div className="space-y-4">
@@ -300,7 +300,7 @@ export default function ReviewsPage() {
             return (
               <div
                 key={review.id}
-                className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 hover:shadow-md transition-all space-y-4"
+                className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-5 hover:shadow-md transition-all space-y-4"
               >
                 <div className="flex flex-col sm:flex-row gap-4 items-start justify-between">
                   {/* Left: Product & Customer info */}
@@ -320,13 +320,13 @@ export default function ReviewsPage() {
                     <div className="min-w-0">
                       <Link
                         href={`/admin/products/${review.product_id}`}
-                        className="font-bold text-gray-900 hover:text-[#7699F0] transition truncate block"
+                        className="font-bold text-[#14171F] hover:text-[#5B4FE9] transition truncate block"
                       >
                         {review.product?.name || `Product #${review.product_id}`}
                       </Link>
 
-                      <div className="flex items-center gap-2 mt-1 text-xs text-gray-500">
-                        <div className="w-5 h-5 rounded-full bg-blue-100 text-[#7699F0] font-bold text-[10px] flex items-center justify-center uppercase shrink-0">
+                      <div className="flex items-center gap-2 mt-1 text-xs text-[#8C93A3]">
+                        <div className="w-5 h-5 rounded-full bg-[#E8E6FF] text-[#5B4FE9] font-bold text-[10px] flex items-center justify-center uppercase shrink-0">
                           {review.user?.name ? review.user.name.charAt(0) : "U"}
                         </div>
                         <span className="font-medium text-gray-800 truncate">
@@ -339,7 +339,7 @@ export default function ReviewsPage() {
                             <span className="text-gray-300">•</span>
                             <Link
                               href={`/admin/orders/${review.order_id}`}
-                              className="text-[#7699F0] hover:underline"
+                              className="text-[#5B4FE9] hover:underline"
                             >
                               #ORD-{review.order_id}
                             </Link>
@@ -363,7 +363,7 @@ export default function ReviewsPage() {
                 </div>
 
                 {/* Review Comment */}
-                <div className="bg-gray-50/70 rounded-xl p-3.5 border border-gray-100">
+                <div className="bg-[#F8F9FB] rounded-xl p-3.5 border border-gray-100">
                   <p className="text-sm text-gray-800 leading-relaxed">
                     &ldquo;{review.comment}&rdquo;
                   </p>
@@ -371,8 +371,8 @@ export default function ReviewsPage() {
 
                 {/* Admin Reply (if present) */}
                 {review.admin_reply && (
-                  <div className="bg-blue-50/60 rounded-xl p-3.5 border border-blue-100 text-xs space-y-1">
-                    <div className="flex items-center gap-1.5 font-bold text-[#7699F0]">
+                  <div className="bg-[#F1F0FF]/60 rounded-xl p-3.5 border border-blue-100 text-xs space-y-1">
+                    <div className="flex items-center gap-1.5 font-bold text-[#5B4FE9]">
                       <CornerDownRight size={14} /> Store Response
                     </div>
                     <p className="text-gray-700 leading-relaxed">
@@ -382,7 +382,7 @@ export default function ReviewsPage() {
                 )}
 
                 {/* Card Action Controls */}
-                <div className="flex items-center justify-between pt-2 border-t border-gray-100 text-xs">
+                <div className="flex items-center justify-between pt-2 border-t border-[#ECEDF2] text-xs">
                   <div className="flex items-center gap-2">
                     <Link
                       href={`/admin/reviews/${review.id}`}
@@ -466,8 +466,8 @@ export default function ReviewsPage() {
               <AlertCircle size={24} />
             </div>
             <div className="text-center">
-              <h3 className="text-lg font-bold text-gray-900">Delete Review #{deleteModalId}?</h3>
-              <p className="text-sm text-gray-500 mt-1">
+              <h3 className="text-lg font-bold text-[#14171F]">Delete Review #{deleteModalId}?</h3>
+              <p className="text-sm text-[#8C93A3] mt-1">
                 Are you sure you want to delete this customer review from PostgreSQL? This action cannot be undone.
               </p>
             </div>

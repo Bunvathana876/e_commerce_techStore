@@ -2,22 +2,31 @@
 
 @layer base {
   :root {
-    --page-bg: #f7f8fc;
-    --ink: #111827;
-    --brand: #2563eb;
+    --page-bg: #eef0f5;
+    --surface-canvas: #ffffff;
+    --surface-well: #f6f7fa;
+    --surface-sidebar: #f8f9fb;
+    --border-hairline: #ecedf2;
+    --ink: #14171f;
+    --ink-secondary: #525866;
+    --ink-muted: #8c93a3;
+    --brand: #5b4fe9;
+    --brand-hover: #4e43dc;
+    --brand-soft: #f1f0ff;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   }
 
   html {
     scroll-behavior: smooth;
+    color-scheme: light;
   }
 
   body {
     min-width: 320px;
-    background:
-      radial-gradient(circle at 5% 0%, rgba(37, 99, 235, 0.08), transparent 26rem),
-      radial-gradient(circle at 95% 12%, rgba(99, 102, 241, 0.06), transparent 24rem),
-      var(--page-bg);
+    background-color: var(--page-bg);
     color: var(--ink);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
   button,
@@ -28,9 +37,34 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    transition:
+      transform 140ms var(--ease-out),
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease,
+      box-shadow 160ms ease;
+  }
+
+  button:not(:disabled):active {
+    transform: scale(0.98);
+  }
+
   :focus-visible {
-    outline: 3px solid rgba(37, 99, 235, 0.3);
-    outline-offset: 3px;
+    outline: 2.5px solid rgba(91, 79, 233, 0.45);
+    outline-offset: 2px;
+  }
+
+  @media (forced-colors: active) {
+    :focus-visible {
+      outline: 2px solid Highlight;
+    }
+
+    [aria-current="page"] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
   }
 
   /* Native top-layer modal dialog backdrop styling & scroll containment */
@@ -41,9 +75,47 @@
   dialog::backdrop {
     overflow: hidden;
     overscroll-behavior: contain;
-    background-color: rgba(11, 15, 25, 0.62);
-    backdrop-filter: blur(6px);
+    background-color: rgba(20, 23, 31, 0.42);
+    backdrop-filter: blur(4px);
   }
+}
+
+/* Zentra surface helpers */
+.zentra-well {
+  background-color: var(--surface-well);
+  border: 1px solid #eff0f5;
+  border-radius: 1.25rem;
+}
+
+.zentra-card {
+  background-color: var(--surface-canvas);
+  border: 1px solid #eeeff4;
+  border-radius: 0.875rem;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.025);
+}
+
+.zentra-scroll {
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+
+.zentra-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.zentra-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.zentra-scroll::-webkit-scrollbar-thumb {
+  background: rgba(140, 147, 163, 0.28);
+  border-radius: 9999px;
+}
+
+.zentra-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(140, 147, 163, 0.45);
 }
 
 /* Container-adaptive responsive table with sticky headers */
@@ -52,6 +124,7 @@
   max-inline-size: 100%;
   max-block-size: min(620px, 72vh);
   container-type: inline-size;
+  overscroll-behavior: contain;
 }
 
 .bp-table-wrapper table {
@@ -64,7 +137,7 @@
   position: sticky;
   inset-block-start: 0;
   z-index: 2;
-  background-color: #f8fafc;
+  background-color: #f8f9fb;
 }
 
 .bp-table-wrapper tbody th {

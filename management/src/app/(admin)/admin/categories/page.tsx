@@ -156,8 +156,8 @@ export default function CategoriesPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Categories</h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <h1 className="text-2xl font-bold text-[#14171F]">Categories</h1>
+          <p className="text-sm text-[#8C93A3] mt-1">
             {filtered.length} categories available in PostgreSQL database
           </p>
         </div>
@@ -172,7 +172,7 @@ export default function CategoriesPage() {
           </button>
           <button
             onClick={() => setShowAddModal(true)}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#7699F0] text-white text-sm font-semibold rounded-xl hover:bg-blue-600 transition-all shadow-sm hover:shadow-md"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#5B4FE9] text-white text-sm font-semibold rounded-xl hover:bg-[#4E43DC] transition-all shadow-sm hover:shadow-md"
           >
             <Plus size={18} />
             Add Category
@@ -207,7 +207,7 @@ export default function CategoriesPage() {
       )}
 
       {/* Search + Filters */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 space-y-4">
+      <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-4 space-y-4">
         <div className="relative">
           <Search
             className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
@@ -218,7 +218,7 @@ export default function CategoriesPage() {
             placeholder="Search categories by name..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-11 pr-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0] transition"
+            className="w-full pl-11 pr-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9] transition"
           />
         </div>
 
@@ -229,7 +229,7 @@ export default function CategoriesPage() {
               onClick={() => setStatusFilter(status)}
               className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-all ${
                 statusFilter === status
-                  ? "bg-[#7699F0] text-white shadow-sm"
+                  ? "bg-[#5B4FE9] text-white shadow-sm"
                   : "bg-gray-50 text-gray-600 hover:bg-gray-100"
               }`}
             >
@@ -242,15 +242,15 @@ export default function CategoriesPage() {
       {/* Categories Grid */}
       {loading ? (
         <div className="py-20 text-center">
-          <div className="w-8 h-8 border-3 border-[#7699F0] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-          <p className="text-sm text-gray-500">Loading categories from PostgreSQL...</p>
+          <div className="w-8 h-8 border-3 border-[#5B4FE9] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+          <p className="text-sm text-[#8C93A3]">Loading categories from PostgreSQL...</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {filtered.map((category) => (
             <div
               key={category.id}
-              className="group bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 overflow-hidden flex flex-col justify-between"
+              className="group bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 overflow-hidden flex flex-col justify-between"
             >
               {/* Image & Header */}
               <div>
@@ -288,29 +288,29 @@ export default function CategoriesPage() {
 
                 {/* Content */}
                 <div className="p-5">
-                  <h3 className="font-semibold text-gray-900 text-lg truncate">
+                  <h3 className="font-semibold text-[#14171F] text-lg truncate">
                     {category.name}
                   </h3>
-                  <p className="text-sm text-gray-500 mt-1 line-clamp-2">
+                  <p className="text-sm text-[#8C93A3] mt-1 line-clamp-2">
                     {category.description || "No description provided."}
                   </p>
                 </div>
               </div>
 
               {/* Actions */}
-              <div className="px-5 pb-5 pt-3 flex items-center justify-between border-t border-gray-100 mt-auto">
+              <div className="px-5 pb-5 pt-3 flex items-center justify-between border-t border-[#ECEDF2] mt-auto">
                 <span className="text-xs font-mono text-gray-400">ID: #{category.id}</span>
                 <div className="flex items-center gap-1">
                   <Link
                     href={`/admin/categories/${category.id}`}
-                    className="p-2 text-gray-400 hover:text-[#7699F0] hover:bg-blue-50 rounded-xl transition"
+                    className="p-2 text-gray-400 hover:text-[#5B4FE9] hover:bg-[#F1F0FF] rounded-xl transition"
                     title="View Category & Products"
                   >
                     <Eye size={16} />
                   </Link>
                   <Link
                     href={`/admin/categories/${category.id}?edit=true`}
-                    className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition"
+                    className="p-2 text-gray-400 hover:text-[#5B4FE9] hover:bg-[#F1F0FF] rounded-xl transition"
                     title="Edit Category"
                   >
                     <Edit size={16} />
@@ -346,10 +346,10 @@ export default function CategoriesPage() {
       {showAddModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
           <div className="bg-white rounded-2xl p-6 max-w-lg w-full shadow-2xl border border-gray-100 space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+            <div className="flex items-center justify-between border-b border-[#ECEDF2] pb-3">
               <div>
-                <h3 className="text-lg font-bold text-gray-900">Add New Category</h3>
-                <p className="text-xs text-gray-500">
+                <h3 className="text-lg font-bold text-[#14171F]">Add New Category</h3>
+                <p className="text-xs text-[#8C93A3]">
                   Save new category directly to PostgreSQL database
                 </p>
               </div>
@@ -386,8 +386,8 @@ export default function CategoriesPage() {
                   onClick={() => fileInputRef.current?.click()}
                   className={`border-2 border-dashed rounded-xl p-4 text-center cursor-pointer transition ${
                     isDragging
-                      ? "border-[#7699F0] bg-blue-50/50"
-                      : "border-gray-200 hover:border-[#7699F0]"
+                      ? "border-[#5B4FE9] bg-[#F1F0FF]/60"
+                      : "border-gray-200 hover:border-[#5B4FE9]"
                   }`}
                 >
                   <input
@@ -403,7 +403,7 @@ export default function CategoriesPage() {
                   />
 
                   {uploadingImage ? (
-                    <div className="py-2 flex flex-col items-center justify-center text-[#7699F0]">
+                    <div className="py-2 flex flex-col items-center justify-center text-[#5B4FE9]">
                       <Loader2 size={24} className="animate-spin mb-1" />
                       <p className="text-xs">Uploading image to server...</p>
                     </div>
@@ -423,8 +423,8 @@ export default function CategoriesPage() {
                       </button>
                     </div>
                   ) : (
-                    <div className="flex items-center justify-center gap-2 text-xs text-gray-500 py-1">
-                      <Upload size={16} className="text-[#7699F0]" />
+                    <div className="flex items-center justify-center gap-2 text-xs text-[#8C93A3] py-1">
+                      <Upload size={16} className="text-[#5B4FE9]" />
                       <span>Drag image here or click to browse</span>
                     </div>
                   )}
@@ -436,7 +436,7 @@ export default function CategoriesPage() {
                     value={newCatImage}
                     onChange={(e) => setNewCatImage(e.target.value)}
                     placeholder="Or paste image URL (https://...)"
-                    className="w-full px-3 py-1.5 text-xs bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#7699F0]"
+                    className="w-full px-3 py-1.5 text-xs bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-lg focus:outline-none focus:ring-1 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
                   />
                 </div>
               </div>
@@ -452,7 +452,7 @@ export default function CategoriesPage() {
                   value={newCatName}
                   onChange={(e) => setNewCatName(e.target.value)}
                   placeholder="e.g. Smart Watches & Wearables"
-                  className="w-full px-3.5 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+                  className="w-full px-3.5 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
                 />
               </div>
 
@@ -466,7 +466,7 @@ export default function CategoriesPage() {
                   value={newCatDesc}
                   onChange={(e) => setNewCatDesc(e.target.value)}
                   placeholder="Short description of this category..."
-                  className="w-full px-3.5 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0] resize-none"
+                  className="w-full px-3.5 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9] resize-none"
                 />
               </div>
 
@@ -478,14 +478,14 @@ export default function CategoriesPage() {
                 <select
                   value={newCatActive ? "true" : "false"}
                   onChange={(e) => setNewCatActive(e.target.value === "true")}
-                  className="w-full px-3.5 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7699F0]"
+                  className="w-full px-3.5 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9]"
                 >
                   <option value="true">Active (Visible)</option>
                   <option value="false">Inactive (Hidden)</option>
                 </select>
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-gray-100">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#ECEDF2]">
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
@@ -496,7 +496,7 @@ export default function CategoriesPage() {
                 <button
                   type="submit"
                   disabled={savingCat || uploadingImage}
-                  className="px-5 py-2.5 text-sm font-semibold bg-[#7699F0] text-white rounded-xl hover:bg-blue-600 transition disabled:opacity-50 flex items-center gap-2 shadow-sm"
+                  className="px-5 py-2.5 text-sm font-semibold bg-[#5B4FE9] text-white rounded-xl hover:bg-[#4E43DC] transition disabled:opacity-50 flex items-center gap-2 shadow-sm"
                 >
                   {savingCat ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}
                   {savingCat ? "Saving to Database..." : "Create Category"}
@@ -516,14 +516,14 @@ export default function CategoriesPage() {
                 <AlertTriangle size={20} />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-gray-900">Delete Category</h3>
-                <p className="text-xs text-gray-500">This will remove the category from PostgreSQL.</p>
+                <h3 className="text-lg font-bold text-[#14171F]">Delete Category</h3>
+                <p className="text-xs text-[#8C93A3]">This will remove the category from PostgreSQL.</p>
               </div>
             </div>
 
             <p className="text-sm text-gray-600">
               Are you sure you want to delete category{" "}
-              <span className="font-semibold text-gray-900">&ldquo;{catToDelete.name}&rdquo;</span>{" "}
+              <span className="font-semibold text-[#14171F]">&ldquo;{catToDelete.name}&rdquo;</span>{" "}
               (ID: #{catToDelete.id})?
             </p>
 
