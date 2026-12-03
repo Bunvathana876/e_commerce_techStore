@@ -7,8 +7,10 @@ import 'package:e_commerc_mobile_app/features/cart/screens/cart_screen.dart';
 import 'package:e_commerc_mobile_app/features/checkout/screens/checkout_screen.dart';
 import 'package:e_commerc_mobile_app/features/checkout/screens/order_success_screen.dart';
 import 'package:e_commerc_mobile_app/features/orders/models/order_model.dart';
+import 'package:e_commerc_mobile_app/features/orders/models/order_tracking_model.dart';
 import 'package:e_commerc_mobile_app/features/orders/screens/order_detail_screen.dart';
 import 'package:e_commerc_mobile_app/features/orders/screens/order_tracking_screen.dart';
+import 'package:e_commerc_mobile_app/features/orders/services/order_api_service.dart';
 import 'package:e_commerc_mobile_app/features/products/models/product_model.dart';
 
 void main() {
@@ -188,6 +190,22 @@ void main() {
   });
 
   group('OrderTrackingScreen Real Shipment Tracking Tests', () {
+    testWidgets('recorded delivery takes priority over an old estimate', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(MaterialApp(
+        home: OrderTrackingScreen(
+          order: testOrder,
+          orderApiService: _DeliveredTrackingService(),
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Delivered: Dec 3, 2026'), findsOneWidget);
+      expect(find.textContaining('Estimated Delivery:'), findsNothing);
+      expect(find.text('Recorded shipment events'), findsOneWidget);
+    });
+
     testWidgets('navigates to OrderTrackingScreen from OrderSuccessScreen', (
       WidgetTester tester,
     ) async {
@@ -222,7 +240,7 @@ void main() {
       expect(find.byType(OrderTrackingScreen), findsOneWidget);
       expect(find.text('Order Tracking'), findsOneWidget);
       expect(find.text('Shipment Details'), findsOneWidget);
-      expect(find.text('Tracking Timeline'), findsOneWidget);
+      expect(find.text('Recorded shipment events'), findsOneWidget);
       expect(find.text('Package Summary'), findsOneWidget);
       expect(find.text('Live GPS Connected'), findsNothing);
       expect(find.text('Sokha Rith'), findsNothing);
@@ -257,4 +275,23 @@ void main() {
       expect(find.byType(OrderTrackingScreen), findsOneWidget);
     });
   });
+}
+
+class _DeliveredTrackingService extends OrderApiService {
+  @override
+  Future<OrderTrackingData> getOrderTracking(int orderId) async => OrderTrackingData(
+    orderId: orderId,
+    orderStatus: 'delivered',
+    paymentStatus: 'paid',
+    shippingAddress: 'Phnom Penh',
+    hasShipmentRecord: true,
+    shipment: OrderShipmentModel(
+      id: 1,
+      orderId: orderId,
+      carrier: 'Test carrier',
+      status: 'delivered',
+      estimatedDeliveryAt: DateTime(2026, 12, 4),
+      deliveredAt: DateTime(2026, 12, 3),
+    ),
+  );
 }

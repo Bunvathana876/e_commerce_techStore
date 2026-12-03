@@ -8,10 +8,8 @@ import {
   Package,
   Search,
   Filter,
-  PlusCircle,
   RefreshCw,
   ExternalLink,
-  Edit3,
   Clock,
   ShieldAlert,
   AlertTriangle,
@@ -196,23 +194,6 @@ export default function SellerProductsPage() {
             <RefreshCw size={15} className={loading ? "animate-spin" : ""} />
           </button>
 
-          {/* Add Product Button (Disabled for Task C.1, implemented in Task C.2) */}
-          <div className="relative group">
-            <button
-              type="button"
-              disabled
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 text-slate-400 border border-slate-200 text-xs font-bold cursor-not-allowed transition"
-            >
-              <PlusCircle size={15} />
-              <span>Add Product</span>
-              <span className="text-[10px] px-1.5 py-0.2 rounded bg-slate-200 text-slate-600 font-semibold uppercase tracking-wider">
-                Phase C.2
-              </span>
-            </button>
-            <div className="absolute right-0 top-full mt-1.5 hidden group-hover:block z-20 whitespace-nowrap px-3 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] shadow-lg">
-              Product creation form will be enabled in Task C.2
-            </div>
-          </div>
         </div>
       </div>
 
@@ -259,6 +240,7 @@ export default function SellerProductsPage() {
                   setSelectedStatus(tab.value);
                   setPage(1);
                 }}
+                aria-pressed={active}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${
                   active
                     ? "bg-[#5B4FE9] text-white shadow-xs"
@@ -282,6 +264,7 @@ export default function SellerProductsPage() {
               <Search size={15} />
             </div>
             <input
+              aria-label="Search products by name or description"
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
@@ -312,6 +295,7 @@ export default function SellerProductsPage() {
               <Filter size={14} />
             </div>
             <select
+              aria-label="Filter products by category"
               value={selectedCategory}
               onChange={(e) => {
                 setSelectedCategory(e.target.value);
@@ -387,7 +371,7 @@ export default function SellerProductsPage() {
             <p className="text-xs text-slate-500 leading-relaxed">
               {searchQuery || selectedCategory !== "all" || selectedStatus !== "all"
                 ? "No products matched your active search query or filter criteria. Try broadening your filters."
-                : "You haven't listed any products yet. Products will be created and cataloged here in Task C.2."}
+                : "Your store has no products yet."}
             </p>
           </div>
 
@@ -408,12 +392,12 @@ export default function SellerProductsPage() {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-100 bg-slate-50/60 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                  <th className="py-3.5 px-4 sm:px-6">Product</th>
-                  <th className="py-3.5 px-4">Category</th>
-                  <th className="py-3.5 px-4">Price</th>
-                  <th className="py-3.5 px-4">Stock</th>
-                  <th className="py-3.5 px-4">Status</th>
-                  <th className="py-3.5 px-4 text-right">Actions</th>
+                  <th scope="col" className="py-3.5 px-4 sm:px-6">Product</th>
+                  <th scope="col" className="py-3.5 px-4">Category</th>
+                  <th scope="col" className="py-3.5 px-4">Price</th>
+                  <th scope="col" className="py-3.5 px-4">Stock</th>
+                  <th scope="col" className="py-3.5 px-4">Status</th>
+                  <th scope="col" className="py-3.5 px-4 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F0F1F5] text-xs sm:text-sm">
@@ -536,20 +520,12 @@ export default function SellerProductsPage() {
                               rel="noopener noreferrer"
                               className="p-2 rounded-lg text-slate-400 hover:text-[#5B4FE9] hover:bg-[#F1F0FF] transition"
                               title="View on Public Storefront"
+                              aria-label={`View ${product.name} on storefront`}
                             >
                               <ExternalLink size={15} />
                             </a>
                           ) : null}
 
-                          {/* Edit Product (Disabled for Task C.1, implemented in Task C.2) */}
-                          <button
-                            type="button"
-                            disabled
-                            className="p-2 rounded-lg text-slate-300 cursor-not-allowed"
-                            title="Product editing will be available in Task C.2"
-                          >
-                            <Edit3 size={15} />
-                          </button>
                         </div>
                       </td>
                     </tr>

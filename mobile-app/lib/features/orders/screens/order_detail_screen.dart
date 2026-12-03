@@ -275,6 +275,11 @@ class OrderDetailScreen extends StatelessWidget {
           ),
           const SizedBox(height: 20),
 
+          Text(
+            'Order stages based on current status',
+            style: TextStyle(fontSize: 12, color: subColor),
+          ),
+          const SizedBox(height: 12),
           // 4-step Horizontal Progress Timeline
           if (statusLower != 'cancelled') ...[
             Row(
@@ -369,7 +374,7 @@ class OrderDetailScreen extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Track carrier assignment, tracking number, and fulfillment checkpoints below.',
+                      'These stages summarize order status. Open shipment tracking for recorded delivery events.',
                       style: TextStyle(
                         fontSize: 11,
                         color: isDark

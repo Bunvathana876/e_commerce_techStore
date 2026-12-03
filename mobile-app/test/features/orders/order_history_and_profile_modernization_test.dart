@@ -317,7 +317,7 @@ void main() {
 
       // Carrier tracking notice (no fake live GPS)
       expect(
-        find.textContaining('Track carrier assignment, tracking number'),
+        find.textContaining('These stages summarize order status'),
         findsOneWidget,
       );
 
@@ -329,6 +329,7 @@ void main() {
       // Delivery & Payment info
       expect(find.text('Delivery Address'), findsOneWidget);
       expect(find.text('Street 2004, Phnom Penh, Cambodia'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Payment Information'), 150);
       expect(find.text('Payment Information'), findsOneWidget);
       expect(find.text('Credit / Debit Card'), findsOneWidget);
       expect(find.text('Paid'), findsOneWidget);

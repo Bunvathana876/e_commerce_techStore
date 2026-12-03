@@ -47,6 +47,7 @@ export default function CreateProductPage() {
   const [categories, setCategories] = useState<ApiCategory[]>([]);
   const [sellers, setSellers] = useState<ApiSeller[]>([]);
   const [loadingCategories, setLoadingCategories] = useState(true);
+  const [metadataError, setMetadataError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
@@ -67,6 +68,7 @@ export default function CreateProductPage() {
   });
 
   const fetchData = useCallback(async () => {
+    setMetadataError(null);
     try {
       setLoadingCategories(true);
       const [catRes, sellerRes] = await Promise.all([
@@ -74,18 +76,14 @@ export default function CreateProductPage() {
         sellersApi.list(),
       ]);
 
-      if (catRes.success && catRes.data) {
-        setCategories(catRes.data);
-        if (catRes.data.length > 0) {
-          setForm((prev) => ({ ...prev, category_id: catRes.data[0].id.toString() }));
-        }
+      if (!catRes.success || !catRes.data?.length || !sellerRes.success || !Array.isArray(sellerRes.data)) {
+        throw new Error("Categories or seller stores could not be loaded.");
       }
-
-      if (sellerRes.success && Array.isArray(sellerRes.data)) {
-        setSellers(sellerRes.data);
-      }
+      setCategories(catRes.data);
+      setSellers(sellerRes.data);
+      setForm((prev) => ({ ...prev, category_id: prev.category_id || catRes.data[0].id.toString() }));
     } catch (err) {
-      console.error("Failed to load initial data:", err);
+      setMetadataError(err instanceof Error ? err.message : "Categories or seller stores could not be loaded.");
     } finally {
       setLoadingCategories(false);
     }
@@ -161,6 +159,7 @@ export default function CreateProductPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loadingCategories || metadataError || categories.length === 0) return;
     setError(null);
     setSubmitting(true);
 
@@ -183,6 +182,8 @@ export default function CreateProductPage() {
         setTimeout(() => {
           router.push("/admin/products");
         }, 1200);
+      } else {
+        setError(res.message || "Failed to create product");
       }
     } catch (err: any) {
       setError(err.message || "Failed to create product");
@@ -197,6 +198,7 @@ export default function CreateProductPage() {
       <div className="flex items-center gap-4">
         <Link
           href="/admin/products"
+          aria-label="Back to products"
           className="p-2.5 rounded-xl bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 transition-colors"
         >
           <ArrowLeft size={18} />
@@ -204,15 +206,23 @@ export default function CreateProductPage() {
         <div>
           <h1 className="text-2xl font-bold text-[#14171F]">Add New Product</h1>
           <p className="text-sm text-[#8C93A3] mt-0.5">
-            Upload local images or paste URLs & sync across pgAdmin 4, Web & Mobile
+            Add product details, pricing, stock, and an image.
           </p>
         </div>
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 p-4 text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl">
+        <div role="alert" className="flex items-center gap-2 p-4 text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl">
           <AlertCircle size={18} className="flex-shrink-0" />
           <span>{error}</span>
+        </div>
+      )}
+
+      {metadataError && (
+        <div role="alert" className="flex flex-wrap items-center gap-3 p-4 text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl">
+          <AlertCircle size={18} aria-hidden="true" />
+          <span>{metadataError}</span>
+          <button type="button" onClick={fetchData} disabled={loadingCategories} className="min-h-11 rounded-lg border border-red-300 px-3 font-semibold hover:bg-red-100">Retry loading</button>
         </div>
       )}
 
@@ -239,8 +249,7 @@ export default function CreateProductPage() {
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
-            onClick={() => fileInputRef.current?.click()}
-            className={`border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition-all ${
+            className={`border-2 border-dashed rounded-2xl p-6 text-center transition-all ${
               isDragging
                 ? "border-[#5B4FE9] bg-[#F1F0FF]/60"
                 : "border-gray-200 hover:border-[#5B4FE9] hover:bg-gray-50/50"
@@ -248,7 +257,9 @@ export default function CreateProductPage() {
           >
             <input
               ref={fileInputRef}
+              id="product-image-file"
               type="file"
+              aria-label="Upload product image"
               accept="image/png,image/jpeg,image/webp,image/gif"
               onChange={handleFileChange}
               className="hidden"
@@ -300,15 +311,17 @@ export default function CreateProductPage() {
                 </div>
               </div>
             )}
+            <button type="button" onClick={() => fileInputRef.current?.click()} disabled={uploadingImage} className="mt-3 min-h-11 rounded-lg border border-[#E6E8EF] px-4 text-sm font-semibold text-[#5B4FE9] hover:bg-[#F1F0FF] disabled:opacity-50">Choose image</button>
           </div>
 
           {/* Direct URL Input */}
           <div className="pt-2">
-            <label className="block text-xs font-medium text-[#8C93A3] mb-1.5 flex items-center gap-1">
+            <label htmlFor="product-image-url" className="block text-xs font-medium text-[#8C93A3] mb-1.5 flex items-center gap-1">
               <Link2 size={13} /> Or Paste Direct Image URL
             </label>
             <input
               type="url"
+              id="product-image-url"
               name="image_url"
               value={form.image_url}
               onChange={handleChange}
@@ -343,11 +356,12 @@ export default function CreateProductPage() {
           <h2 className="font-semibold text-[#14171F]">Basic Information</h2>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">
+            <label htmlFor="product-name" className="block text-sm font-medium text-gray-700 mb-1.5">
               Product Name <span className="text-red-500">*</span>
             </label>
             <input
               type="text"
+              id="product-name"
               name="name"
               value={form.name}
               onChange={handleChange}
@@ -358,10 +372,11 @@ export default function CreateProductPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">
+            <label htmlFor="product-description" className="block text-sm font-medium text-gray-700 mb-1.5">
               Description
             </label>
             <textarea
+              id="product-description"
               name="description"
               value={form.description}
               onChange={handleChange}
@@ -372,10 +387,11 @@ export default function CreateProductPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">
+            <label htmlFor="product-category" className="block text-sm font-medium text-gray-700 mb-1.5">
               Category <span className="text-red-500">*</span>
             </label>
             <select
+              id="product-category"
               name="category_id"
               value={form.category_id}
               onChange={handleChange}
@@ -396,11 +412,12 @@ export default function CreateProductPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5 flex items-center gap-1.5">
+            <label htmlFor="product-seller" className="block text-sm font-medium text-gray-700 mb-1.5 flex items-center gap-1.5">
               <Store size={15} className="text-[#5B4FE9]" />
               Seller / Merchant Store
             </label>
             <select
+              id="product-seller"
               name="seller_id"
               value={form.seller_id}
               onChange={handleChange}
@@ -422,11 +439,12 @@ export default function CreateProductPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+              <label htmlFor="product-price" className="block text-sm font-medium text-gray-700 mb-1.5">
                 Price ($) <span className="text-red-500">*</span>
               </label>
               <input
                 type="number"
+                id="product-price"
                 name="price"
                 value={form.price}
                 onChange={handleChange}
@@ -439,11 +457,12 @@ export default function CreateProductPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+              <label htmlFor="product-discount-price" className="block text-sm font-medium text-gray-700 mb-1.5">
                 Discount Price ($)
               </label>
               <input
                 type="number"
+                id="product-discount-price"
                 name="discount_price"
                 value={form.discount_price}
                 onChange={handleChange}
@@ -455,11 +474,12 @@ export default function CreateProductPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+              <label htmlFor="product-stock" className="block text-sm font-medium text-gray-700 mb-1.5">
                 Stock Quantity <span className="text-red-500">*</span>
               </label>
               <input
                 type="number"
+                id="product-stock"
                 name="stock"
                 value={form.stock}
                 onChange={handleChange}
@@ -482,11 +502,11 @@ export default function CreateProductPage() {
           </Link>
           <button
             type="submit"
-            disabled={submitting || uploadingImage}
+            disabled={submitting || uploadingImage || loadingCategories || !!metadataError || categories.length === 0 || success}
             className="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-semibold text-white bg-[#5B4FE9] rounded-xl hover:bg-[#4E43DC] disabled:opacity-50 transition shadow-sm"
           >
             {submitting && <Loader2 size={16} className="animate-spin" />}
-            {submitting ? "Saving to PostgreSQL..." : "Save Product"}
+            {submitting ? "Saving product..." : "Save Product"}
           </button>
         </div>
       </form>

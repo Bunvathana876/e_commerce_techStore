@@ -219,10 +219,12 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
   }) {
     final accent = _statusAccent(effectiveStatus);
     final eta = shipment?.estimatedDeliveryAt;
-    final etaText = eta != null
-        ? 'Estimated Delivery: ${_formatDate(eta)}'
-        : shipment?.deliveredAt != null
+    final etaText = shipment?.deliveredAt != null
         ? 'Delivered: ${_formatDate(shipment!.deliveredAt!)}'
+        : effectiveStatus.toLowerCase() == 'delivered'
+        ? 'Delivered'
+        : eta != null
+        ? 'Estimated Delivery: ${_formatDate(eta)}'
         : _formatStatusLabel(effectiveStatus);
 
     return Container(
@@ -285,10 +287,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
     );
   }
 
-  Widget _buildErrorBanner({
-    required Color cardBg,
-    required Color titleColor,
-  }) {
+  Widget _buildErrorBanner({required Color cardBg, required Color titleColor}) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -310,10 +309,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
               ),
             ),
           ),
-          TextButton(
-            onPressed: _loadTracking,
-            child: const Text('Retry'),
-          ),
+          TextButton(onPressed: _loadTracking, child: const Text('Retry')),
         ],
       ),
     );
@@ -363,7 +359,10 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
           else ...[
             Row(
               children: [
-                Text('Carrier:', style: TextStyle(fontSize: 13, color: mutedColor)),
+                Text(
+                  'Carrier:',
+                  style: TextStyle(fontSize: 13, color: mutedColor),
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -421,7 +420,8 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                   ),
               ],
             ),
-            if (shipment.notes != null && shipment.notes!.trim().isNotEmpty) ...[
+            if (shipment.notes != null &&
+                shipment.notes!.trim().isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(
                 shipment.notes!,
@@ -470,7 +470,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Tracking Timeline',
+            'Recorded shipment events',
             style: TextStyle(
               fontSize: 14.5,
               fontWeight: FontWeight.w800,
@@ -486,8 +486,8 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
           else if (events.isEmpty)
             Text(
               _error != null
-                  ? 'Live timeline could not be loaded while offline. Current order status: ${_formatStatusLabel(widget.order.status)}.'
-                  : 'Order placed — waiting for first fulfillment update (${_formatStatusLabel(widget.order.status)}).',
+                  ? 'Shipment events could not be loaded. Last known order status: ${_formatStatusLabel(widget.order.status)}.'
+                  : 'No shipment events recorded yet. Order status: ${_formatStatusLabel(widget.order.status)}.',
               style: TextStyle(fontSize: 13, color: mutedColor, height: 1.4),
             )
           else
@@ -547,7 +547,10 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                               const SizedBox(height: 2),
                               Text(
                                 event.description!,
-                                style: TextStyle(fontSize: 12.5, color: mutedColor),
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  color: mutedColor,
+                                ),
                               ),
                             ],
                             const SizedBox(height: 3),
@@ -556,7 +559,10 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                                       event.location!.trim().isNotEmpty
                                   ? '$formattedDate • ${event.location}'
                                   : formattedDate,
-                              style: TextStyle(fontSize: 11.5, color: mutedColor),
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                color: mutedColor,
+                              ),
                             ),
                           ],
                         ),
@@ -622,7 +628,10 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Payment', style: TextStyle(fontSize: 13, color: mutedColor)),
+              Text(
+                'Payment',
+                style: TextStyle(fontSize: 13, color: mutedColor),
+              ),
               Text(
                 '${widget.order.paymentMethod} (${_formatStatusLabel(_tracking?.paymentStatus ?? widget.order.paymentStatus)})',
                 style: TextStyle(

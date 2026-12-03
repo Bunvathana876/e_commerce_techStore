@@ -93,7 +93,7 @@ export default function FilterToolbar({
   const chip = (active: boolean) =>
     `bp-press inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3.5 text-sm font-semibold transition-all ${
       active
-        ? "border-blue-600 bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm shadow-blue-500/30"
+        ? "border-brand bg-brand text-white"
         : "border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:text-blue-600 shadow-2xs"
     }`;
 

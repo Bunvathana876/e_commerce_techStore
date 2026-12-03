@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -41,6 +41,7 @@ import {
   logoutFromServer,
   saveAuthSession,
   getAccessToken,
+  getSessionEpoch,
 } from "@/lib/auth";
 import { useShopStore } from "@/lib/store";
 
@@ -84,6 +85,43 @@ function AccountHubContent() {
 
   // Notifications
   const [notifications, setNotifications] = useState<ApiNotification[]>([]);
+  const [loadingAccountData, setLoadingAccountData] = useState(true);
+  const [failedSections, setFailedSections] = useState<string[]>([]);
+
+  const loadAccountData = useCallback(async () => {
+    const sessionEpoch = getSessionEpoch();
+    setLoadingAccountData(true);
+    setFailedSections([]);
+
+    const [ordersResult, addressesResult, notificationsResult] = await Promise.allSettled([
+      ordersApi.list(),
+      addressesApi.list(),
+      notificationsApi.getAll({ limit: 20 }),
+    ]);
+    if (sessionEpoch !== getSessionEpoch()) return;
+
+    const failed: string[] = [];
+    if (ordersResult.status === "fulfilled" && Array.isArray(ordersResult.value.data)) {
+      setOrders(ordersResult.value.data);
+    } else {
+      setOrders([]);
+      failed.push("orders");
+    }
+    if (addressesResult.status === "fulfilled" && Array.isArray(addressesResult.value.data)) {
+      setAddresses(addressesResult.value.data);
+    } else {
+      setAddresses([]);
+      failed.push("addresses");
+    }
+    if (notificationsResult.status === "fulfilled" && Array.isArray(notificationsResult.value.data)) {
+      setNotifications(notificationsResult.value.data);
+    } else {
+      setNotifications([]);
+      failed.push("notifications");
+    }
+    setFailedSections(failed);
+    setLoadingAccountData(false);
+  }, []);
 
   useEffect(() => {
     const tab = searchParams.get("tab");
@@ -109,32 +147,8 @@ function AccountHubContent() {
       setAddrPhone(current.phone || "");
     }
 
-    // Load actual user orders
-    ordersApi
-      .list()
-      .then((res) => {
-        if (res.data && Array.isArray(res.data)) {
-          setOrders(res.data);
-        }
-      })
-      .catch(() => {});
-
-    // Load saved addresses
-    addressesApi
-      .list()
-      .then((res) => {
-        if (res.data) setAddresses(res.data);
-      })
-      .catch(() => {});
-
-    // Load notifications
-    notificationsApi
-      .getAll({ limit: 20 })
-      .then((res) => {
-        if (res.data) setNotifications(res.data);
-      })
-      .catch(() => {});
-  }, []);
+    void loadAccountData();
+  }, [loadAccountData]);
 
   // Clear private account state immediately when auth state changes
   useEffect(() => {
@@ -148,6 +162,8 @@ function AccountHubContent() {
         setAddresses([]);
         setNotifications([]);
         setOrders([]);
+        setFailedSections([]);
+        setLoadingAccountData(true);
       } else {
         const current = getCurrentUser();
         if (current) {
@@ -156,12 +172,13 @@ function AccountHubContent() {
           setPhone(current.phone || "");
           setAddrName(current.name || "");
           setAddrPhone(current.phone || "");
+          void loadAccountData();
         }
       }
     };
     window.addEventListener("auth-changed", handleAuthChange);
     return () => window.removeEventListener("auth-changed", handleAuthChange);
-  }, []);
+  }, [loadAccountData]);
 
   // ==========================================
   // UNAUTHENTICATED GUEST STATE
@@ -179,7 +196,7 @@ function AccountHubContent() {
               Sign In to Your Account
             </h1>
             <p className="text-sm text-slate-500 mt-2 leading-relaxed">
-              Sign in to manage your saved shipping addresses, track hardware orders in real time, and curate your wishlist.
+              Sign in to manage your saved delivery addresses, view orders, and keep your wishlist.
             </p>
           </div>
 
@@ -373,7 +390,7 @@ function AccountHubContent() {
         {/* Account Layout Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Column: Sidebar & Profile Card */}
-          <aside className="lg:col-span-4 bg-white rounded-[2.5rem] border border-slate-200/80 p-6 sm:p-7 shadow-xs space-y-6">
+          <aside className="lg:col-span-4 bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-7 shadow-xs space-y-6">
             {/* User Identity Card */}
             <div className="flex items-center gap-4 pb-6 border-b border-slate-100">
               <div aria-hidden="true"
@@ -412,7 +429,8 @@ function AccountHubContent() {
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className={`w-full flex items-center justify-between px-4 py-3 rounded-2xl text-xs font-semibold transition cursor-pointer ${
+                    aria-current={active ? "page" : undefined}
+                    className={`w-full flex min-h-11 items-center justify-between px-4 py-3 rounded-lg text-sm font-semibold transition cursor-pointer ${
                       active
                         ? "bg-[#245BE7] text-white shadow-md shadow-blue-600/20"
                         : "text-slate-700 hover:bg-slate-50 hover:text-[#245BE7]"
@@ -463,7 +481,18 @@ function AccountHubContent() {
           </aside>
 
           {/* Right Column: Active Content Panel */}
-          <div className="lg:col-span-8 bg-white rounded-[2.5rem] border border-slate-200/80 p-6 sm:p-10 shadow-xs">
+          <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-10 shadow-xs">
+            {loadingAccountData && (
+              <p role="status" className="mb-6 text-sm text-slate-600">Loading account information…</p>
+            )}
+            {failedSections.length > 0 && (
+              <div role="alert" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900">
+                <span>Could not load {failedSections.join(", ")}. Your account information may be incomplete.</span>
+                <button type="button" onClick={() => void loadAccountData()} className="min-h-11 rounded-lg border border-rose-300 bg-white px-4 font-semibold hover:bg-rose-100">
+                  Retry loading
+                </button>
+              </div>
+            )}
             {/* ========================================== */}
             {/* OVERVIEW TAB */}
             {/* ========================================== */}
@@ -490,7 +519,7 @@ function AccountHubContent() {
                         <Package size={20} />
                       </div>
                       <span className="font-mono text-xl font-semibold text-[#181818]">
-                        {orders.length}
+                        {loadingAccountData || failedSections.includes("orders") ? "—" : orders.length}
                       </span>
                     </div>
                     <div>
@@ -498,9 +527,9 @@ function AccountHubContent() {
                         My Orders <ArrowRight size={13} />
                       </p>
                       <p className="text-[11px] text-slate-500">
-                        {orders.length > 0
+                        {loadingAccountData ? "Loading orders…" : failedSections.includes("orders") ? "Orders unavailable" : orders.length > 0
                           ? `${orders.length} total orders recorded`
-                          : "Track recent hardware shipments"}
+                          : "View your order history"}
                       </p>
                     </div>
                   </Link>
@@ -566,7 +595,7 @@ function AccountHubContent() {
                         <MapPin size={20} />
                       </div>
                       <span className="font-mono text-xl font-semibold text-[#181818]">
-                        {addresses.length}
+                        {loadingAccountData || failedSections.includes("addresses") ? "—" : addresses.length}
                       </span>
                     </div>
                     <div>
@@ -574,7 +603,7 @@ function AccountHubContent() {
                         Delivery Addresses <ArrowRight size={13} />
                       </p>
                       <p className="text-[11px] text-slate-500">
-                        {addresses.length > 0
+                        {loadingAccountData ? "Loading addresses…" : failedSections.includes("addresses") ? "Addresses unavailable" : addresses.length > 0
                           ? `${addresses.length} saved destinations`
                           : "Add a shipping destination"}
                       </p>
@@ -594,7 +623,7 @@ function AccountHubContent() {
                           Account Security Status
                         </h3>
                         <p className="text-xs text-slate-500">
-                          Active Storefront Session with 256-Bit SSL Protection
+                          Manage your password and account access
                         </p>
                       </div>
                     </div>
@@ -730,7 +759,7 @@ function AccountHubContent() {
                     Saved Delivery Addresses
                   </h2>
                   <p className="text-xs text-slate-500 mt-1">
-                    Manage destinations for fast, one-click standard courier delivery.
+                    Manage addresses you can use at checkout.
                   </p>
                 </div>
 
@@ -772,7 +801,7 @@ function AccountHubContent() {
                       </div>
                     ))}
                   </div>
-                ) : (
+                ) : !loadingAccountData && !failedSections.includes("addresses") ? (
                   <div className="p-8 rounded-3xl bg-slate-50 text-center space-y-2 border border-slate-200/60">
                     <MapPin size={28} className="text-slate-400 mx-auto" />
                     <p className="text-xs font-bold text-[#181818]">No Saved Addresses</p>
@@ -780,7 +809,7 @@ function AccountHubContent() {
                       Add your home, office, or workshop delivery location below.
                     </p>
                   </div>
-                )}
+                ) : null}
 
                 {/* Add New Address Form */}
                 <form
@@ -898,15 +927,15 @@ function AccountHubContent() {
                     <button
                       type="button"
                       onClick={async () => {
-                        await notificationsApi.markAllAsRead().catch(() => {});
-                        setNotifications((prev) =>
-                          prev.map((n) => ({ ...n, read: true }))
-                        );
-                        pushToast({
-                          title: "All Caught Up",
-                          description: "All notifications marked as read.",
-                          tone: "info",
-                        });
+                        try {
+                          const sessionEpoch = getSessionEpoch();
+                          await notificationsApi.markAllAsRead();
+                          if (sessionEpoch !== getSessionEpoch()) return;
+                          setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+                          pushToast({ title: "Notifications updated", description: "All notifications marked as read.", tone: "success" });
+                        } catch (err: unknown) {
+                          pushToast({ title: "Could not update notifications", description: err instanceof Error ? err.message : "Please try again.", tone: "error" });
+                        }
                       }}
                       className="text-xs font-bold text-[#245BE7] hover:underline inline-flex items-center gap-1 cursor-pointer"
                     >
@@ -915,7 +944,7 @@ function AccountHubContent() {
                   )}
                 </div>
 
-                {notifications.length === 0 ? (
+                {notifications.length === 0 && !loadingAccountData && !failedSections.includes("notifications") ? (
                   <div className="py-12 text-center space-y-2">
                     <Bell size={32} className="text-slate-300 mx-auto" />
                     <p className="text-xs font-bold text-[#181818]">No Notifications Yet</p>
@@ -923,7 +952,7 @@ function AccountHubContent() {
                       When your order status updates or courier dispatches arrive, you will see them here.
                     </p>
                   </div>
-                ) : (
+                ) : notifications.length > 0 ? (
                   <div className="space-y-3">
                     {notifications.map((n) => (
                       <div
@@ -948,7 +977,7 @@ function AccountHubContent() {
                       </div>
                     ))}
                   </div>
-                )}
+                ) : null}
               </div>
             )}
 

@@ -14,12 +14,14 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { ordersApi, ApiOrder } from "@/lib/api";
+import { sumPaidRevenue } from "@/lib/analytics-utils";
 
 const statusFilters = ["All", "pending", "processing", "shipped", "delivered", "cancelled"];
 
 export default function OrdersPage() {
   const [orders, setOrders] = useState<ApiOrder[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [updatingId, setUpdatingId] = useState<number | null>(null);
@@ -33,12 +35,14 @@ export default function OrdersPage() {
 
   const loadOrders = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       const res = await ordersApi.listAll();
-      setOrders(res.data || []);
-    } catch (err: any) {
-      console.error("Failed to fetch orders:", err);
-      showToast(err.message || "Failed to load orders");
+      if (!res.success || !Array.isArray(res.data)) throw new Error("Orders could not be loaded.");
+      setOrders(res.data);
+    } catch (err: unknown) {
+      setOrders([]);
+      setLoadError(err instanceof Error ? err.message : "Orders could not be loaded.");
     } finally {
       setLoading(false);
     }
@@ -92,13 +96,7 @@ export default function OrdersPage() {
   });
 
   // Calculate metrics
-  const totalRevenue = orders.reduce((acc, curr) => {
-    if (curr.status !== "cancelled") {
-      const val = typeof curr.total === "number" ? curr.total : parseFloat(curr.total || "0");
-      return acc + (isNaN(val) ? 0 : val);
-    }
-    return acc;
-  }, 0);
+  const totalRevenue = sumPaidRevenue(orders);
 
   const pendingCount = orders.filter((o) => o.status === "pending").length;
   const deliveredCount = orders.filter((o) => o.status === "delivered").length;
@@ -122,6 +120,16 @@ export default function OrdersPage() {
     }
   };
 
+  if (loadError) {
+    return (
+      <div role="alert" className="mx-auto max-w-xl rounded-xl border border-red-200 bg-red-50 p-6 text-sm text-red-900">
+        <h1 className="text-lg font-semibold">Could not load orders</h1>
+        <p className="mt-2">{loadError}</p>
+        <button type="button" onClick={() => void loadOrders()} className="mt-4 min-h-11 rounded-lg border border-red-300 bg-white px-4 font-semibold hover:bg-red-100">Retry loading</button>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       {/* Toast Notification */}
@@ -137,7 +145,7 @@ export default function OrdersPage() {
         <div>
           <h1 className="text-2xl font-bold text-[#14171F]">Orders Management</h1>
           <p className="text-sm text-[#8C93A3] mt-1">
-            Real-time orders synced directly from PostgreSQL
+            Orders from the latest refresh
           </p>
         </div>
         <button
@@ -184,7 +192,7 @@ export default function OrdersPage() {
 
         <div className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm flex items-center justify-between">
           <div>
-            <p className="text-xs font-medium text-gray-400 uppercase tracking-wider">Total Revenue</p>
+            <p className="text-xs font-medium text-gray-400 uppercase tracking-wider">Paid order revenue</p>
             <p className="text-2xl font-bold text-[#14171F] mt-1">${totalRevenue.toFixed(2)}</p>
           </div>
           <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">

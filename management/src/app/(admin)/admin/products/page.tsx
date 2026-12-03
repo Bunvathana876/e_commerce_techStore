@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import {
   Plus,
   Search,
@@ -13,34 +13,64 @@ import {
   Store,
 } from "lucide-react";
 import { productsApi, categoriesApi, ApiProduct, ApiCategory } from "@/lib/api";
+import { API_BASE_URL } from "@/lib/config";
 
-const statusFilters = ["All", "Active", "Low Stock", "Out of Stock"];
+const statusFilters = [
+  { label: "All", value: "" },
+  { label: "Active", value: "active" },
+  { label: "Inactive", value: "inactive" },
+  { label: "Low Stock", value: "low_stock" },
+  { label: "Out of Stock", value: "out_of_stock" },
+];
 
 export default function ProductsPage() {
   const [products, setProducts] = useState<ApiProduct[]>([]);
+  const [productTotal, setProductTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
   const [categories, setCategories] = useState<ApiCategory[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
 
+  const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
-  const [statusFilter, setStatusFilter] = useState("All");
+  const [statusFilter, setStatusFilter] = useState("");
+  const [page, setPage] = useState(1);
+  const requestId = useRef(0);
 
   const loadData = useCallback(async () => {
+    const currentRequest = ++requestId.current;
     setLoading(true);
+    setLoadError(null);
     try {
       const [prodRes, catRes] = await Promise.all([
-        productsApi.list({ limit: 100 }),
+        productsApi.list({
+          page,
+          limit: 20,
+          search: search.trim() || undefined,
+          category_id: selectedCategory === "All" ? undefined : Number(selectedCategory),
+          status: statusFilter || undefined,
+        }),
         categoriesApi.list(),
       ]);
-      setProducts(prodRes.data?.items || []);
-      setCategories(catRes.data || []);
+      if (currentRequest !== requestId.current) return;
+      if (!prodRes.success || !catRes.success || !prodRes.data?.items || !catRes.data) {
+        throw new Error("The product list could not be loaded.");
+      }
+      setProducts(prodRes.data.items);
+      setProductTotal(prodRes.data.total);
+      setTotalPages(prodRes.data.total_pages);
+      setCategories(catRes.data);
     } catch (err) {
-      console.error("Failed to load products:", err);
+      if (currentRequest !== requestId.current) return;
+      setProducts([]);
+      setProductTotal(0);
+      setLoadError(err instanceof Error ? err.message : "The product list could not be loaded.");
     } finally {
-      setLoading(false);
+      if (currentRequest === requestId.current) setLoading(false);
     }
-  }, []);
+  }, [page, search, selectedCategory, statusFilter]);
 
   useEffect(() => {
     loadData();
@@ -51,26 +81,14 @@ export default function ProductsPage() {
     setDeletingId(id);
     try {
       await productsApi.delete(id);
-      setProducts((prev) => prev.filter((p) => p.id !== id));
+      if (products.length === 1 && page > 1) setPage(page - 1);
+      else await loadData();
     } catch (err: any) {
       alert(err.message || "Failed to delete product");
     } finally {
       setDeletingId(null);
     }
   };
-
-  const filteredProducts = products.filter((p) => {
-    const matchSearch = p.name.toLowerCase().includes(search.toLowerCase());
-    const matchCategory =
-      selectedCategory === "All" || p.category_id.toString() === selectedCategory;
-
-    let pStatus = "Active";
-    if (p.stock === 0) pStatus = "Out of Stock";
-    else if (p.stock < 15) pStatus = "Low Stock";
-
-    const matchStatus = statusFilter === "All" || pStatus === statusFilter;
-    return matchSearch && matchCategory && matchStatus;
-  });
 
   return (
     <div className="space-y-6">
@@ -79,14 +97,15 @@ export default function ProductsPage() {
         <div>
           <h1 className="text-2xl font-bold text-[#14171F]">Products</h1>
           <p className="text-sm text-[#8C93A3] mt-1">
-            {filteredProducts.length} products found in database
+            {loading ? "Loading products…" : loadError ? "Products unavailable" : `${productTotal} matching products`}
           </p>
         </div>
         <div className="flex items-center gap-3">
           <button
             onClick={loadData}
             disabled={loading}
-            className="p-2.5 rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 transition"
+            aria-label="Refresh products"
+            className="min-h-11 min-w-11 rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 transition"
             title="Refresh"
           >
             <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
@@ -104,25 +123,30 @@ export default function ProductsPage() {
       {/* Search + Status Filters */}
       <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-4 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div className="relative md:col-span-2">
+          <form className="relative md:col-span-2" onSubmit={(event) => { event.preventDefault(); setPage(1); setSearch(searchInput); }}>
+            <label htmlFor="product-search" className="sr-only">Search products by name</label>
             <Search
               className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
               size={18}
             />
             <input
+              id="product-search"
               type="text"
-              placeholder="Search by product name..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-11 pr-4 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9] transition"
+              placeholder="Search products..."
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              className="min-h-11 w-full pl-11 pr-24 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9] transition"
             />
-          </div>
+            <button type="submit" className="absolute right-1 top-1 min-h-9 rounded-lg bg-[#5B4FE9] px-3 text-xs font-semibold text-white hover:bg-[#4E43DC]">Search</button>
+          </form>
 
           <div>
+            <label htmlFor="product-category" className="sr-only">Filter by category</label>
             <select
+              id="product-category"
               value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9] transition"
+              onChange={(e) => { setPage(1); setSelectedCategory(e.target.value); }}
+              className="min-h-11 w-full px-3.5 text-sm bg-[#F6F7FA] border border-[#E6E8EF] focus:bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#635BFF]/25 focus:border-[#5B4FE9] transition"
             >
               <option value="All">All Categories</option>
               {categories.map((c) => (
@@ -137,15 +161,17 @@ export default function ProductsPage() {
         <div className="flex flex-wrap gap-2">
           {statusFilters.map((status) => (
             <button
-              key={status}
-              onClick={() => setStatusFilter(status)}
-              className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-all ${
-                statusFilter === status
+              key={status.value}
+              type="button"
+              onClick={() => { setPage(1); setStatusFilter(status.value); }}
+              aria-pressed={statusFilter === status.value}
+              className={`min-h-11 px-3.5 text-xs font-medium rounded-lg transition-all ${
+                statusFilter === status.value
                   ? "bg-[#5B4FE9] text-white shadow-sm"
                   : "bg-gray-50 text-gray-600 hover:bg-gray-100"
               }`}
             >
-              {status}
+              {status.label}
             </button>
           ))}
         </div>
@@ -158,22 +184,28 @@ export default function ProductsPage() {
             <div className="w-8 h-8 border-3 border-[#5B4FE9] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
             <p className="text-sm text-[#8C93A3]">Loading products from backend...</p>
           </div>
+        ) : loadError ? (
+          <div role="alert" className="px-6 py-12 text-center">
+            <p className="font-semibold text-[#14171F]">Could not load products</p>
+            <p className="mt-2 text-sm text-[#525866]">{loadError}</p>
+            <button type="button" onClick={loadData} className="mt-4 min-h-11 rounded-lg border border-[#E2E5EC] px-4 text-sm font-semibold text-[#5B4FE9] hover:bg-[#F1F0FF]">Retry loading</button>
+          </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-[#8C93A3] bg-[#F8F9FB]">
-                  <th className="font-medium px-6 py-4">Product</th>
-                  <th className="font-medium px-6 py-4">Category</th>
-                  <th className="font-medium px-6 py-4">Seller / Store</th>
-                  <th className="font-medium px-6 py-4">Price</th>
-                  <th className="font-medium px-6 py-4">Stock</th>
-                  <th className="font-medium px-6 py-4">Rating</th>
-                  <th className="font-medium px-6 py-4 text-right">Actions</th>
+                  <th scope="col" className="font-medium px-6 py-4">Product</th>
+                  <th scope="col" className="font-medium px-6 py-4">Category</th>
+                  <th scope="col" className="font-medium px-6 py-4">Seller / Store</th>
+                  <th scope="col" className="font-medium px-6 py-4">Price</th>
+                  <th scope="col" className="font-medium px-6 py-4">Stock</th>
+                  <th scope="col" className="font-medium px-6 py-4">Rating</th>
+                  <th scope="col" className="font-medium px-6 py-4 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F0F1F5]">
-                {filteredProducts.map((product) => {
+                {products.map((product) => {
                   const price = typeof product.price === "number" ? product.price : parseFloat(product.price || "0");
                   const rating = typeof product.rating === "number" ? product.rating : parseFloat(product.rating || "0");
 
@@ -184,30 +216,25 @@ export default function ProductsPage() {
                     >
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3.5">
-                          <div className="w-12 h-12 rounded-xl overflow-hidden bg-gray-100 shrink-0 border border-gray-100 flex items-center justify-center">
+                          <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-gray-100 shrink-0 border border-gray-100 flex items-center justify-center">
+                            <Package size={20} className="text-gray-400" aria-hidden="true" />
                             {product.image_url ? (
                               <img
-                                src={
-                                  product.image_url.startsWith("http")
-                                    ? product.image_url
-                                    : `https://placehold.co/100x100?text=${encodeURIComponent(product.name.slice(0, 3))}`
-                                }
+                                src={product.image_url.startsWith("/") ? new URL(product.image_url, API_BASE_URL).href : product.image_url}
                                 alt={product.name}
-                                className="w-full h-full object-cover"
+                                className="absolute inset-0 w-full h-full object-cover"
+                                onLoad={(e) => { e.currentTarget.style.display = ""; }}
                                 onError={(e) => {
-                                  (e.target as HTMLImageElement).src =
-                                    "https://placehold.co/100x100?text=Product";
+                                  e.currentTarget.style.display = "none";
                                 }}
                               />
-                            ) : (
-                              <Package size={20} className="text-gray-400" />
-                            )}
+                            ) : null}
                           </div>
                           <div className="min-w-0">
                             <p className="font-medium text-[#14171F] truncate max-w-50">
                               {product.name}
                             </p>
-                            <p className="text-xs text-gray-400 mt-0.5">#{product.id}</p>
+                            <p className="text-xs text-gray-500 mt-0.5">#{product.id} · {product.is_active ? "Active" : "Inactive"}</p>
                           </div>
                         </div>
                       </td>
@@ -252,23 +279,26 @@ export default function ProductsPage() {
                         <div className="flex items-center justify-end gap-1">
                           <Link
                             href={`/admin/products/${product.id}`}
-                            className="p-2 rounded-lg text-gray-400 hover:text-[#5B4FE9] hover:bg-[#F1F0FF] transition-all"
+                            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-gray-500 hover:text-[#5B4FE9] hover:bg-[#F1F0FF] transition-all"
                             title="View Product"
+                            aria-label={`View ${product.name}`}
                           >
                             <Eye size={16} />
                           </Link>
                           <Link
                             href={`/admin/products/${product.id}?edit=true`}
-                            className="p-2 rounded-lg text-gray-400 hover:text-[#5B4FE9] hover:bg-[#F1F0FF] transition-all"
+                            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-gray-500 hover:text-[#5B4FE9] hover:bg-[#F1F0FF] transition-all"
                             title="Edit Product"
+                            aria-label={`Edit ${product.name}`}
                           >
                             <Edit size={16} />
                           </Link>
                           <button
                             onClick={() => handleDelete(product.id, product.name)}
                             disabled={deletingId === product.id}
-                            className="p-2 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-all disabled:opacity-40"
+                            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-gray-500 hover:text-red-600 hover:bg-red-50 transition-all disabled:opacity-40"
                             title="Delete"
+                            aria-label={`Delete ${product.name}`}
                           >
                             <Trash2 size={16} />
                           </button>
@@ -283,25 +313,34 @@ export default function ProductsPage() {
         )}
 
         {/* Empty State */}
-        {!loading && filteredProducts.length === 0 && (
+        {!loading && !loadError && products.length === 0 && (
           <div className="py-20 text-center">
             <div className="w-16 h-16 rounded-2xl bg-gray-50 flex items-center justify-center mx-auto mb-4">
               <Package className="text-gray-300" size={32} />
             </div>
             <p className="text-gray-600 font-medium">No products found</p>
             <p className="text-sm text-gray-400 mt-1">
-              Try changing your search or filter criteria
+              {search || selectedCategory !== "All" || statusFilter
+                ? "Try changing your search or filters."
+                : "Add a product to get started."}
             </p>
           </div>
         )}
 
         {/* Pagination */}
-        {!loading && filteredProducts.length > 0 && (
-          <div className="flex items-center justify-between px-6 py-4 border-t border-[#ECEDF2]">
+        {!loading && !loadError && products.length > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-t border-[#ECEDF2]">
             <p className="text-sm text-[#8C93A3]">
-              Showing <span className="font-medium">1–{filteredProducts.length}</span> of{" "}
-              <span className="font-medium">{filteredProducts.length}</span>
+              Showing <span className="font-medium">{(page - 1) * 20 + 1}–{Math.min(page * 20, productTotal)}</span> of{" "}
+              <span className="font-medium">{productTotal}</span> matching products
             </p>
+            {totalPages > 1 && (
+              <nav aria-label="Product pages" className="flex items-center gap-3 text-sm">
+                <button type="button" onClick={() => setPage((current) => current - 1)} disabled={page === 1} className="min-h-11 rounded-lg border border-[#E2E5EC] px-3 text-[#525866] disabled:opacity-40">Previous</button>
+                <span>Page {page} of {totalPages}</span>
+                <button type="button" onClick={() => setPage((current) => current + 1)} disabled={page === totalPages} className="min-h-11 rounded-lg border border-[#E2E5EC] px-3 text-[#525866] disabled:opacity-40">Next</button>
+              </nav>
+            )}
           </div>
         )}
       </div>

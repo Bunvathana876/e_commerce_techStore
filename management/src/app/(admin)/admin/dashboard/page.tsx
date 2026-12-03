@@ -195,6 +195,7 @@ export default function AdminDashboardPage() {
   const [catalogProducts, setCatalogProducts] = useState<ApiProduct[]>([]);
   const [allOrders, setAllOrders] = useState<ApiOrder[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const [chartWindow, setChartWindow] = useState<"6M" | "1Y" | "ALL">("1Y");
   const [tableTab, setTableTab] = useState<"orders" | "products">("orders");
@@ -207,18 +208,22 @@ export default function AdminDashboardPage() {
 
   const fetchDashboardData = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       const [statsRes, prodRes, ordersRes] = await Promise.all([
         statsApi.getOverview(),
         productsApi.list({ limit: 50, sort: "popular" }),
         ordersApi.listAll(),
       ]);
+      if (!statsRes.success || !statsRes.data || !prodRes.success || !prodRes.data?.items || !ordersRes.success || !ordersRes.data) {
+        throw new Error("Dashboard data could not be loaded.");
+      }
       setStats(statsRes.data);
-      setCatalogProducts(prodRes.data?.items || []);
-      setAllOrders(ordersRes.data || []);
+      setCatalogProducts(prodRes.data.items);
+      setAllOrders(ordersRes.data);
       setReferenceNow(Date.now());
     } catch (err) {
-      console.error("Failed to load dashboard statistics:", err);
+      setLoadError(err instanceof Error ? err.message : "Dashboard data could not be loaded.");
     } finally {
       setLoading(false);
     }
@@ -445,6 +450,16 @@ export default function AdminDashboardPage() {
     return styles[idx % styles.length];
   };
 
+  if (loadError && !stats) {
+    return (
+      <div role="alert" className="mx-auto max-w-xl rounded-xl border border-red-200 bg-red-50 p-6 text-sm text-red-900">
+        <h1 className="text-lg font-semibold">Could not load store overview</h1>
+        <p className="mt-2">{loadError}</p>
+        <button type="button" onClick={() => void fetchDashboardData()} className="mt-4 min-h-11 rounded-lg border border-red-300 bg-white px-4 font-semibold hover:bg-red-100">Retry loading</button>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-5 pb-8 max-w-[1600px] mx-auto">
       {/* ========== Top Editorial Header (Matches "Portfolio Overview" Row) ========== */}
@@ -483,6 +498,13 @@ export default function AdminDashboardPage() {
         </div>
       </div>
 
+      {loadError && (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          <span>Could not refresh the overview. Showing the last loaded values.</span>
+          <button type="button" onClick={() => void fetchDashboardData()} className="min-h-11 rounded-lg border border-amber-300 bg-white px-4 font-semibold hover:bg-amber-100">Retry loading</button>
+        </div>
+      )}
+
       {/* ========== 12-Column Zentra Grid ========== */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
         {/* ==================== LEFT COLUMN (8 Cols) ==================== */}
@@ -491,13 +513,13 @@ export default function AdminDashboardPage() {
           <div className="bg-[#F6F7FA] rounded-[20px] p-2.5 border border-[#EFF0F5] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
             {/* Total Revenue */}
             <div className="bg-white rounded-[14px] p-4 border border-[#EEEFF4] shadow-[0_1px_2px_rgba(16,24,40,0.02)]">
-              <p className="text-[11.5px] font-medium text-[#8C93A3]">Total Revenue</p>
+              <p className="text-[11.5px] font-medium text-[#8C93A3]">Paid order revenue</p>
               <div className="flex items-baseline gap-1.5 mt-1 flex-wrap">
                 <span className="text-[18px] font-bold text-[#14171F] tracking-tight tabular-nums">
                   {totalRevenueFormatted}
                 </span>
                 <span className="text-[11px] font-semibold text-[#12A150]">
-                  Live
+                  As of refresh
                 </span>
               </div>
               <SparklineSvg values={sparkSeries.revenue} id="spark-rev" />

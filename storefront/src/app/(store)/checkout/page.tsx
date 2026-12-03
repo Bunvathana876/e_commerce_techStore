@@ -88,6 +88,9 @@ export default function CheckoutPage() {
   const [enableCodPayment, setEnableCodPayment] = useState(true);
   const [shippingRules, setShippingRules] = useState<StoreShippingRules>({});
   const [estimatedDeliveryDays, setEstimatedDeliveryDays] = useState("1-3");
+  const [settingsLoading, setSettingsLoading] = useState(true);
+  const [settingsError, setSettingsError] = useState(false);
+  const [settingsRetry, setSettingsRetry] = useState(0);
   const [stripePublishableKey, setStripePublishableKey] = useState<string | null>(null);
   const [pendingCardPayment, setPendingCardPayment] = useState<{
     order: ApiOrder;
@@ -105,10 +108,13 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     let active = true;
+    setSettingsLoading(true);
+    setSettingsError(false);
     settingsApi
       .getPublic()
       .then((res) => {
-        if (!active || !res.success || !res.data) return;
+        if (!active) return;
+        if (!res.success || !res.data) throw new Error("Store settings unavailable");
         const cfg = res.data;
         const parsedMin = Number(cfg.free_shipping_min);
         const parsedFee = Number(cfg.standard_shipping_fee);
@@ -133,11 +139,16 @@ export default function CheckoutPage() {
           return prev;
         });
       })
-      .catch(() => {});
+      .catch(() => {
+        if (active) setSettingsError(true);
+      })
+      .finally(() => {
+        if (active) setSettingsLoading(false);
+      });
     return () => {
       active = false;
     };
-  }, []);
+  }, [settingsRetry]);
 
   // Populate user data and fetch saved addresses / coupons
   useEffect(() => {
@@ -260,6 +271,11 @@ export default function CheckoutPage() {
     e.preventDefault();
     if (items.length === 0 || submissionLockRef.current.isLocked()) return;
 
+    if (settingsLoading || settingsError) {
+      setErrorMessage("Delivery and payment settings are unavailable. Retry loading before placing your order.");
+      return;
+    }
+
     if (!authenticated) {
       setErrorMessage(
         "Please sign in before placing your order. Guest checkout is not available on Blue Panda."
@@ -381,7 +397,7 @@ export default function CheckoutPage() {
       setPlacedOrder(result.order);
       pushToast({
         title: `Order #${result.order.id} Confirmed!`,
-        description: "Your tech order has been placed and queued for dispatch.",
+        description: "Your order has been recorded.",
         tone: "success",
       });
     } catch (err: unknown) {
@@ -433,7 +449,7 @@ export default function CheckoutPage() {
             <div>
               <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-700 text-xs font-bold uppercase tracking-wider mb-2">
                 <CheckCircle2 size={13} className="text-emerald-600" />
-                Order Confirmed by Warehouse
+                Order recorded
               </div>
               <h1 className="text-3xl sm:text-4xl font-bold text-ink tracking-tight">
                 Thank You for Your Order!
@@ -706,6 +722,17 @@ export default function CheckoutPage() {
           </div>
         )}
 
+        {(settingsLoading || settingsError) && (
+          <div role={settingsError ? "alert" : "status"} className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+            <span>{settingsError ? "Delivery fees and payment options could not be verified." : "Checking delivery fees and payment options…"}</span>
+            {settingsError && (
+              <button type="button" onClick={() => { setErrorMessage(null); setSettingsRetry((value) => value + 1); }} className="min-h-11 rounded-lg border border-amber-300 bg-white px-4 font-semibold hover:bg-amber-100">
+                Retry loading
+              </button>
+            )}
+          </div>
+        )}
+
         {/* Error message banner */}
         {errorMessage && (
           <div
@@ -840,7 +867,7 @@ export default function CheckoutPage() {
                       htmlFor="checkout-email"
                       className="mb-1.5 block text-sm font-medium text-ink"
                     >
-                      Email Address (Receipt & Updates) *
+                      Email Address *
                     </label>
                     <input
                       id="checkout-email"
@@ -960,7 +987,7 @@ export default function CheckoutPage() {
                 </h2>
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
                   <Truck size={14} className="text-brand" />
-                  Standard Tech Dispatch
+                  Standard delivery
                 </div>
               </div>
 
@@ -975,34 +1002,34 @@ export default function CheckoutPage() {
                       <span className="text-sm font-bold text-ink">
                         Standard Courier Delivery
                       </span>
-                      {totals.shipping === 0 ? (
+                      {!settingsLoading && !settingsError && totals.shipping === 0 ? (
                         <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold uppercase tracking-wider">
                           Free Shipping
                         </span>
-                      ) : (
+                      ) : !settingsLoading && !settingsError ? (
                         <span className="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[11px] font-bold uppercase tracking-wider">
                           Flat Rate
                         </span>
-                      )}
+                      ) : null}
                     </div>
                     <p className="text-xs text-slate-500 mt-0.5">
-                      {estimatedDeliveryDays} business days standard courier dispatch with fragile electronics handling.
+                      {settingsLoading || settingsError ? "Delivery estimate unavailable until settings load." : `Estimated delivery: ${estimatedDeliveryDays} business days. Timing may vary.`}
                     </p>
-                    {totals.amountToFreeShipping > 0 ? (
+                    {!settingsLoading && !settingsError && totals.amountToFreeShipping > 0 ? (
                       <p className="text-xs font-bold text-brand mt-1.5">
                         Add ${totals.amountToFreeShipping.toFixed(2)} more to unlock FREE standard shipping.
                       </p>
-                    ) : (
+                    ) : !settingsLoading && !settingsError ? (
                       <p className="text-xs font-bold text-emerald-700 mt-1.5 flex items-center gap-1">
                         <Check size={12} /> Free shipping requirement satisfied (${totals.freeShippingThreshold.toFixed(0)}+ order).
                       </p>
-                    )}
+                    ) : null}
                   </div>
                 </div>
 
                 <div className="text-right shrink-0">
                   <span className="text-base font-bold text-ink">
-                    {totals.shipping === 0 ? "FREE" : `$${totals.shipping.toFixed(2)}`}
+                    {settingsLoading || settingsError ? "—" : totals.shipping === 0 ? "FREE" : `$${totals.shipping.toFixed(2)}`}
                   </span>
                 </div>
               </div>
@@ -1019,7 +1046,7 @@ export default function CheckoutPage() {
                 </h2>
                 <div className="flex items-center gap-1 text-xs font-bold text-slate-400">
                   <ShieldCheck size={14} className="text-emerald-600" />
-                  Verified Gateways
+                  Payment options
                 </div>
               </div>
 
@@ -1029,8 +1056,12 @@ export default function CheckoutPage() {
                   const Icon = PAYMENT_METHOD_ICONS[pm.id] || CreditCard;
                   const active = paymentMethod === pm.id;
                   const isCard = isCardPaymentMethod(pm.id);
-                  const methodEnabled = isCard ? enableCardPayment : enableCodPayment;
-                  const badgeLabel = !methodEnabled
+                  const methodEnabled = !settingsLoading && !settingsError && (isCard ? enableCardPayment : enableCodPayment);
+                  const badgeLabel = settingsLoading
+                    ? "CHECKING"
+                    : settingsError
+                    ? "UNAVAILABLE"
+                    : !methodEnabled
                     ? "DISABLED"
                     : isCard
                     ? cardGatewayConfigured
@@ -1083,7 +1114,7 @@ export default function CheckoutPage() {
                 })}
               </fieldset>
 
-              {cardBlocked && (
+              {!settingsLoading && !settingsError && cardBlocked && (
                 <div className="p-3.5 rounded-xl bg-amber-50/90 border border-amber-200 text-amber-900 text-xs flex items-start gap-2.5">
                   <Clock size={16} className="text-amber-600 shrink-0 mt-0.5" />
                   <p className="leading-relaxed">
@@ -1241,7 +1272,9 @@ export default function CheckoutPage() {
               <div className="flex justify-between">
                 <span>Standard Delivery</span>
                 <span className="bp-price font-bold text-slate-900">
-                  {totals.shipping === 0 ? (
+                  {settingsLoading || settingsError ? (
+                    "—"
+                  ) : totals.shipping === 0 ? (
                     <span className="text-emerald-700 font-bold">FREE</span>
                   ) : (
                     `$${totals.shipping.toFixed(2)}`
@@ -1252,7 +1285,7 @@ export default function CheckoutPage() {
               <div className="flex justify-between items-center text-lg font-bold text-ink pt-4 border-t border-slate-200">
                 <span>Total Due</span>
                 <span className="bp-price text-2xl text-brand">
-                  ${totals.total.toFixed(2)}
+                  {settingsLoading || settingsError ? "—" : `$${totals.total.toFixed(2)}`}
                 </span>
               </div>
             </div>
@@ -1264,8 +1297,12 @@ export default function CheckoutPage() {
                 className="bp-press min-h-13 w-full px-6 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-bold flex items-center justify-center gap-2 shadow-none transition text-center active:scale-98"
               >
                 <Lock size={16} aria-hidden="true" />
-                Sign in to place order · ${totals.total.toFixed(2)}
+                {settingsLoading || settingsError ? "Sign in to place order" : `Sign in to place order · $${totals.total.toFixed(2)}`}
               </Link>
+            ) : settingsLoading || settingsError ? (
+              <button type="button" disabled className="min-h-13 w-full rounded-xl bg-slate-100 px-6 text-sm font-semibold text-slate-600">
+                {settingsLoading ? "Checking checkout options…" : "Retry checkout settings to continue"}
+              </button>
             ) : cardBlocked || codBlocked ? (
               <div className="space-y-2">
                 <button
@@ -1304,7 +1341,7 @@ export default function CheckoutPage() {
             <div className="space-y-2 border-t border-line pt-4 text-sm text-muted">
               <p className="flex items-center gap-2">
                 <Truck size={16} aria-hidden="true" className="shrink-0 text-ink" />
-                <span>Courier delivery, usually 1–3 business days</span>
+                <span>Delivery timing is estimated and may vary</span>
               </p>
               <p className="flex items-center gap-2">
                 <ShieldCheck size={16} aria-hidden="true" className="shrink-0 text-ink" />

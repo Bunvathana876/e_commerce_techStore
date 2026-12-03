@@ -75,6 +75,7 @@ class ProductService:
         category_id: int | None = None,
         seller_id: int | None = None,
         search: str | None = None,
+        status_filter: str | None = None,
         min_price: Decimal | None = None,
         max_price: Decimal | None = None,
         min_rating: Decimal | None = None,
@@ -105,6 +106,15 @@ class ProductService:
 
         if seller_id is not None:
             query = query.where(Product.seller_id == seller_id)
+
+        if status_filter == "active":
+            query = query.where(Product.is_active.is_(True))
+        elif status_filter == "inactive":
+            query = query.where(Product.is_active.is_(False))
+        elif status_filter == "low_stock":
+            query = query.where(Product.stock > 0, Product.stock < 10)
+        elif status_filter == "out_of_stock":
+            query = query.where(Product.stock == 0)
 
         if search:
             search_term = f"%{search.strip()}%"

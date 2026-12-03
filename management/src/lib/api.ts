@@ -369,6 +369,7 @@ export const productsApi = {
   list: async (params?: {
     category_id?: number;
     search?: string;
+    status?: string;
     min_price?: number;
     max_price?: number;
     sort?: string;
@@ -378,6 +379,7 @@ export const productsApi = {
     const query = new URLSearchParams();
     if (params?.category_id) query.append("category_id", params.category_id.toString());
     if (params?.search) query.append("search", params.search);
+    if (params?.status) query.append("status", params.status);
     if (params?.min_price !== undefined) query.append("min_price", params.min_price.toString());
     if (params?.max_price !== undefined) query.append("max_price", params.max_price.toString());
     if (params?.sort) query.append("sort", params.sort);

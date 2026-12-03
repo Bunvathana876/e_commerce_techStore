@@ -26,6 +26,14 @@ export interface AnalyticsPeriodSummary {
   topProducts: AnalyticsTopProduct[];
 }
 
+export function sumPaidRevenue(orders: ApiOrder[]): number {
+  return orders.reduce((sum, order) => {
+    if (order.payment_status !== "paid" || order.status === "cancelled") return sum;
+    const total = Number(order.total);
+    return sum + (Number.isFinite(total) ? total : 0);
+  }, 0);
+}
+
 export function filterOrdersByRange(
   orders: ApiOrder[],
   dateRange: AnalyticsDateRange,
