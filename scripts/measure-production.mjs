@@ -82,7 +82,11 @@ await new Promise((resolve) => setTimeout(resolve, 8000));
 const result = await send("Runtime.evaluate", {
   expression: `JSON.stringify({ timing: performance.getEntriesByType("navigation")[0]?.toJSON(),
     paint: performance.getEntriesByType("paint").map(entry => ({ name: entry.name, startTime: entry.startTime })),
-    observed: window.__bpPerf, title: document.title })`,
+    observed: window.__bpPerf, title: document.title,
+    heroImage: (() => {
+      const image = document.querySelector('section[aria-labelledby="hero-title"] img');
+      return image ? { src: image.currentSrc, loaded: image.complete && image.naturalWidth > 0 } : null;
+    })() })`,
   returnByValue: true,
 });
 const page = JSON.parse(result.result.value);
@@ -91,10 +95,11 @@ const byType = Object.groupBy(resources, (request) => request.type || "Other");
 console.log(JSON.stringify({ url, width: Number(width), cache, wallMs: Date.now() - started,
   title: page.title, ttfbMs: page.timing?.responseStart, fcpMs: page.paint.find((entry) => entry.name === "first-contentful-paint")?.startTime,
   lcpMs: page.observed?.lcp, cls: page.observed?.cls, productMs: page.observed?.productTime,
-  lcpElement: page.observed?.lcpElement, shifts: page.observed?.shifts,
+  lcpElement: page.observed?.lcpElement, shifts: page.observed?.shifts, heroImage: page.heroImage,
   requests: resources.length, bytes: resources.reduce((sum, request) => sum + request.bytes, 0),
   byType: Object.fromEntries(Object.entries(byType).map(([type, items]) => [type, { count: items.length, bytes: items.reduce((sum, item) => sum + item.bytes, 0) }])),
   largestImages: (byType.Image || []).toSorted((a, b) => b.bytes - a.bytes).slice(0, 5).map(({ url, bytes }) => ({ url, bytes })),
+  imageRequests: (byType.Image || []).map(({ url, bytes, status }) => ({ url, bytes, status })),
   fetches: (byType.Fetch || []).map(({ url, status, bytes }) => ({ url, status, bytes })),
   failed: resources.filter((request) => request.status >= 400).map(({ url, status }) => ({ url, status })),
 }));

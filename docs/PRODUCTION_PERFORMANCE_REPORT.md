@@ -2,20 +2,30 @@
 
 ## Executive summary
 
-The live storefront and management sites both run Vercel deployments of commit `5774f30`. The Render backend also runs `5774f30`; the catalog query improvement in local commit `0080e0d` is not live. The clearest measured transfer costs are a 3.54 MB Logitech hero image and a 2.61 MB management logo. The storefront mobile hero also shifted after product data arrived (CLS 0.169 in two production runs). The changes on this branch target those costs; production before/after results require a release and have **not** been claimed.
+The first performance pull request was merged outside this session as commit `2e93327`, and the live storefront, management, and backend now run it. The storefront mobile layout shift fell from 0.169 in two pre-release traces to 0.012 in three post-release traces. The management logo transfer fell from about 2.61 MB to 74 KB. The hero's optimized Logitech image is 17 KB, but a product card still downloads the original 3.53 MB source in production; the card fix is prepared and tested on a new branch, not yet live. Backend catalog request median fell from 1.16 s (n=3) to 0.87 s (n=5) from this client, while cross-region latency remains. These are small, unthrottled samples, not field performance guarantees.
 
 ## Architecture and deployment
 
 | Component | Verified production placement | Deployment |
 | --- | --- | --- |
-| Storefront | Vercel, function region `iad1` (US East), project root `storefront/` | Production deployment `dpl_BZoN2bWePmCwe325LLf2p6bm1vu8`, commit `5774f30` |
-| Management | Vercel, function region `iad1` (US East), project root `management/` | Production deployment `dpl_BatV9hAx2w2jzHjUkafU5zu1t4W1`, commit `5774f30` |
-| Backend | Render Free, Oregon, Docker root `backend/`, one instance, auto-deploy from `main` | Live deploy `dep-dc8lcmm7bikc73b2r17g`, commit `5774f30` |
-| Database | Production provider and region not verified | A connected Neon project named `blue-panda-ecommerce` is in Singapore, but its reported last activity was November 8; this does not establish that production uses it. |
+| Storefront | Vercel, function region `iad1` (US East), project root `storefront/` | Production deployment `dpl_EpyoPu1bgVwNBribFjZiFaXxDWKY`, commit `2e93327` |
+| Management | Vercel, function region `iad1` (US East), project root `management/` | Production deployment `dpl_6bH9W3QC1PV1wCzYxVZUZzqTd7Zb`, commit `2e93327` |
+| Backend | Render Free, Oregon, Docker root `backend/`, one instance, auto-deploy from `main` | Live deploy `dep-dc9524qvcj2c73cmn6ag`, commit `2e93327` |
+| Database | Supabase pooler in Sydney (`ap-southeast-2`) | Provider, region, and pooler endpoint type were derived from the Render startup log without recording the database hostname or connection string. |
 
-Vercel's public response used its Hong Kong edge in one probe, while its server functions are in US East. Render and Vercel are therefore in different US regions. The backend has no configured health-check path in Render. Render supplied no usable HTTP latency, CPU, or restart metric samples for the inspected interval; one memory sample was about 127 MB. No production database URL or secret was inspected or recorded.
+Vercel's public response used its Hong Kong edge in one probe, while its server functions are in US East. Render in Oregon also reaches the Supabase pooler in Sydney for database work. This distance is a likely latency contributor, but its share of request time has not been isolated from SQL execution. The backend has no configured health-check path in Render. Render supplied no usable HTTP latency, CPU, or restart metric samples for the inspected interval; one memory sample was about 127 MB. No database credential or complete connection string was recorded.
 
 The backend is a Render Free web service. Render documents idle spin-down after 15 minutes and roughly one minute to wake. This is a **plan capability**, not a measured cold start in our sample. The observed first `/health` request was 1.16 s, then 0.29 and 0.42 s; the instance was already responsive. [Render Free documentation](https://render.com/docs/free).
+
+The live container starts Uvicorn with `--reload`: its December 3 deploy log records database connectivity at 11:46:15 UTC, Uvicorn launch at 11:46:16, a WatchFiles reloader at 11:46:20, and application startup completion at 11:46:38. These are deployment events, **not** a natural idle cold-start measurement. The Docker entrypoint has been changed on this branch to use reload only when `ENVIRONMENT=development`; the effect on live startup is pending release. A recent Render app-log query returned no error-level entries, but that limited query does not prove error-free operation.
+
+## Verified bottlenecks
+
+- The pre-release hero image and management logo accounted for most first-visit image transfer. The current live card still requests the original Logitech image alongside the optimized hero image.
+- Mobile hero content arriving after the product API response caused a measured layout shift; the reserved hero height reduced the measured shift after release.
+- The live homepage renders product data only after client hydration and its public API calls; a slow catalog response therefore delays real products.
+- The live backend still starts a file watcher that production does not need; its removal is pending review. The prior catalog implementation used two SELECTs for populated pages and the released version uses one.
+- Render and Supabase are in Oregon and Sydney respectively. This is a plausible network cost, though an execution plan and server-side RTT trace are still needed to quantify it.
 
 ## Reproducible baseline
 
@@ -31,6 +41,14 @@ Measurements were taken from the user's Mac through its current network egress o
 
 The catalog response was 20,568 B; categories were 1,778 B. These timings include DNS, TLS, network, service, and database time and do not isolate SQL execution. The local query-count and latency baseline is in [PERFORMANCE_BASELINE.md](PERFORMANCE_BASELINE.md).
 
+A separate set of three sequential production `curl` requests captured network phases. The table shows medians in milliseconds; TCP and TLS are incremental stage durations, and post-TLS TTFB includes edge, service, and database work. No connection reuse or DNS cache state was controlled.
+
+| URL | DNS | TCP | TLS | Post-TLS to first byte | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Storefront `/` | 3 | 63 | 72 | 347 | 532 |
+| Management `/` | 3 | 72 | 69 | 333 | 456 |
+| Backend `/health` | 3 | 14 | 21 | 246 | 288 |
+
 | Live browser trace | FCP | LCP | CLS | Requests | Encoded transfer |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Storefront desktop, cold, n=1 | 1.912 s | 3.484 s | 0.008 | 56 | 4.69 MB |
@@ -42,56 +60,66 @@ The catalog response was 20,568 B; categories were 1,778 B. These timings includ
 
 Two storefront mobile samples have median LCP 2.50 s and nearest-rank p95/max 2.68 s. The sample is too small for a meaningful population p95. Browser disk cache was reused only for the explicitly warm run. The browser observer did not capture INP, and the trace did not include a suitable long interaction; Lighthouse score and TBT were not measured. DNS/TCP/TLS phases were not individually recorded in the browser trace.
 
+Post-release traces used the same browser script, machine, viewports, and cold-cache setting. The mobile LCP results were 4.988, 2.164, and 2.048 s (median 2.164 s); each had CLS 0.012 and 4.66–4.67 MB transfer. The first run is a genuine slow outlier, retained in the result. The mobile product card still transferred the original Logitech image at 3.53 MB, while the hero's Next image response transferred 17 KB. One post-release desktop storefront run had FCP 0.380 s, LCP 2.272 s, CLS 0.009, 56 requests, and 4.70 MB transfer. One management desktop run had FCP 2.596 s, LCP 4.160 s, CLS 0, 25 requests, and 0.294 MB transfer. The management logo request was 74,460 B. Management LCP was slower in this single after sample; only its transfer saving is established.
+
+Five sequential post-release `curl` requests to `/api/products?limit=40` took 0.841, 0.904, 0.868, 0.839, and 1.193 s (median 0.868 s, maximum 1.193 s). Five category requests took 0.882, 0.721, 0.871, 0.893, and 0.812 s (median 0.871 s). Five health requests took 0.283, 0.261, 0.707, 0.281, and 0.262 s (median 0.281 s). Different sample sizes and uncontrolled network conditions limit before/after attribution. The common catalog request still misses the 500 ms p95 goal from this client.
+
 Network waterfall findings: the Logitech hero PNG transferred 3,536,102 B, about three quarters of mobile page transfer. A layout shift of 0.157 arose when product text expanded the hero and moved the image and following section. The management logo transferred about 2.61 MB at a rendered size of 28–36 px. One warm desktop storefront trace had 18 Fetch requests: two catalog calls and 16 Next navigation/prefetch responses, some repeated. Product and category calls were parallel; their response data appeared only after hydration. The storefront also requested `/favicon.ico`, which returned 404. These are diagnostic observations, not proof that each prefetch caused a user-visible delay.
+
+Both live Next.js HTML responses returned `x-vercel-cache: HIT` and `cache-control: public, max-age=0, must-revalidate` in a later header probe. The public catalog API response supplied no `Cache-Control` header. Public catalog freshness and invalidation were not changed because product, price, stock, and visibility mutations would need coordinated invalidation; checkout still reads authoritative server data.
 
 ## Implemented changes and before/after evidence
 
 | Change | Evidence | Status |
 | --- | --- | --- |
-| Catalog page now uses one SELECT for a populated page; empty-page total remains correct | Isolated query-count regression test. Local six-sample warm median 1.52 s after versus three-sample 1.73 s before; database ping remained ~1 s. | Committed locally in `0080e0d`; not live |
-| Management logo is now a 512 px transparent palette PNG at the same path | Source asset ~2.5 MB to 72 KB on disk. Local Next image response was 3,064 B. Visual inspection preserved the panda mark. | Local, not live |
-| Storefront hero renders eligible product without probing all candidates, falls through on image failure, reserves mobile text height, and sends the known Logitech image through Next's scoped optimizer | Initial local 390 px trace: CLS 0.182, image transfer 4.31 MB, Logitech PNG 3.54 MB. Subsequent local trace: CLS 0.012, image transfer 0.79 MB; optimized Logitech response 17,160 B in a later cache-cold run. | Local, not live |
+| Catalog page now uses one SELECT for a populated page; empty-page total remains correct | Isolated query-count regression test. Live client median 1.158 s before (n=3), 0.868 s after (n=5); database ping and cross-region network remain substantial. | Live in `2e93327` |
+| Management logo is now a 512 px transparent palette PNG at the same path | Source asset ~2.5 MB to 72 KB on disk. Live browser transfer about 2.61 MB before and 74 KB after. | Live in `2e93327` |
+| Storefront hero renders eligible product without probing all candidates, falls through on image failure, reserves mobile text height, and sends the known Logitech image through Next's scoped optimizer | Live mobile CLS 0.169 before (n=2), 0.012 after (n=3); optimized hero response 17 KB. The product card still fetches the 3.53 MB original on the live release. | Live in `2e93327` |
+| Product card uses the same scoped optimizer for the known Logitech source in grid and list views | Current live trace proves duplicate 3.53 MB source request. Local build, lint, and 100 tests pass; local API returns no real products, so no valid local transfer measurement exists. | Prepared on branch; production transfer saving not measured |
+| Production Docker entrypoint starts one Uvicorn process without file watching | Render startup logs confirm the old image launches WatchFiles. Focused startup tests cover development, production, staging, and unset environments. A speed or memory benefit has not yet been measured. | Prepared in `ecfc72a`; not live |
 
-Local traces are **not** production after measurements. One local run had LCP 5.10 s and another concurrent trace had anomalous 8.32 s FCP/LCP despite low transfer; there is no supported claim of improved LCP yet. Next image optimization can add work on the first request for an uncached source. The remote pattern only enables `resource.logitech.com/content/dam/logitech/**`; other product hosts keep their existing behavior.
+The three post-release mobile LCP results do not establish a stable improvement because one run was much slower and the sample is small. Next image optimization can add work on the first request for an uncached source. The remote pattern only enables `resource.logitech.com/content/dam/logitech/**`; other product hosts keep their existing unoptimized behavior.
 
-No database schema, index, migration, cache policy, checkout authority, or production setting was changed. Public content is still fetched with its existing cache rules; checkout remains server-authoritative.
+No database schema, index, migration, cache policy, checkout authority, or Blue Panda production setting was changed. Public content is still fetched with its existing cache rules; checkout remains server-authoritative.
 
 ## Testing and limits
 
-Storefront after the image/hero change and removal of unused image probes: 100 tests passed, ESLint passed, Next production build passed. Management after the logo change: 106 tests passed, ESLint passed, Next production build passed. A clean `git archive` of commit `29f660c` passed the full backend suite: 840 passed, 4 skipped. The dirty working tree, including unrelated user changes, had previously passed 850 backend tests with 2 skips. Flutter was unchanged and previously passed 215 tests plus analyzer. `git diff --check` passed. Browser smoke checks covered anonymous storefront and management entry pages at desktop/mobile widths; authenticated workflows and Flutter profile-mode startup were not measured. No representative PostgreSQL `EXPLAIN ANALYZE`, migration on disposable PostgreSQL, Render natural idle cold start, or production interaction/INP sample is available.
+Storefront after the product-card change: 100 tests passed, ESLint passed, Next production build passed. Management after the logo change: 106 tests passed, ESLint passed, Next production build passed. A clean `git archive` of commit `ecfc72a` passed the full backend suite: 844 passed, 4 skipped. The dirty working tree, including unrelated user changes, passed 854 backend tests with 2 skips. The four new startup cases passed, and `sh -n backend/docker-entrypoint.sh` passed. Flutter was unchanged and previously passed 215 tests plus analyzer. `git diff --check` passed. Browser smoke checks covered anonymous storefront and management entry pages at desktop/mobile widths; authenticated workflows and Flutter profile-mode startup were not measured. No representative PostgreSQL `EXPLAIN ANALYZE`, migration on disposable PostgreSQL, Render natural idle cold start, or production interaction/INP sample is available.
 
 ## GitHub and preview verification
 
-The work is pushed to branch `perf/production-load` as commits `0080e0d` and `29f660c`, with a [draft pull request](https://github.com/Bunvathana876/e_commerce_techStore/pull/1) against `main`. Only task files were staged; the existing unrelated working-tree changes remain local. GitHub returned no Actions workflow runs for this commit; the local `.github/workflows/ci.yml` is untracked and was deliberately not included. Both Vercel status checks passed.
+The first three performance commits were merged to `main` in [pull request #1](https://github.com/Bunvathana876/e_commerce_techStore/pull/1) at 05:35 UTC on December 4, outside this session. The subsequent entrypoint fix `ecfc72a`, product-card fix, and this report are prepared for separate review. Only task files are staged; unrelated working-tree changes remain local. GitHub returned no Actions workflow runs for the earlier pushed commits; the local `.github/workflows/ci.yml` is untracked and deliberately excluded.
 
 | Preview | Deployment | Verified commit | Build |
 | --- | --- | --- | --- |
 | [Storefront preview](https://blue-panda-techstore-9505554e7-vathanabun934-2100s-projects.vercel.app/) | `dpl_Cup9MFU6A1ndJ1huzFWCW3n1yTL9` | `29f660c` | Ready |
 | [Management preview](https://blue-panda-techstore-admin-gkctyta2i.vercel.app/) | `dpl_GayXSnZuYAs3yrna1LvrHtGaEZKE` | `29f660c` | Ready |
 
-Both previews are behind Vercel deployment protection. Anonymous Chrome is redirected to Vercel login, so a browser paint trace of the actual preview app was **not** obtained. A Vercel CLI preview fetch succeeded, but the command unexpectedly created an automation bypass entry; it was immediately revoked and a follow-up read verified zero bypass entries. No preview was promoted and no production setting was intentionally changed. Production storefront, management, and Render remain on `5774f30`.
+Both previews are behind Vercel deployment protection. Anonymous Chrome is redirected to Vercel login, so a browser paint trace of the actual preview app was **not** obtained. A Vercel CLI preview fetch succeeded, but the command unexpectedly created an automation bypass entry; it was immediately revoked and a follow-up read verified zero bypass entries. A later attempt to use Vercel's OIDC preview access created an unintended, isolated project named `blue-panda-oidc-check` with two protected deployments. No Blue Panda project setting was changed. Deletion of that project requires explicit user approval and is pending; the user was informed immediately. The merged changes are live, but the card and entrypoint fixes have not been deployed.
 
-The backend Free instance may sleep; [Render's paid 512 MB web instance starts at $7/month](https://render.com/pricing) and does not idle spin down. This is an optional hosting decision, not a code change or purchased service. It would address idle wake delay, but not database round trips or region distance. Roll back the proposed performance commit if image optimization fails on real traffic; Vercel can redeploy the prior production commit. Release should promote tested previews only after review, then confirm the same SHA on storefront, management, and Render and repeat this measurement set.
+The backend Free instance may sleep; [Render's paid 512 MB web instance starts at $7/month](https://render.com/pricing) and does not idle spin down. This is an optional hosting decision, not a code change or purchased service. It would address idle wake delay, but not database round trips or region distance. Render offers Singapore but [cannot change an existing service's region](https://render.com/docs/regions); Supabase offers Singapore but [requires a new project and migration to change regions](https://supabase.com/docs/guides/platform/regions). If Southeast Asia is the priority, first benchmark a disposable Singapore backend against the current Sydney database, then plan a backed-up database migration only if the end-to-end evidence supports it. New service configuration, API URL cutover, storage and authentication settings, and rollback to the original service are material migration risks. None was changed. The remaining fixes need review and release before their production effect can be measured.
 
 ## Phase status
 
 | Phase | Status | Remaining evidence or work |
 | --- | --- | --- |
-| 1 Repository and production audit | PARTIAL | Production database connection/provider unverified |
-| 2 Production measurement | PARTIAL | More repeated, region-specific, throttled runs; TBT/INP |
-| 3 Render backend | PARTIAL | Natural cold start, HTTP metrics, startup duration |
-| 4 PostgreSQL/regions | PARTIAL | Production database host/region and representative plans |
-| 5 Storefront | PARTIAL | Preview and live before/after LCP, navigation verification |
-| 6 Images | PARTIAL | Preview and live image bytes, broader catalog media audit |
-| 7 FastAPI | PARTIAL | Catalog query change pending release |
-| 8 Caching | PARTIAL | Existing rules reviewed; no new cache introduced |
-| 9 Management | PARTIAL | Logo fixed locally; authenticated dashboard not profiled |
-| 10 Flutter | NOT TESTED | No connected Android/iOS profile target |
-| 11 Targets | PARTIAL | CLS local target met; no live after or INP evidence |
+| 1 Repository and production audit | COMPLETE | Production provider and regions verified from Vercel, Render, and sanitized startup logs |
+| 2 Production measurement | PARTIAL | Before/after release samples captured; more region-specific, throttled runs and INP needed |
+| 3 Render backend | PARTIAL | Deployment startup observed; natural cold start and HTTP metrics unavailable |
+| 4 PostgreSQL/regions | PARTIAL | Supabase Sydney pooler identified; representative plans and RTT isolation unavailable |
+| 5 Storefront | PARTIAL | Live hero CLS verified; product-card transfer fix pending release; navigation verification |
+| 6 Vercel caching/CDN | PARTIAL | Existing rules reviewed; freshness and invalidation not fully verified |
+| 7 Images | PARTIAL | Management logo and hero optimized live; product-card source still 3.53 MB pending release |
+| 8 JavaScript/frontend | PARTIAL | Bundle transfer inspected; existing lazy overlays retained |
+| 9 Management | PARTIAL | Logo transfer reduced live; authenticated dashboard not profiled |
+| 10 Production configuration/cost | PARTIAL | Hosting regions and Free limits verified; no setting changes authorized |
+| 11 Targets | PARTIAL | CLS live target met in three samples; inconsistent LCP and no INP evidence |
 | 12 Regression testing | PARTIAL | Authenticated browser workflows and PostgreSQL migration/concurrency not rerun |
-| 13 GitHub delivery | COMPLETE | Draft PR open; no GitHub Actions runs exist for the pushed commit |
-| 14 Preview/release | PARTIAL | Both previews built; protected app runtime and production release unverified |
-| 15 Final report | PARTIAL | Live after measurements require an approved release |
+| 13 GitHub delivery | PARTIAL | PR #1 merged externally; later fixes require new PR and review |
+| 14 Preview/release | PARTIAL | First release verified live; later fixes unshipped, protected preview runtime unavailable |
+| 15 Final report | PARTIAL | Initial live after measurements captured; unshipped fixes require follow-up verification |
+
+The original brief also requests Flutter startup optimization. Its profile-mode startup is **NOT TESTED** because no Android or iOS target was connected; source review found one SharedPreferences initialization before `runApp`, which restores auth and theme state.
 
 ## Repeat the browser trace
 
