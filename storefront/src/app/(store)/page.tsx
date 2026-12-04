@@ -130,10 +130,17 @@ function StatePanel({
   );
 }
 
+type HomepageLoadOptions = {
+  isRetry?: boolean;
+  products?: boolean;
+  categories?: boolean;
+};
+
 export default function StoreHomePage() {
   const [products, setProducts] = useState<ApiProduct[]>([]);
   const [categories, setCategories] = useState<ApiCategory[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [categoriesLoading, setCategoriesLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [productsError, setProductsError] = useState<boolean>(false);
   const [categoriesError, setCategoriesError] = useState<boolean>(false);
@@ -144,55 +151,67 @@ export default function StoreHomePage() {
   const [minRating, setMinRating] = useState<number>(0);
   const [inStockOnly, setInStockOnly] = useState<boolean>(false);
   const [sortBy, setSortBy] = useState<string>("featured");
-  const retryRef = useRef<((param?: unknown) => Promise<void>) | null>(null);
+  const retryRef = useRef<((options?: HomepageLoadOptions) => Promise<void>) | null>(null);
 
-  const loadHomepage = useCallback(async (param?: unknown) => {
-    const isRetry =
-      typeof param === "object" && param !== null && "isRetry" in param
-        ? Boolean((param as { isRetry?: boolean }).isRetry)
-        : false;
-    setIsLoading(true);
+  const loadHomepage = useCallback(async ({
+    isRetry = false,
+    products: retryProducts = true,
+    categories: retryCategories = true,
+  }: HomepageLoadOptions = {}) => {
     setLoadError(null);
-    setProductsError(false);
-    setCategoriesError(false);
-
-    const [productResult, categoryResult] = await Promise.allSettled([
-      productsApi.list({ limit: 40 }),
-      categoriesApi.list(true),
-    ]);
-    let requestFailed = false;
-
-    if (
-      productResult.status === "fulfilled" &&
-      productResult.value.success !== false &&
-      Array.isArray(productResult.value.data?.items)
-    ) {
-      setProducts(
-        productResult.value.data.items.filter(
-          (product) => product.is_active !== false
-        )
-      );
-    } else {
-      setProducts([]);
-      setProductsError(true);
-      requestFailed = true;
+    if (retryProducts) {
+      setIsLoading(true);
+      setProductsError(false);
+    }
+    if (retryCategories) {
+      setCategoriesLoading(true);
+      setCategoriesError(false);
     }
 
-    if (
-      categoryResult.status === "fulfilled" &&
-      categoryResult.value.success !== false &&
-      Array.isArray(categoryResult.value.data)
-    ) {
-      setCategories(categoryResult.value.data);
-    } else {
-      setCategories([]);
-      setCategoriesError(true);
-      requestFailed = true;
-    }
+    const productRequest = retryProducts
+      ? productsApi.list({ limit: 40 })
+          .then((result) => {
+            if (result.success === false || !Array.isArray(result.data?.items)) {
+              throw new Error("Products did not load.");
+            }
+            setProducts(result.data.items.filter((product) => product.is_active !== false));
+            return true;
+          })
+          .catch(() => {
+            setProducts([]);
+            setProductsError(true);
+            return false;
+          })
+          .finally(() => setIsLoading(false))
+      : Promise.resolve(true);
+
+    const categoryRequest = retryCategories
+      ? categoriesApi.list(true)
+          .then((result) => {
+            if (result.success === false || !Array.isArray(result.data)) {
+              throw new Error("Categories did not load.");
+            }
+            setCategories(result.data);
+            return true;
+          })
+          .catch(() => {
+            setCategories([]);
+            setCategoriesError(true);
+            return false;
+          })
+          .finally(() => setCategoriesLoading(false))
+      : Promise.resolve(true);
+
+    const [productsLoaded, categoriesLoaded] = await Promise.all([productRequest, categoryRequest]);
+    const requestFailed = !productsLoaded || !categoriesLoaded;
 
     if (requestFailed && !isRetry && typeof window !== "undefined") {
       setTimeout(() => {
-        void retryRef.current?.({ isRetry: true });
+        void retryRef.current?.({
+          isRetry: true,
+          products: !productsLoaded,
+          categories: !categoriesLoaded,
+        });
       }, 2500);
       return;
     }
@@ -202,7 +221,6 @@ export default function StoreHomePage() {
         "Some store content could not be loaded. Check your connection and try again."
       );
     }
-    setIsLoading(false);
   }, []);
 
   useEffect(() => {
@@ -402,7 +420,7 @@ export default function StoreHomePage() {
           action="All categories"
         />
 
-        {isLoading ? (
+        {categoriesLoading ? (
           <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-6">
             {Array.from({ length: 6 }).map((_, index) => (
               <div key={index} aria-hidden="true" className="animate-pulse">
