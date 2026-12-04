@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowRight,
   Cpu,
@@ -13,6 +14,7 @@ import {
   Watch,
 } from "lucide-react";
 import type { ApiCategory } from "@/lib/api";
+import { canOptimizeHeroImage } from "@/lib/hero-images";
 import { applyProductImageFallback } from "@/lib/store-catalog";
 
 interface CategoryCardProps {
@@ -131,13 +133,15 @@ export default function CategoryCard({ category, image, count }: CategoryCardPro
     >
       <span className={`relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-2xl border ${theme.border} ${theme.bg} shadow-xs transition-all duration-300 group-hover:scale-[1.03] group-hover:shadow-lg`}>
         {image ? (
-          <img
+          <Image
             src={image}
             alt=""
             onError={applyProductImageFallback}
+            unoptimized={!canOptimizeHeroImage(image)}
             loading="lazy"
             width={320}
             height={320}
+            sizes="(max-width: 639px) 50vw, (max-width: 1023px) 33vw, 16vw"
             className="h-full w-full object-contain p-6 transition-transform duration-500 ease-out group-hover:scale-[1.06]"
           />
         ) : (
