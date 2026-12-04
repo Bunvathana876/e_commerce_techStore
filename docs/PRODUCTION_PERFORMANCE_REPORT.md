@@ -58,7 +58,18 @@ No database schema, index, migration, cache policy, checkout authority, or produ
 
 ## Testing and limits
 
-Storefront after the image/hero change and removal of unused image probes: 100 tests passed, ESLint passed, Next production build passed. Management after the logo change: 106 tests passed, ESLint passed, Next production build passed. Before this turn, the backend suite passed 850 tests with 2 skips, and Flutter passed 215 tests plus analyzer; neither has been changed since those checks. `git diff --check` passed. Browser smoke checks covered anonymous storefront and management entry pages at desktop/mobile widths; authenticated workflows and Flutter profile-mode startup were not measured. No representative PostgreSQL `EXPLAIN ANALYZE`, migration on disposable PostgreSQL, Render natural idle cold start, or production interaction/INP sample is available.
+Storefront after the image/hero change and removal of unused image probes: 100 tests passed, ESLint passed, Next production build passed. Management after the logo change: 106 tests passed, ESLint passed, Next production build passed. A clean `git archive` of commit `29f660c` passed the full backend suite: 840 passed, 4 skipped. The dirty working tree, including unrelated user changes, had previously passed 850 backend tests with 2 skips. Flutter was unchanged and previously passed 215 tests plus analyzer. `git diff --check` passed. Browser smoke checks covered anonymous storefront and management entry pages at desktop/mobile widths; authenticated workflows and Flutter profile-mode startup were not measured. No representative PostgreSQL `EXPLAIN ANALYZE`, migration on disposable PostgreSQL, Render natural idle cold start, or production interaction/INP sample is available.
+
+## GitHub and preview verification
+
+The work is pushed to branch `perf/production-load` as commits `0080e0d` and `29f660c`, with a [draft pull request](https://github.com/Bunvathana876/e_commerce_techStore/pull/1) against `main`. Only task files were staged; the existing unrelated working-tree changes remain local. GitHub returned no Actions workflow runs for this commit; the local `.github/workflows/ci.yml` is untracked and was deliberately not included. Both Vercel status checks passed.
+
+| Preview | Deployment | Verified commit | Build |
+| --- | --- | --- | --- |
+| [Storefront preview](https://blue-panda-techstore-9505554e7-vathanabun934-2100s-projects.vercel.app/) | `dpl_Cup9MFU6A1ndJ1huzFWCW3n1yTL9` | `29f660c` | Ready |
+| [Management preview](https://blue-panda-techstore-admin-gkctyta2i.vercel.app/) | `dpl_GayXSnZuYAs3yrna1LvrHtGaEZKE` | `29f660c` | Ready |
+
+Both previews are behind Vercel deployment protection. Anonymous Chrome is redirected to Vercel login, so a browser paint trace of the actual preview app was **not** obtained. A Vercel CLI preview fetch succeeded, but the command unexpectedly created an automation bypass entry; it was immediately revoked and a follow-up read verified zero bypass entries. No preview was promoted and no production setting was intentionally changed. Production storefront, management, and Render remain on `5774f30`.
 
 The backend Free instance may sleep; [Render's paid 512 MB web instance starts at $7/month](https://render.com/pricing) and does not idle spin down. This is an optional hosting decision, not a code change or purchased service. It would address idle wake delay, but not database round trips or region distance. Roll back the proposed performance commit if image optimization fails on real traffic; Vercel can redeploy the prior production commit. Release should promote tested previews only after review, then confirm the same SHA on storefront, management, and Render and repeat this measurement set.
 
@@ -78,9 +89,9 @@ The backend Free instance may sleep; [Render's paid 512 MB web instance starts a
 | 10 Flutter | NOT TESTED | No connected Android/iOS profile target |
 | 11 Targets | PARTIAL | CLS local target met; no live after or INP evidence |
 | 12 Regression testing | PARTIAL | Authenticated browser workflows and PostgreSQL migration/concurrency not rerun |
-| 13 GitHub delivery | PARTIAL | Feature branch push and CI inspection pending |
-| 14 Preview/release | NOT TESTED | Preview not yet built; no production release authorized |
-| 15 Final report | PARTIAL | Update with preview and final Git state |
+| 13 GitHub delivery | COMPLETE | Draft PR open; no GitHub Actions runs exist for the pushed commit |
+| 14 Preview/release | PARTIAL | Both previews built; protected app runtime and production release unverified |
+| 15 Final report | PARTIAL | Live after measurements require an approved release |
 
 ## Repeat the browser trace
 
