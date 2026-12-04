@@ -55,6 +55,9 @@ if [ $# -gt 0 ] && [ "${1#-}" = "$1" ]; then
     exec "$@"
 fi
 
-# Launch Uvicorn ASGI Server with hot-reload enabled for development
+# Use hot reload only for local development.
 echo "Starting Uvicorn ASGI server on port 8000..."
-exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload "$@"
+if [ "${ENVIRONMENT:-}" = "development" ]; then
+    set -- --reload "$@"
+fi
+exec uvicorn app.main:app --host 0.0.0.0 --port 8000 "$@"
