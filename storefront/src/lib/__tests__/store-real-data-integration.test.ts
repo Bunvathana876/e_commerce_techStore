@@ -383,9 +383,13 @@ test("Storefront Real Backend Integration & Fake Data Removal Suite", async (t) 
     assert.ok(resolvedUpload.endsWith("/uploads/custom-gear.png"));
 
     // Runtime onError handler replaces broken src with NEUTRAL_PRODUCT_PLACEHOLDER
-    const fakeImgElement = { src: "https://broken.example.com/404.png" };
+    const fakeImgElement = {
+      src: "https://broken.example.com/404.png",
+      srcset: "https://broken.example.com/404.png 640w",
+    };
     applyProductImageFallback({ currentTarget: fakeImgElement as any });
     assert.equal(fakeImgElement.src, NEUTRAL_PRODUCT_PLACEHOLDER);
+    assert.equal(fakeImgElement.srcset, "");
   });
 
   await t.test("11. Cart and checkout reject invalid, inactive, or out-of-stock products", async () => {
