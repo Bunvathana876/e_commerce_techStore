@@ -10,6 +10,7 @@ const socket = new WebSocket(tab.webSocketDebuggerUrl);
 const pending = new Map();
 const requests = new Map();
 let nextId = 0;
+let started = 0;
 let loadDone;
 let loaded = new Promise((resolve) => { loadDone = resolve; });
 socket.onmessage = ({ data }) => {
@@ -23,12 +24,16 @@ socket.onmessage = ({ data }) => {
   }
   if (message.method === "Page.loadEventFired") loadDone();
   if (message.method === "Network.requestWillBeSent") {
-    requests.set(message.params.requestId, { url: message.params.request.url, type: message.params.type, bytes: 0 });
+    requests.set(message.params.requestId, {
+      url: message.params.request.url, type: message.params.type, bytes: 0,
+      startMs: Date.now() - started,
+    });
   }
   if (message.method === "Network.responseReceived") {
     const request = requests.get(message.params.requestId);
     if (request) {
       request.status = message.params.response.status;
+      request.responseMs = Date.now() - started;
       request.cache = message.params.response.fromDiskCache || message.params.response.fromPrefetchCache || false;
     }
   }
@@ -75,7 +80,7 @@ await send("Page.addScriptToEvaluateOnNewDocument", { source: `
   }).observe(document, { childList: true, subtree: true });
 ` });
 
-const started = Date.now();
+started = Date.now();
 await send("Page.navigate", { url });
 await Promise.race([loaded, new Promise((resolve) => setTimeout(resolve, 20000))]);
 await new Promise((resolve) => setTimeout(resolve, 8000));
@@ -100,7 +105,7 @@ console.log(JSON.stringify({ url, width: Number(width), cache, wallMs: Date.now(
   byType: Object.fromEntries(Object.entries(byType).map(([type, items]) => [type, { count: items.length, bytes: items.reduce((sum, item) => sum + item.bytes, 0) }])),
   largestImages: (byType.Image || []).toSorted((a, b) => b.bytes - a.bytes).slice(0, 5).map(({ url, bytes }) => ({ url, bytes })),
   imageRequests: (byType.Image || []).map(({ url, bytes, status }) => ({ url, bytes, status })),
-  fetches: (byType.Fetch || []).map(({ url, status, bytes }) => ({ url, status, bytes })),
+  fetches: (byType.Fetch || []).map(({ url, status, bytes, startMs, responseMs }) => ({ url, status, bytes, startMs, responseMs })),
   failed: resources.filter((request) => request.status >= 400).map(({ url, status }) => ({ url, status })),
 }));
 await send("Page.close");

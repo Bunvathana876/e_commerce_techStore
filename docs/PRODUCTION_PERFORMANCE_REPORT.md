@@ -64,6 +64,19 @@ Post-release traces used the same browser script, machine, viewports, and cold-c
 
 Five sequential post-release `curl` requests to `/api/products?limit=40` took 0.841, 0.904, 0.868, 0.839, and 1.193 s (median 0.868 s, maximum 1.193 s). Five category requests took 0.882, 0.721, 0.871, 0.893, and 0.812 s (median 0.871 s). Five health requests took 0.283, 0.261, 0.707, 0.281, and 0.262 s (median 0.281 s). Different sample sizes and uncontrolled network conditions limit before/after attribution. The common catalog request still misses the 500 ms p95 goal from this client.
 
+Further production read-only probes used five sequential requests per endpoint from the same Mac and network. The nearest-rank p95 equals the maximum at this sample size; timings include DNS, TLS, network, application, and database work. No order or checkout writes were sent to production.
+
+| Endpoint | HTTP status | Median total | p95 / maximum | Response size |
+| --- | ---: | ---: | ---: | ---: |
+| `/api/products/28` | 200 | 0.896 s | 1.391 s | 812 B |
+| `/api/products/search?q=keyboard` | 200 | 0.734 s | 1.267 s | 1,737 B |
+| `/api/products?category_id=1&limit=20` | 200 | 0.734 s | 0.783 s | 4,549 B |
+| `/api/categories?active_only=true` | 200 | 0.736 s | 0.842 s | 1,778 B |
+| `/api/cart` without credentials | 401 | 0.293 s | 0.373 s | 44 B |
+| `/api/orders` without credentials | 401 | 0.271 s | 0.286 s | 44 B |
+
+Two additional live homepage traces recorded the first catalog request at 2.189 s and 1.003 s after navigation; its response arrived at 3.167 s and 1.845 s. Real products appeared at 3.189 s and 1.864 s. Thus the client-side request does not begin until after hydration; the catalog network/request interval adds another 0.84–0.98 s in these runs. A server-rendering trial against the same backend on local ports 3005 and 3006 yielded worse results under two samples each: current client page products visible at 0.980 and 1.264 s with FCP 0.060 and 0.080 s; uncached server-rendered page products visible at 1.784 and 1.466 s with FCP 1.860 and 1.520 s. The local browser had web security disabled solely to allow the cross-origin production API in this experiment, so these values are directional and are not production benchmarks. The server-rendered trial was not committed because it moved the API wait onto HTML and regressed first paint locally.
+
 Network waterfall findings: the Logitech hero PNG transferred 3,536,102 B, about three quarters of mobile page transfer. A layout shift of 0.157 arose when product text expanded the hero and moved the image and following section. The management logo transferred about 2.61 MB at a rendered size of 28–36 px. One warm desktop storefront trace had 18 Fetch requests: two catalog calls and 16 Next navigation/prefetch responses, some repeated. Product and category calls were parallel; their response data appeared only after hydration. The storefront also requested `/favicon.ico`, which returned 404. These are diagnostic observations, not proof that each prefetch caused a user-visible delay.
 
 Both live Next.js HTML responses returned `x-vercel-cache: HIT` and `cache-control: public, max-age=0, must-revalidate` in a later header probe. The public catalog API response supplied no `Cache-Control` header. Public catalog freshness and invalidation were not changed because product, price, stock, and visibility mutations would need coordinated invalidation; checkout still reads authoritative server data.
