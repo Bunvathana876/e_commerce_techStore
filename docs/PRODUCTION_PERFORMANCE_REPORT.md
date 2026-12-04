@@ -88,7 +88,7 @@ Storefront after the product-card change: 100 tests passed, ESLint passed, Next 
 
 ## GitHub and preview verification
 
-The first three performance commits were merged to `main` in [pull request #1](https://github.com/Bunvathana876/e_commerce_techStore/pull/1) at 05:35 UTC on December 4, outside this session. The subsequent entrypoint fix `ecfc72a`, product-card fix, and this report are prepared for separate review. Only task files are staged; unrelated working-tree changes remain local. GitHub returned no Actions workflow runs for the earlier pushed commits; the local `.github/workflows/ci.yml` is untracked and deliberately excluded.
+The first three performance commits were merged to `main` in [pull request #1](https://github.com/Bunvathana876/e_commerce_techStore/pull/1) at 05:35 UTC on December 4, outside this session. The subsequent entrypoint fix `ecfc72a`, product-card fix, and this report are in [draft pull request #2](https://github.com/Bunvathana876/e_commerce_techStore/pull/2). Only task files were committed; unrelated working-tree changes remain local. GitHub returned no Actions workflow runs for the earlier pushed commits; the local `.github/workflows/ci.yml` is untracked and deliberately excluded.
 
 | Preview | Deployment | Verified commit | Build |
 | --- | --- | --- | --- |
@@ -115,7 +115,7 @@ The backend Free instance may sleep; [Render's paid 512 MB web instance starts a
 | 10 Production configuration/cost | PARTIAL | Hosting regions and Free limits verified; no setting changes authorized |
 | 11 Targets | PARTIAL | CLS live target met in three samples; inconsistent LCP and no INP evidence |
 | 12 Regression testing | PARTIAL | Authenticated browser workflows and PostgreSQL migration/concurrency not rerun |
-| 13 GitHub delivery | PARTIAL | PR #1 merged externally; later fixes require new PR and review |
+| 13 GitHub delivery | PARTIAL | PR #1 merged externally; later fixes are in draft PR #2 awaiting review |
 | 14 Preview/release | PARTIAL | First release verified live; later fixes unshipped, protected preview runtime unavailable |
 | 15 Final report | PARTIAL | Initial live after measurements captured; unshipped fixes require follow-up verification |
 
