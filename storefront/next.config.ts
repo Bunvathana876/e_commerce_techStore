@@ -146,6 +146,11 @@ const nextConfig: NextConfig = {
         hostname: "ui-avatars.com",
         pathname: "/**",
       },
+      {
+        protocol: "https",
+        hostname: "resource.logitech.com",
+        pathname: "/content/dam/logitech/**",
+      },
       ...(apiRemotePattern ? [apiRemotePattern] : []),
       ...cloudMediaRemotePatterns,
     ],

@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowLeft, ArrowRight, ImageOff } from "lucide-react";
 import type { ApiProduct } from "@/lib/api";
-import { selectHeroProductsWithImages } from "@/lib/hero-images";
+import { canOptimizeHeroImage, selectHeroCandidates } from "@/lib/hero-images";
 import { getEffectivePrice, resolveProductImage } from "@/lib/store-catalog";
 
 interface PromoHeroProps {
@@ -14,30 +15,22 @@ interface PromoHeroProps {
 
 export default function PromoHero({ products, isLoading }: PromoHeroProps) {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [imageSelection, setImageSelection] = useState<{
+  const [failedImages, setFailedImages] = useState<{
     source: ApiProduct[];
-    products: ApiProduct[];
-    failedIds: Set<number>;
+    ids: Set<number>;
   } | null>(null);
-  const hasCheckedImages = imageSelection?.source === products;
-  const usableProducts = hasCheckedImages
-    ? imageSelection.products.filter((item) => !imageSelection.failedIds.has(item.id))
-    : [];
-  const featured = hasCheckedImages && usableProducts.length === 0
-    ? products.slice(0, 4)
-    : usableProducts;
+  const failedIds = failedImages?.source === products ? failedImages.ids : new Set<number>();
+  const featured = selectHeroCandidates(products, failedIds);
   const product = featured[activeIndex] ?? featured[0] ?? products[0] ?? null;
-  const hasUsableImage = usableProducts.some((item) => item.id === product?.id);
+  const hasUsableImage = featured.some((item) => item.id === product?.id);
+  const imageUrl = product ? resolveProductImage(product) : "";
+  const onImageError = () => setFailedImages((current) => ({
+    source: products,
+    ids: new Set(current?.source === products ? current.ids : []).add(product!.id),
+  }));
 
   useEffect(() => {
-    let cancelled = false;
-    void selectHeroProductsWithImages(products).then((usableProducts) => {
-      if (!cancelled) {
-        setImageSelection({ source: products, products: usableProducts, failedIds: new Set() });
-        setActiveIndex(0);
-      }
-    });
-    return () => { cancelled = true; };
+    setActiveIndex(0);
   }, [products]);
 
   useEffect(() => {
@@ -51,7 +44,7 @@ export default function PromoHero({ products, isLoading }: PromoHeroProps) {
   return (
     <section aria-labelledby="hero-title" className="bp-container pt-5 sm:pt-8">
       <div className="grid min-h-[580px] overflow-hidden rounded-3xl border border-blue-100/80 bg-gradient-to-br from-white via-blue-50/20 to-indigo-50/30 shadow-xl shadow-blue-900/5 md:min-h-[640px] md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
-        <div className="flex flex-col justify-between border-b border-blue-100/50 px-6 pb-7 pt-9 sm:px-10 sm:pb-10 sm:pt-12 md:border-b-0 md:border-r lg:px-16 lg:py-16">
+        <div className="flex min-h-[660px] flex-col justify-between border-b border-blue-100/50 px-6 pb-7 pt-9 sm:px-10 sm:pb-10 sm:pt-12 md:min-h-0 md:border-b-0 md:border-r lg:px-16 lg:py-16">
           <div>
             <p className="bp-pill-blue">Blue Panda / Selected Technology</p>
             {isLoading ? (
@@ -93,17 +86,26 @@ export default function PromoHero({ products, isLoading }: PromoHeroProps) {
           <div className="pointer-events-none absolute -top-12 -right-12 h-64 w-64 rounded-full bg-blue-400/25 blur-3xl" aria-hidden="true" />
           <div className="pointer-events-none absolute -bottom-12 -left-12 h-64 w-64 rounded-full bg-cyan-400/25 blur-3xl" aria-hidden="true" />
           <div className="pointer-events-none absolute inset-x-8 bottom-6 h-28 rounded-full bg-indigo-500/15 blur-2xl" aria-hidden="true" />
-          {isLoading || (product && !hasCheckedImages) ? (
+          {isLoading ? (
             <div className="absolute inset-8 animate-pulse bg-line/60 sm:inset-10" aria-label="Loading product photography" role="status" />
+          ) : product && hasUsableImage && canOptimizeHeroImage(imageUrl) ? (
+            <Image
+              key={product.id}
+              src={imageUrl}
+              alt={product.name}
+              onError={onImageError}
+              fill
+              sizes="(max-width: 767px) 100vw, 52vw"
+              loading="eager"
+              fetchPriority="high"
+              className="object-contain p-7 sm:p-10 lg:p-12"
+            />
           ) : product && hasUsableImage ? (
             <img
               key={product.id}
-              src={resolveProductImage(product)}
+              src={imageUrl}
               alt={product.name}
-              onError={() => setImageSelection((current) => {
-                if (!current || current.source !== products) return current;
-                return { ...current, failedIds: new Set(current.failedIds).add(product.id) };
-              })}
+              onError={onImageError}
               fetchPriority="high"
               width={900}
               height={900}

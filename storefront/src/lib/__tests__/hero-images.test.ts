@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ApiProduct } from "../api";
-import { probeProductImage, selectHeroProductsWithImages } from "../hero-images";
+import { canOptimizeHeroImage, selectHeroCandidates } from "../hero-images";
 
 function product(id: number, imageUrl: string | null): ApiProduct {
   return {
@@ -16,76 +16,18 @@ function product(id: number, imageUrl: string | null): ApiProduct {
   };
 }
 
-test("hero chooses real products with usable images after missing and broken URLs", async () => {
+test("hero renders candidates without preloading other images and advances past failures", () => {
   const products = [
     product(1, null),
-    product(2, "assets/images/products/missing.png"),
-    product(3, "/uploads/products/portrait.png"),
-    product(4, "/uploads/products/landscape.png"),
+    product(2, "/uploads/first.png"),
+    product(3, "/uploads/second.png"),
+    { ...product(4, "/uploads/inactive.png"), is_active: false },
   ];
-  const checked: string[] = [];
-  const selected = await selectHeroProductsWithImages(products, async (url) => {
-    checked.push(url);
-    return !url.endsWith("missing.png");
-  });
-
-  assert.deepEqual(selected.map((item) => item.id), [3, 4]);
-  assert.equal(checked.length, 3);
-  assert.ok(checked.some((url) => url.endsWith("/uploads/products/portrait.png")));
+  assert.deepEqual(selectHeroCandidates(products).map((item) => item.id), [2, 3]);
+  assert.deepEqual(selectHeroCandidates(products, new Set([2])).map((item) => item.id), [3]);
 });
 
-test("hero keeps the backend order and stops after four valid photographs", async () => {
-  const products = Array.from({ length: 8 }, (_, index) => product(index + 1, `/uploads/${index + 1}.png`));
-  const checked: string[] = [];
-  const selected = await selectHeroProductsWithImages(products, async (url) => {
-    checked.push(url);
-    return true;
-  });
-
-  assert.deepEqual(selected.map((item) => item.id), [1, 2, 3, 4]);
-  assert.equal(checked.length, 4);
-});
-
-test("hero returns no photo when every eligible image is unavailable", async () => {
-  const products = [
-    product(1, null),
-    product(2, "/uploads/broken.png"),
-    { ...product(3, "/uploads/inactive.png"), is_active: false },
-    { ...product(4, "/uploads/sold-out.png"), stock: 0 },
-  ];
-  const selected = await selectHeroProductsWithImages(products, async () => false);
-  assert.deepEqual(selected, []);
-});
-
-test("image probe accepts portrait and landscape photos and rejects broken images", async () => {
-  const originalImage = globalThis.Image;
-  class TestImage {
-    naturalWidth = 0;
-    naturalHeight = 0;
-    onload: (() => void) | null = null;
-    onerror: (() => void) | null = null;
-
-    set src(url: string) {
-      queueMicrotask(() => {
-        const dimensions = url.includes("portrait")
-          ? [400, 800]
-          : url.includes("landscape")
-            ? [1200, 600]
-            : [0, 0];
-        [this.naturalWidth, this.naturalHeight] = dimensions;
-        if (url.includes("broken")) this.onerror?.();
-        else this.onload?.();
-      });
-    }
-  }
-
-  globalThis.Image = TestImage as unknown as typeof Image;
-  try {
-    assert.equal(await probeProductImage("portrait.png"), true);
-    assert.equal(await probeProductImage("landscape.png"), true);
-    assert.equal(await probeProductImage("empty.png"), false);
-    assert.equal(await probeProductImage("broken.png"), false);
-  } finally {
-    globalThis.Image = originalImage;
-  }
+test("hero optimizes only configured remote images", () => {
+  assert.equal(canOptimizeHeroImage("https://resource.logitech.com/content/dam/logitech/photo.png"), true);
+  assert.equal(canOptimizeHeroImage("https://other.example/photo.png"), false);
 });
