@@ -1147,9 +1147,19 @@ export const settingsApi = {
 // ==========================================
 // Dashboard Statistics API
 // ==========================================
+let overviewRequest: Promise<ApiResponse<DashboardStats>> | null = null;
+let overviewEpoch = -1;
+
 export const statsApi = {
-  getOverview: async (): Promise<ApiResponse<DashboardStats>> => {
-    return request<ApiResponse<DashboardStats>>("/stats/overview");
+  getOverview: (): Promise<ApiResponse<DashboardStats>> => {
+    const epoch = getSessionEpoch();
+    if (overviewRequest && overviewEpoch === epoch) return overviewRequest;
+    overviewEpoch = epoch;
+    const pending = request<ApiResponse<DashboardStats>>("/stats/overview").finally(() => {
+      if (overviewRequest === pending) overviewRequest = null;
+    });
+    overviewRequest = pending;
+    return pending;
   },
 };
 
