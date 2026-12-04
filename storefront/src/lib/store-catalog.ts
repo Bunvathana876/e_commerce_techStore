@@ -47,6 +47,7 @@ export function applyProductImageFallback(event: {
   currentTarget: HTMLImageElement;
 }): void {
   if (event.currentTarget.src !== NEUTRAL_PRODUCT_PLACEHOLDER) {
+    event.currentTarget.srcset = "";
     event.currentTarget.src = NEUTRAL_PRODUCT_PLACEHOLDER;
   }
 }
