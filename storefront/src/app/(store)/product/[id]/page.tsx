@@ -1,7 +1,8 @@
 "use client";
 
-import { use, useCallback, useEffect, useMemo, useState } from "react";
+import { use, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
@@ -18,15 +19,16 @@ import {
   Truck,
 } from "lucide-react";
 import {
+  productsApi,
   reviewsApi,
   type ApiProduct,
   type ApiReview,
 } from "@/lib/api";
 import { isLoggedIn } from "@/lib/auth";
+import { canOptimizeHeroImage } from "@/lib/hero-images";
 import {
   applyProductImageFallback,
   fetchStoreProductById,
-  fetchStoreProducts,
   fetchStoreReviews,
   getDiscountPercent,
   getEffectivePrice,
@@ -57,9 +59,10 @@ export default function ProductDetailPage({
   const wishlist = useShopStore((s) => s.wishlist);
 
   const [product, setProduct] = useState<ApiProduct | null>(null);
-  const [allProducts, setAllProducts] = useState<ApiProduct[]>([]);
+  const [relatedProducts, setRelatedProducts] = useState<ApiProduct[]>([]);
   const [reviews, setReviews] = useState<ApiReview[]>([]);
   const [loading, setLoading] = useState(true);
+  const [reviewsLoading, setReviewsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [reviewsError, setReviewsError] = useState<string | null>(null);
 
@@ -71,65 +74,94 @@ export default function ProductDetailPage({
   const [reviewComment, setReviewComment] = useState("");
   const [submittingReview, setSubmittingReview] = useState(false);
 
+  const loadReviews = useCallback(() => {
+    if (!Number.isInteger(numericId) || numericId <= 0) {
+      setReviews([]);
+      setReviewsLoading(false);
+      return () => {};
+    }
+    let active = true;
+    setReviewsLoading(true);
+    setReviewsError(null);
+    fetchStoreReviews(numericId).then((revRes) => {
+      if (!active) return;
+      setReviews(revRes);
+      if (!revRes.isLiveBackend) {
+        setReviewsError("We couldn't load customer reviews right now. Please try again.");
+      }
+      setReviewsLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [numericId]);
+
   const loadProductDetails = useCallback(() => {
     setLoading(true);
     setLoadError(null);
-    setReviewsError(null);
+    setRelatedProducts([]);
 
     if (!Number.isInteger(numericId) || numericId <= 0) {
       setProduct(null);
-      setAllProducts([]);
       setReviews([]);
       setLoading(false);
+      setReviewsLoading(false);
       return () => {};
     }
 
     let active = true;
-    Promise.all([
-      fetchStoreProductById(numericId),
-      fetchStoreProducts(),
-      fetchStoreReviews(numericId),
-    ]).then(([prodRes, listRes, revRes]) => {
+    const cancelReviews = loadReviews();
+
+    fetchStoreProductById(numericId).then(async (prodRes) => {
       if (!active) return;
       if (prodRes.product) {
         setProduct(prodRes.product);
         recordRecentlyViewed(prodRes.product);
+        setLoading(false);
+
+        // Load related products independently without blocking the main product buy box.
+        try {
+          const catRes = await productsApi.list({
+            category_id: prodRes.product.category_id,
+            limit: 5,
+          });
+          if (!active) return;
+          const sameCategory = (catRes.data?.items || []).filter(
+            (item) => item.is_active !== false && item.id !== prodRes.product!.id
+          );
+          if (sameCategory.length >= 4) {
+            setRelatedProducts(sameCategory.slice(0, 4));
+          } else {
+            const topRes = await productsApi.list({ limit: 5 });
+            if (!active) return;
+            const seen = new Set([prodRes.product.id, ...sameCategory.map((item) => item.id)]);
+            const extras = (topRes.data?.items || []).filter(
+              (item) => item.is_active !== false && !seen.has(item.id)
+            );
+            setRelatedProducts([...sameCategory, ...extras].slice(0, 4));
+          }
+        } catch {
+          if (active) setRelatedProducts([]);
+        }
       } else {
         setProduct(null);
         if (!prodRes.isLiveBackend && !prodRes.notFound) {
           setLoadError("We couldn't load this product right now. Please try again.");
         }
+        setLoading(false);
       }
-      setAllProducts(listRes.products);
-      setReviews(revRes);
-      if (!revRes.isLiveBackend) {
-        setReviewsError("We couldn't load customer reviews right now. Please try again.");
-      }
-      setLoading(false);
     });
+
     return () => {
       active = false;
+      cancelReviews();
     };
-  }, [numericId, recordRecentlyViewed]);
+  }, [numericId, loadReviews, recordRecentlyViewed]);
 
   useEffect(() => {
     const cleanup = loadProductDetails();
     return cleanup;
   }, [loadProductDetails]);
-
-  // Phase 7: Related products logic
-  const relatedProducts = useMemo(() => {
-    if (!product) return [];
-    // Prioritize products from same category, exclude current product
-    const sameCategory = allProducts.filter(
-      (p) => p.category_id === product.category_id && p.id !== product.id
-    );
-    // If not enough, pick other top items
-    const others = allProducts.filter(
-      (p) => p.category_id !== product.category_id && p.id !== product.id
-    );
-    return [...sameCategory, ...others].slice(0, 4);
-  }, [product, allProducts]);
 
   if (loading && !product) {
     return (
@@ -190,6 +222,7 @@ export default function ProductDetailPage({
   const rating = Number(product.rating) || 0;
   const outOfStock = product.stock <= 0;
   const lowStock = product.stock > 0 && product.stock <= 10;
+  const imageUrl = resolveProductImage(product);
 
   const handleBuyNow = async () => {
     if (outOfStock) return;
@@ -318,13 +351,16 @@ export default function ProductDetailPage({
                 aria-label={isZoomed ? "Zoom out of product image" : "Zoom into product image"}
                 className={`block aspect-square w-full ${isZoomed ? "cursor-zoom-out" : "cursor-zoom-in"}`}
               >
-                <img
-                  src={resolveProductImage(product)}
+                <Image
+                  src={imageUrl}
                   alt={product.name}
                   onError={applyProductImageFallback}
+                  unoptimized={!canOptimizeHeroImage(imageUrl)}
+                  loading="eager"
                   fetchPriority="high"
                   width={900}
                   height={900}
+                  sizes="(max-width: 1023px) 100vw, 48vw"
                   className={`h-full w-full object-contain p-8 transition-transform duration-500 ease-out sm:p-12 ${
                     isZoomed ? "scale-[1.6]" : "scale-100"
                   } ${outOfStock ? "opacity-60" : ""}`}
@@ -607,14 +643,19 @@ export default function ProductDetailPage({
 
           {/* Review list */}
           <div className="lg:col-span-8">
-            {reviewsError && reviews.length === 0 ? (
+            {reviewsLoading ? (
+              <div aria-busy="true" aria-label="Loading reviews" className="space-y-4 border-y border-line py-6 animate-pulse">
+                <div className="h-4 w-32 rounded bg-surface-subtle" />
+                <div className="h-16 w-full rounded-xl bg-surface-subtle" />
+              </div>
+            ) : reviewsError && reviews.length === 0 ? (
               <div role="alert" className="rounded-3xl border border-rose-200 bg-rose-50/40 p-8 text-center">
                 <p className="text-base font-semibold text-ink">Reviews didn&apos;t load</p>
                 <p className="mt-1 text-sm text-muted">{reviewsError}</p>
                 <PrimaryButton
                   type="button"
                   variant="secondary"
-                  onClick={loadProductDetails}
+                  onClick={loadReviews}
                   className="mt-5"
                 >
                   <RefreshCw size={16} aria-hidden="true" /> Try again

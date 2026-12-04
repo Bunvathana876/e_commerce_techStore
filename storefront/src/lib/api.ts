@@ -311,8 +311,11 @@ export const authApi = {
 // ==========================================
 // Product APIs
 // ==========================================
+const inflightProductLists = new Map<string, Promise<ApiResponse<ApiProductPagination>>>();
+let inflightProductEpoch = -1;
+
 export const productsApi = {
-  list: async (params?: {
+  list: (params?: {
     category_id?: number;
     search?: string;
     min_price?: number;
@@ -331,7 +334,22 @@ export const productsApi = {
     if (params?.limit) query.append("limit", params.limit.toString());
 
     const queryString = query.toString() ? `?${query.toString()}` : "";
-    return request<ApiResponse<ApiProductPagination>>(`/products${queryString}`);
+    const endpoint = `/products${queryString}`;
+    const epoch = getSessionEpoch();
+    if (inflightProductEpoch !== epoch) {
+      inflightProductLists.clear();
+      inflightProductEpoch = epoch;
+    }
+    const existing = inflightProductLists.get(endpoint);
+    if (existing) return existing;
+
+    const pending = request<ApiResponse<ApiProductPagination>>(endpoint).finally(() => {
+      if (inflightProductLists.get(endpoint) === pending) {
+        inflightProductLists.delete(endpoint);
+      }
+    });
+    inflightProductLists.set(endpoint, pending);
+    return pending;
   },
 
   get: async (id: number): Promise<ApiResponse<ApiProduct>> => {
@@ -386,10 +404,27 @@ export const productsApi = {
 // ==========================================
 // Category APIs
 // ==========================================
+const inflightCategoryLists = new Map<string, Promise<ApiResponse<ApiCategory[]>>>();
+let inflightCategoryEpoch = -1;
+
 export const categoriesApi = {
-  list: async (active_only?: boolean): Promise<ApiResponse<ApiCategory[]>> => {
+  list: (active_only?: boolean): Promise<ApiResponse<ApiCategory[]>> => {
     const url = active_only !== undefined ? `/categories?active_only=${active_only}` : "/categories";
-    return request<ApiResponse<ApiCategory[]>>(url);
+    const epoch = getSessionEpoch();
+    if (inflightCategoryEpoch !== epoch) {
+      inflightCategoryLists.clear();
+      inflightCategoryEpoch = epoch;
+    }
+    const existing = inflightCategoryLists.get(url);
+    if (existing) return existing;
+
+    const pending = request<ApiResponse<ApiCategory[]>>(url).finally(() => {
+      if (inflightCategoryLists.get(url) === pending) {
+        inflightCategoryLists.delete(url);
+      }
+    });
+    inflightCategoryLists.set(url, pending);
+    return pending;
   },
 
   get: async (id: number): Promise<ApiResponse<ApiCategory>> => {
