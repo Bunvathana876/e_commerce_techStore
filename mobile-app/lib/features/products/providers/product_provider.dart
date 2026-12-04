@@ -447,7 +447,6 @@ class ProductProvider extends ChangeNotifier {
 
   int get displayedCount => _displayedCount;
   int get pageSize => _pageSize;
-  bool get isLoadingMore => _isLoadingMore;
 
   // Filter products by selected category and search query
   List<ProductModel> get filteredProducts {
@@ -486,10 +485,8 @@ class ProductProvider extends ChangeNotifier {
   Future<void> loadMore() async {
     if (_isLoadingMore || !hasMore) return;
     _isLoadingMore = true;
-    notifyListeners();
-
-    // Small delay to simulate network latency for smoother UX
-    await Future.delayed(const Duration(milliseconds: 600));
+    // Finish the scroll notification before updating widgets.
+    await Future<void>.delayed(Duration.zero);
 
     _displayedCount = (_displayedCount + _pageSize).clamp(
       0,
