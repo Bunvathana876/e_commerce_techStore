@@ -16,7 +16,6 @@ void main() {
         expect(provider.filteredProducts.length, greaterThan(6));
         expect(provider.displayedProducts.length, equals(6));
         expect(provider.hasMore, isTrue);
-        expect(provider.isLoadingMore, isFalse);
       },
     );
 
@@ -25,11 +24,11 @@ void main() {
       expect(provider.displayedProducts.length, equals(6));
 
       final future = provider.loadMore();
-      expect(provider.isLoadingMore, isTrue);
+      final duplicate = provider.loadMore();
+      expect(provider.displayedProducts.length, equals(6));
 
-      await future;
+      await Future.wait([future, duplicate]);
 
-      expect(provider.isLoadingMore, isFalse);
       expect(provider.displayedProducts.length, equals(12));
     });
 
@@ -90,9 +89,7 @@ void main() {
         await tester.drag(find.byType(CustomScrollView), const Offset(0, -800));
         await tester.pump();
 
-        // Advance past simulated loadMore delay
-        await tester.pump(const Duration(milliseconds: 700));
-        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 1));
 
         // Verify that more items were lazily loaded
         expect(productProvider.displayedProducts.length, greaterThan(6));
