@@ -53,7 +53,7 @@ def catalog():
         db.commit()
 
 
-def test_product_page_uses_two_queries(catalog):
+def test_product_page_uses_one_query(catalog):
     with SessionLocal() as db, counted_selects() as queries:
         result = ProductService.get_products(db, limit=100)
         assert result.total == 14
@@ -61,7 +61,15 @@ def test_product_page_uses_two_queries(catalog):
         assert all(product.is_active for product in result.items)
         assert next(p for p in result.items if p.id == 22).seller is None
         assert next(p for p in result.items if p.id == 10).seller.name == "Seller 10"
-        assert len(queries) == 2
+        assert len(queries) == 1
+
+
+def test_empty_product_page_preserves_total(catalog):
+    with SessionLocal() as db:
+        result = ProductService.get_products(db, page=99, limit=10)
+        assert result.items == []
+        assert result.total == 14
+        assert result.total_pages == 2
 
 
 def test_product_detail_uses_one_query(catalog):

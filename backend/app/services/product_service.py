@@ -146,17 +146,20 @@ class ProductService:
             # Default newest
             query = query.order_by(Product.created_at.desc())
 
-        # Total count query
-        count_query = select(func.count()).select_from(query.order_by(None).subquery())
-        total = db.scalar(count_query) or 0
-
-        # Pagination offset and limit
+        # Count matching products in the page query to avoid a second database round trip.
         offset = (page - 1) * limit
-        items = list(db.scalars(query.offset(offset).limit(limit)).all())
+        rows = db.execute(
+            query.add_columns(func.count().over()).offset(offset).limit(limit)
+        ).all()
+        if rows:
+            total = rows[0][1]
+        else:
+            count_query = select(func.count()).select_from(query.order_by(None).subquery())
+            total = db.scalar(count_query) or 0
         total_pages = math.ceil(total / limit) if total > 0 else 1
 
         return ProductPaginationResponse(
-            items=[ProductResponse.model_validate(p) for p in items],
+            items=[ProductResponse.model_validate(product) for product, _ in rows],
             total=total,
             page=page,
             limit=limit,
