@@ -54,8 +54,6 @@ void main() {
       await tester.drag(find.byType(CustomScrollView), const Offset(0, -800));
       await tester.pump();
 
-      // Advance past simulated loadMore delay
-      await tester.pump(const Duration(milliseconds: 600));
       await tester.pumpAndSettle();
 
       // The 8th product is now loaded in the below-the-fold batch

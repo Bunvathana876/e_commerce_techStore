@@ -117,8 +117,7 @@ class _HomeScreenState extends State<HomeScreen>
                 if (scrollInfo.metrics.axis == Axis.vertical &&
                     scrollInfo.metrics.pixels >=
                         scrollInfo.metrics.maxScrollExtent - 350) {
-                  if (productProvider.hasMore &&
-                      !productProvider.isLoadingMore) {
+                  if (productProvider.hasMore) {
                     productProvider.loadMore();
                   }
                 }
@@ -288,40 +287,8 @@ class _HomeScreenState extends State<HomeScreen>
                         ),
                     ],
 
-                    // Infinite scroll loading spinner or end-of-list marker
-                    if (productProvider.isLoadingMore)
-                      SliverToBoxAdapter(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 20),
-                          child: Center(
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const SizedBox(
-                                  width: 18,
-                                  height: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2.2,
-                                    color: Color(0xFF2563EB),
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Text(
-                                  'Loading more items...',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                    color: isDark
-                                        ? Colors.grey.shade400
-                                        : Colors.grey.shade600,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      )
-                    else if (!productProvider.hasMore &&
+                    // End-of-list marker
+                    if (!productProvider.hasMore &&
                         displayedProducts.length >= 6)
                       SliverToBoxAdapter(
                         child: Padding(
