@@ -1,8 +1,9 @@
 // Read-only Chrome DevTools measurement against an already running browser.
-const [url, width = "1440", cache = "cold"] = process.argv.slice(2);
+const [url, width = "1440", cache = "cold", interaction = ""] = process.argv.slice(2);
 if (!url?.startsWith("https://") && !url?.startsWith("http://localhost:")) {
-  throw new Error("Usage: node scripts/measure-production.mjs https://site 1440 cold|warm");
+  throw new Error("Usage: node scripts/measure-production.mjs https://site 1440 cold|warm [search]");
 }
+if (interaction && interaction !== "search") throw new Error("Supported interaction: search");
 
 const tab = await (await fetch("http://127.0.0.1:9223/json/new?about:blank", { method: "PUT" })).json();
 
@@ -58,7 +59,13 @@ await send("Emulation.setDeviceMetricsOverride", {
   mobile: Number(width) < 600,
 });
 await send("Page.addScriptToEvaluateOnNewDocument", { source: `
-  window.__bpPerf = { lcp: 0, cls: 0, productTime: 0, shifts: [], lcpElement: "" };
+  window.__bpPerf = { lcp: 0, cls: 0, productTime: 0, shifts: [], lcpElement: "", events: [] };
+  if (${interaction === "search"}) new PerformanceObserver(list => {
+    for (const entry of list.getEntries()) if (entry.interactionId) {
+      window.__bpPerf.events.push({ name: entry.name, duration: entry.duration,
+        interactionId: entry.interactionId });
+    }
+  }).observe({ type: "event", buffered: true, durationThreshold: 16 });
   new PerformanceObserver(list => {
     const entry = list.getEntries().at(-1);
     if (entry) {
@@ -108,5 +115,40 @@ console.log(JSON.stringify({ url, width: Number(width), cache, wallMs: Date.now(
   fetches: (byType.Fetch || []).map(({ url, status, bytes, startMs, responseMs }) => ({ url, status, bytes, startMs, responseMs })),
   failed: resources.filter((request) => request.status >= 400).map(({ url, status }) => ({ url, status })),
 }));
+if (interaction === "search") {
+  const target = await send("Runtime.evaluate", {
+    expression: `(() => {
+      const button = document.querySelector('button[aria-label="Search products"]');
+      const product = document.querySelector('article a[href^="/product/"]');
+      if (!button || !product) return null;
+      const rect = button.getBoundingClientRect();
+      return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    })()`,
+    returnByValue: true,
+  });
+  if (!target.result.value) {
+    await send("Page.close");
+    socket.close();
+    throw new Error("Search button or live products are unavailable.");
+  }
+  const { x, y } = target.result.value;
+  await send("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "left", clickCount: 1 });
+  await send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", clickCount: 1 });
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  const observed = await send("Runtime.evaluate", {
+    expression: `JSON.stringify({ dialogOpen: Boolean(document.querySelector('dialog[open]')),
+      events: window.__bpPerf.events })`,
+    returnByValue: true,
+  });
+  const { dialogOpen, events } = JSON.parse(observed.result.value);
+  if (!dialogOpen) {
+    await send("Page.close");
+    socket.close();
+    throw new Error("Search dialog did not open.");
+  }
+  console.log(JSON.stringify({ interaction, thresholdMs: 16,
+    durationMs: events.length ? Math.max(...events.map((entry) => entry.duration)) : null,
+    events }));
+}
 await send("Page.close");
 socket.close();

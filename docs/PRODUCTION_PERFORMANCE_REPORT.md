@@ -58,7 +58,9 @@ A separate set of three sequential production `curl` requests captured network p
 | Management desktop, cold, n=1 | 1.020 s | 1.584 s | 0 | 25 | 2.83 MB |
 | Management mobile viewport, cold, n=1 | 0.284 s | 0.684 s | 0 | 24 | 2.83 MB |
 
-Two storefront mobile samples have median LCP 2.50 s and nearest-rank p95/max 2.68 s. The sample is too small for a meaningful population p95. Browser disk cache was reused only for the explicitly warm run. The browser observer did not capture INP, and the trace did not include a suitable long interaction; Lighthouse score and TBT were not measured. DNS/TCP/TLS phases were not individually recorded in the browser trace.
+Two storefront mobile samples have median LCP 2.50 s and nearest-rank p95/max 2.68 s. The sample is too small for a meaningful population p95. Browser disk cache was reused only for the explicitly warm run. The initial browser trace did not include a user interaction; Lighthouse score and TBT were not measured. DNS/TCP/TLS phases were not individually recorded in the browser trace.
+
+A later read-only interaction probe opened the live storefront Search dialog in five warm-cache, 390 × 900 headless Chrome runs after the page settled. `scripts/measure-production.mjs` now accepts a fourth argument, `search`, and asserts that live products were visible and the dialog opened. Chrome Event Timing reported maximum event durations of 16, below its 16 ms reporting threshold, 16, 16, and 16 ms (median at most 16 ms, maximum 16 ms). A separate exploratory set clicked as soon as products appeared and recorded 24, 16, 16, below 16, and 16 ms; that earlier-click maximum is retained rather than discarded. Both sets used one synthetic interaction on an unthrottled desktop host with a mobile viewport. They do not establish field INP, performance on a Cambodian phone, or responsiveness across checkout and management interactions.
 
 Post-release traces used the same browser script, machine, viewports, and cold-cache setting. The mobile LCP results were 4.988, 2.164, and 2.048 s (median 2.164 s); each had CLS 0.012 and 4.66–4.67 MB transfer. The first run is a genuine slow outlier, retained in the result. The mobile homepage still transferred the original Logitech image at 3.53 MB, while the hero's Next image response transferred 17 KB. One post-release desktop storefront run had FCP 0.380 s, LCP 2.272 s, CLS 0.009, 56 requests, and 4.70 MB transfer. One management desktop run had FCP 2.596 s, LCP 4.160 s, CLS 0, 25 requests, and 0.294 MB transfer. The management logo request was 74,460 B. Management LCP was slower in this single after sample; only its transfer saving is established.
 
@@ -142,7 +144,7 @@ The backend Free instance may sleep; [Render's paid 512 MB web instance starts a
 | 8 JavaScript/frontend | PARTIAL | Bundle transfer inspected; existing lazy overlays retained |
 | 9 Management | PARTIAL | Logo transfer reduced live; controlled dashboard gain in draft PR #4; authenticated production dashboard not profiled |
 | 10 Production configuration/cost | PARTIAL | Hosting regions and Free limits verified; no setting changes authorized |
-| 11 Targets | PARTIAL | CLS live target met in three samples; inconsistent LCP and no INP evidence |
+| 11 Targets | PARTIAL | CLS live target met in three samples; inconsistent LCP and no field INP evidence; one synthetic Search interaction sampled |
 | 12 Regression testing | PARTIAL | Disposable PostgreSQL migration/concurrency tests passed; authenticated browser workflows and representative query plans remain |
 | 13 GitHub delivery | PARTIAL | PR #1 merged externally; later fixes are in draft PRs #2–#5 awaiting review |
 | 14 Preview/release | PARTIAL | First release verified live; later fixes unshipped, protected preview runtime unavailable |
@@ -160,6 +162,7 @@ Start a disposable Chrome with remote debugging on port 9223, then run from the 
 ```bash
 rtk proxy node scripts/measure-production.mjs 'https://blue-panda-techstore.vercel.app/' 390 cold
 rtk proxy node scripts/measure-production.mjs 'https://blue-panda-techstore-admin.vercel.app/' 1440 cold
+rtk proxy node scripts/measure-production.mjs 'https://blue-panda-techstore.vercel.app/' 390 warm search
 ```
 
 The script opens a new tab for each run and clears its browser cache when `cold` is selected. Run sequentially and report every sample, including slow outliers.
