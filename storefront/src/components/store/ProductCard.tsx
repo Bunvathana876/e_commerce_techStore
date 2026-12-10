@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { Eye, Heart, Plus, Star } from "lucide-react";
 import type { ApiProduct } from "@/lib/api";
+import { canOptimizeHeroImage } from "@/lib/hero-images";
 import {
   applyProductImageFallback,
   getDiscountPercent,
@@ -58,6 +60,7 @@ export default function ProductCard({
   const rating = Number(product.rating) || 0;
   const outOfStock = product.stock <= 0;
   const href = `/product/${product.id}`;
+  const imageUrl = resolveProductImage(product);
 
   const wishlistButton = (
     <button
@@ -102,13 +105,15 @@ export default function ProductCard({
       <article className="group relative flex flex-col gap-5 border-b border-line bg-transparent pb-6 sm:flex-row">
         <div className="relative aspect-square w-full shrink-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-b from-slate-50 via-white to-slate-50/50 p-2 sm:h-48 sm:w-48 group-hover:border-blue-300 group-hover:shadow-md transition-all">
           <Link href={href} tabIndex={-1} aria-hidden="true" className="block h-full w-full">
-            <img
-              src={resolveProductImage(product)}
+            <Image
+              src={imageUrl}
               alt=""
               onError={applyProductImageFallback}
+              unoptimized={!canOptimizeHeroImage(imageUrl)}
               loading="lazy"
               width={480}
               height={480}
+              sizes="(max-width: 639px) 100vw, 192px"
               className={`h-full w-full object-contain p-5 transition-transform duration-500 ease-out group-hover:scale-[1.03] ${
                 outOfStock ? "opacity-50" : ""
               }`}
@@ -194,13 +199,15 @@ export default function ProductCard({
       {/* Image: modern rounded container with clean gradient surface and colorful hover border */}
       <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-b from-slate-50 via-white to-slate-50/50 p-2 transition-all duration-300 group-hover:border-blue-300 group-hover:shadow-lg group-hover:shadow-blue-500/10 group-has-[h3_a:focus-visible]:outline-2 group-has-[h3_a:focus-visible]:outline-brand">
         <Link href={href} tabIndex={-1} aria-hidden="true" className="block h-full w-full">
-          <img
-            src={resolveProductImage(product)}
+          <Image
+            src={imageUrl}
             alt=""
             onError={applyProductImageFallback}
+            unoptimized={!canOptimizeHeroImage(imageUrl)}
             loading="lazy"
             width={600}
             height={600}
+            sizes="(max-width: 639px) 50vw, (max-width: 1023px) 33vw, 25vw"
             className={`h-full w-full object-contain p-6 transition-transform duration-500 ease-out group-hover:scale-[1.05] sm:p-8 ${
               outOfStock ? "opacity-50" : ""
             }`}
