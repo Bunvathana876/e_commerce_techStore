@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_theme.dart';
 
 /// Clean, modern search bar widget with customizable border radius,
 /// theme-aware neutral surfaces, search icon, and built-in clear action.
@@ -105,16 +106,11 @@ class _AppSearchBarState extends State<AppSearchBar> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bg = widget.backgroundColor ??
-        (isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9));
-    final border = widget.borderColor ??
-        (isDark
-            ? const Color(0xFF334155).withValues(alpha: 0.5)
-            : const Color(0xFFE2E8F0));
-    final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
-    final hintColor =
-        isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8);
-    final iconColor =
-        isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+        (isDark ? AppTheme.darkSurfaceSubtle : AppTheme.lightCardBg);
+    final border = widget.borderColor ?? AppTheme.border(isDark);
+    final textColor = AppTheme.textPrimary(isDark);
+    final hintColor = AppTheme.textMuted(isDark);
+    final iconColor = AppTheme.textSecondary(isDark);
 
     return Container(
       margin: widget.margin,
@@ -123,13 +119,6 @@ class _AppSearchBarState extends State<AppSearchBar> {
         color: bg,
         borderRadius: widget.borderRadius,
         border: Border.all(color: border, width: 1.0),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.12 : 0.02),
-            blurRadius: 4,
-            offset: const Offset(0, 1),
-          ),
-        ],
       ),
       alignment: Alignment.center,
       child: TextField(
@@ -171,15 +160,19 @@ class _AppSearchBarState extends State<AppSearchBar> {
           ),
           suffixIcon: widget.trailing ??
               (widget.showClearButton && _hasText
-                  ? GestureDetector(
-                      key: const Key('search_clear_button'),
-                      onTap: _handleClear,
-                      child: Padding(
-                        padding: const EdgeInsets.only(right: 16),
-                        child: Icon(
-                          Icons.close_rounded,
-                          size: 18,
-                          color: iconColor,
+                  ? Semantics(
+                      button: true,
+                      label: 'Clear search',
+                      child: GestureDetector(
+                        key: const Key('search_clear_button'),
+                        onTap: _handleClear,
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: 14),
+                          child: Icon(
+                            Icons.close_rounded,
+                            size: 18,
+                            color: iconColor,
+                          ),
                         ),
                       ),
                     )

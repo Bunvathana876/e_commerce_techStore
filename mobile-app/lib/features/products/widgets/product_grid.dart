@@ -34,6 +34,14 @@ class ProductGrid extends StatelessWidget {
     this.heroTagPrefix,
   });
 
+  int _responsiveColumns(BuildContext context) {
+    if (crossAxisCount != 2) return crossAxisCount;
+    final width = MediaQuery.sizeOf(context).width;
+    if (width >= 1100) return 4;
+    if (width >= 840) return 3;
+    return 2;
+  }
+
   @override
   Widget build(BuildContext context) {
     return GridView.builder(
@@ -42,7 +50,7 @@ class ProductGrid extends StatelessWidget {
       shrinkWrap: shrinkWrap,
       itemCount: products.length,
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: crossAxisCount,
+        crossAxisCount: _responsiveColumns(context),
         childAspectRatio: childAspectRatio,
         crossAxisSpacing: crossAxisSpacing,
         mainAxisSpacing: mainAxisSpacing,
@@ -89,13 +97,21 @@ class SliverProductGrid extends StatelessWidget {
     this.heroTagPrefix,
   });
 
+  int _responsiveColumns(BuildContext context) {
+    if (crossAxisCount != 2) return crossAxisCount;
+    final width = MediaQuery.sizeOf(context).width;
+    if (width >= 1100) return 4;
+    if (width >= 840) return 3;
+    return 2;
+  }
+
   @override
   Widget build(BuildContext context) {
     return SliverPadding(
       padding: padding,
       sliver: SliverGrid(
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: crossAxisCount,
+          crossAxisCount: _responsiveColumns(context),
           childAspectRatio: childAspectRatio,
           crossAxisSpacing: crossAxisSpacing,
           mainAxisSpacing: mainAxisSpacing,

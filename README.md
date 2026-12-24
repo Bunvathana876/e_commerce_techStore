@@ -98,9 +98,9 @@ graph TD
 - **Customer & Review Moderation:** Customer profile inspection, purchase verification, and review moderation workflows.
 
 ### 📱 Mobile Application (`mobile-app/`)
-- **Material 3 Design:** Beautiful mobile experience with custom typography (Plus Jakarta Sans) and persistent light/dark theme support.
-- **Shimmer Loading & Lazy Loading:** Smooth skeleton placeholders while fetching data and infinite scroll pagination for product lists.
-- **Product Details & Ratings:** Hero transition animations, quantity steppers, interactive 5★→1★ customer rating breakdown, and bottom-sheet review submissions.
+- **Refined Material 3 Design:** Clean Blue Panda visual system with shared semantic theme tokens, Plus Jakarta Sans typography, persistent light/dark mode, and accessible semantics across navigation and product controls.
+- **Responsive Product Discovery:** Adaptive 2-to-4 column product grids across phone, tablet, and desktop widths, with shimmer skeletons, pull-to-refresh, and lazy scroll pagination.
+- **Product Details & Ratings:** Hero image transitions, crisp floating controls, quantity steppers, interactive 5★→1★ customer rating breakdown, and bottom-sheet review submissions.
 - **In-App Notification Hub:** Unread badge tracking, category filters, mark as read, and persistent "Clear All" notification support.
 - **Reliable Offline Behavior:** Friendly connectivity recovery screen with retry actions when the API is unreachable (no fake products shown).
 
@@ -189,7 +189,7 @@ Backend API will be accessible at `http://localhost:8000` (OpenAPI Docs: `http:/
 
 ### 2. Customer Storefront (`storefront/`)
 
-**Prerequisites:** Node.js 20+, npm 10+.
+**Prerequisites:** Node.js 24.x, npm 10+.
 
 ```bash
 cd storefront
@@ -209,7 +209,7 @@ Customer Storefront will be accessible at `http://localhost:3000`.
 
 ### 3. Management Portal (`management/`)
 
-**Prerequisites:** Node.js 20+, npm 10+.
+**Prerequisites:** Node.js 24.x, npm 10+.
 
 ```bash
 cd management
@@ -277,7 +277,7 @@ The repository includes a comprehensive, automated test suite across all service
 | **Backend** | Auth, RBAC, orders, stock locking, reviews, admin CLI | `cd backend && pytest -q` | **789 passing** |
 | **Storefront** | Session isolation, checkout security, filter logic | `cd storefront && npm test` | **91 passing** |
 | **Management** | Role routing, POS calculations, seller store rules | `cd management && npm test` | **95 passing** |
-| **Mobile App** | State providers, offline recovery, validators, widgets | `cd mobile-app && flutter test` | **204 passing** |
+| **Mobile App** | State providers, offline recovery, validators, widgets | `cd mobile-app && flutter test` | **215 passing** |
 | **Code Linting** | Static analysis across all projects | `npm run lint` / `flutter analyze` | **Clean (0 errors)** |
 
 ---

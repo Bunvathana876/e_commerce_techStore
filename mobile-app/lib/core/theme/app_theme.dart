@@ -7,18 +7,51 @@ class AppTheme {
   // Primary brand color
   static const Color primarySeedColor = Color(0xFF2563EB);
   static const Color primaryBlue = Color(0xFF2563EB);
+  static const Color primaryBlueDark = Color(0xFF1D4ED8);
   static const Color accentIndigo = Color(0xFF6366F1);
   static const Color accentCyan = Color(0xFF06B6D4);
 
+  // Semantic status colors
+  static const Color dangerRed = Color(0xFFDC2626);
+  static const Color successGreen = Color(0xFF059669);
+  static const Color warningAmber = Color(0xFFD97706);
+
   // Surface colors
-  static const Color lightScaffoldBg = Color(0xFFF5F7FB);
+  static const Color lightScaffoldBg = Color(0xFFF8FAFC);
   static const Color darkScaffoldBg = Color(0xFF0B0F19);
   static const Color lightCardBg = Colors.white;
-  static const Color darkCardBg = Color(0xFF151D2C);
+  static const Color darkCardBg = Color(0xFF131B2E);
+  static const Color lightSurfaceSubtle = Color(0xFFF1F5F9);
+  static const Color darkSurfaceSubtle = Color(0xFF1E293B);
   static const Color lightBorderColor = Color(0xFFE2E8F0);
-  static const Color darkBorderColor = Color(0xFF232F42);
-  static const Color subtleLightBorder = Color(0xFFEEF2F6);
-  static const Color subtleDarkBorder = Color(0xFF1E293B);
+  static const Color darkBorderColor = Color(0xFF233044);
+  static const Color subtleLightBorder = Color(0xFFE9EEF5);
+  static const Color subtleDarkBorder = Color(0xFF1D283A);
+
+  // Text colors
+  static const Color lightTextPrimary = Color(0xFF0F172A);
+  static const Color lightTextSecondary = Color(0xFF475569);
+  static const Color lightTextMuted = Color(0xFF64748B);
+  static const Color darkTextPrimary = Color(0xFFF8FAFC);
+  static const Color darkTextSecondary = Color(0xFFCBD5E1);
+  static const Color darkTextMuted = Color(0xFF94A3B8);
+
+  // Semantic theme helpers
+  static Color scaffoldBg(bool isDark) =>
+      isDark ? darkScaffoldBg : lightScaffoldBg;
+  static Color cardBg(bool isDark) => isDark ? darkCardBg : lightCardBg;
+  static Color surfaceSubtle(bool isDark) =>
+      isDark ? darkSurfaceSubtle : lightSurfaceSubtle;
+  static Color border(bool isDark) =>
+      isDark ? darkBorderColor : lightBorderColor;
+  static Color subtleBorder(bool isDark) =>
+      isDark ? subtleDarkBorder : subtleLightBorder;
+  static Color textPrimary(bool isDark) =>
+      isDark ? darkTextPrimary : lightTextPrimary;
+  static Color textSecondary(bool isDark) =>
+      isDark ? darkTextSecondary : lightTextSecondary;
+  static Color textMuted(bool isDark) =>
+      isDark ? darkTextMuted : lightTextMuted;
 
   // Light theme
   static ThemeData get lightTheme {
@@ -52,7 +85,7 @@ class AppTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(18),
           side: const BorderSide(color: subtleLightBorder, width: 1.0),
         ),
       ),
@@ -184,7 +217,7 @@ class AppTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(18),
           side: const BorderSide(color: subtleDarkBorder, width: 1.0),
         ),
       ),

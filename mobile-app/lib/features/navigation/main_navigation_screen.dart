@@ -1,6 +1,7 @@
 import 'package:e_commerc_mobile_app/features/home/screens/home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/app_bottom_nav_bar.dart';
 import '../cart/providers/cart_provider.dart';
 import '../cart/screens/cart_screen.dart';
@@ -77,37 +78,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
     return Scaffold(
       extendBody: false,
-      backgroundColor: isDark
-          ? const Color(0xFF0B0F19)
-          : const Color(0xFFF5F7FB),
-      body: Stack(
-        children: [
-          // Subtle ambient glow in top safe area for depth without noise
-          Positioned(
-            top: -100,
-            left: -40,
-            right: -40,
-            height: 280,
-            child: Container(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    const Color(
-                      0xFF2563EB,
-                    ).withValues(alpha: isDark ? 0.15 : 0.08),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-          // Active tab screen
-          IndexedStack(index: _currentIndex, children: screens),
-        ],
-      ),
-      // Clean, modern floating-style rounded bottom navigation bar with notification badges
+      backgroundColor: AppTheme.scaffoldBg(isDark),
+      body: IndexedStack(index: _currentIndex, children: screens),
       bottomNavigationBar: AppBottomNavBar(
         currentIndex: _currentIndex,
         onTap: (index) => setState(() => _currentIndex = index),
