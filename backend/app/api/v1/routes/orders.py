@@ -4,9 +4,14 @@ from sqlalchemy.orm import Session
 from app.core.dependencies import get_current_user, require_roles
 from app.db.database import get_db
 from app.models.user import User
-from app.schemas.order import OrderCreateRequest, OrderStatusUpdateRequest
+from app.schemas.order import (
+    OrderBulkStatusUpdateRequest,
+    OrderCreateRequest,
+    OrderStatusUpdateRequest,
+)
 from app.schemas.shipment import OrderTrackingUpdateRequest
 from app.services.authorization_service import AuthorizationService
+from app.services.export_service import ExportService
 from app.services.order_service import OrderService
 from app.services.shipment_service import ShipmentService
 
@@ -89,6 +94,63 @@ def get_user_orders(
         "success": True,
         "message": "Orders retrieved successfully.",
         "data": [o.model_dump() for o in orders],
+    }
+
+
+@router.get("/export", status_code=status.HTTP_200_OK)
+def export_my_orders(
+    export_format: str = Query("csv", alias="format", description="csv or json"),
+    status_filter: str | None = Query(None, alias="status"),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    headers, rows = ExportService.export_user_orders(
+        db,
+        user_id=current_user.id,
+        status_filter=status_filter,
+    )
+    return ExportService.build_download_response(
+        filename_prefix="my-orders",
+        export_format=export_format,
+        headers=headers,
+        rows=rows,
+    )
+
+
+@router.post("/bulk-status", status_code=status.HTTP_200_OK)
+def bulk_update_order_status(
+    request: OrderBulkStatusUpdateRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles("admin")),
+):
+    updated_ids: list[int] = []
+    failed: list[dict[str, object]] = []
+    seen: set[int] = set()
+    for order_id in request.order_ids:
+        if order_id in seen:
+            continue
+        seen.add(order_id)
+        try:
+            OrderService.update_order_status(
+                db,
+                order_id,
+                status_val=request.status,
+                actor=current_user,
+                reason=request.reason,
+            )
+            updated_ids.append(order_id)
+        except HTTPException as exc:
+            db.rollback()
+            failed.append({"order_id": order_id, "detail": exc.detail})
+    return {
+        "success": True,
+        "message": f"Updated {len(updated_ids)} order(s).",
+        "data": {
+            "status": request.status,
+            "updated_ids": updated_ids,
+            "updated_count": len(updated_ids),
+            "failed": failed,
+        },
     }
 
 

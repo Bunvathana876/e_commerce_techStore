@@ -27,6 +27,23 @@ from app.schemas.report import (
 )
 from app.services.inventory_service import InventoryService
 
+CSV_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
+
+
+def sanitize_csv_cell(value: object) -> str:
+    """Neutralize spreadsheet formula injection while preserving plain text and numeric formatting."""
+    if value is None:
+        return ""
+    if isinstance(value, (int, float, Decimal)):
+        return str(value)
+    text = str(value)
+    if not text:
+        return ""
+    stripped = text.lstrip(" ")
+    if text[0] in CSV_FORMULA_PREFIXES or (stripped and stripped[0] in CSV_FORMULA_PREFIXES):
+        return f"'{text}"
+    return text
+
 
 class ReportingService:
     """Authoritative executive financial and multi-warehouse inventory reporting service."""
@@ -238,19 +255,19 @@ class ReportingService:
             ).all()
             for line, entry in rows:
                 writer.writerow([
-                    entry.entry_number,
-                    entry.entry_type,
-                    entry.reference_type or "",
-                    entry.reference_id or "",
+                    sanitize_csv_cell(entry.entry_number),
+                    sanitize_csv_cell(entry.entry_type),
+                    sanitize_csv_cell(entry.reference_type or ""),
+                    sanitize_csv_cell(entry.reference_id or ""),
                     line.product_id,
-                    line.product_name,
+                    sanitize_csv_cell(line.product_name),
                     line.warehouse_id or "",
-                    line.account_type,
+                    sanitize_csv_cell(line.account_type),
                     line.debit_qty,
                     line.credit_qty,
                     f"{Decimal(line.unit_cost):.2f}",
                     line.balance_after if line.balance_after is not None else "",
-                    entry.reason or "",
+                    sanitize_csv_cell(entry.reason or ""),
                     line.created_at.isoformat(),
                 ])
         elif normalized == "refunds":
@@ -272,16 +289,16 @@ class ReportingService:
             )
             for le in rows:
                 writer.writerow([
-                    le.journal_ref,
+                    sanitize_csv_cell(le.journal_ref),
                     le.refund_id,
                     le.order_id,
-                    le.entry_type,
-                    le.account_code,
-                    le.account_name,
+                    sanitize_csv_cell(le.entry_type),
+                    sanitize_csv_cell(le.account_code),
+                    sanitize_csv_cell(le.account_name),
                     f"{Decimal(le.debit_amount):.2f}",
                     f"{Decimal(le.credit_amount):.2f}",
-                    le.currency,
-                    le.memo or "",
+                    sanitize_csv_cell(le.currency),
+                    sanitize_csv_cell(le.memo or ""),
                     le.created_at.isoformat(),
                 ])
         else:
