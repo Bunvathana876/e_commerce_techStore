@@ -9,10 +9,12 @@ import {
   ArrowRight,
   Check,
   ChevronRight,
+  GitCompareArrows,
   Heart,
   Minus,
   Plus,
   RefreshCw,
+  Share2,
   ShoppingBag,
   Star,
   Truck,
@@ -52,9 +54,12 @@ export default function ProductDetailPage({
 
   const addToCart = useShopStore((s) => s.addToCart);
   const toggleWishlist = useShopStore((s) => s.toggleWishlist);
+  const toggleCompare = useShopStore((s) => s.toggleCompare);
   const recordRecentlyViewed = useShopStore((s) => s.recordRecentlyViewed);
   const pushToast = useShopStore((s) => s.pushToast);
   const wishlist = useShopStore((s) => s.wishlist);
+  const compareList = useShopStore((s) => s.compareList);
+  const recentlyViewed = useShopStore((s) => s.recentlyViewed);
 
   const [product, setProduct] = useState<ApiProduct | null>(null);
   const [allProducts, setAllProducts] = useState<ApiProduct[]>([]);
@@ -65,6 +70,8 @@ export default function ProductDetailPage({
 
   const [quantity, setQuantity] = useState(1);
   const [isZoomed, setIsZoomed] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [starFilter, setStarFilter] = useState<number | null>(null);
 
   // Review form state
   const [reviewRating, setReviewRating] = useState(5);
@@ -130,6 +137,50 @@ export default function ProductDetailPage({
     );
     return [...sameCategory, ...others].slice(0, 4);
   }, [product, allProducts]);
+
+  const otherRecentlyViewed = useMemo(() => {
+    if (!product) return [];
+    return recentlyViewed.filter((p) => p.id !== product.id).slice(0, 4);
+  }, [product, recentlyViewed]);
+
+  const ratingBreakdown = useMemo(() => {
+    const counts: Record<number, number> = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+    for (const r of reviews) {
+      const bucket = Math.min(5, Math.max(1, Math.round(Number(r.rating) || 0)));
+      counts[bucket] = (counts[bucket] || 0) + 1;
+    }
+    return [5, 4, 3, 2, 1].map((stars) => {
+      const count = counts[stars] || 0;
+      const percent = reviews.length > 0 ? Math.round((count / reviews.length) * 100) : 0;
+      return { stars, count, percent };
+    });
+  }, [reviews]);
+
+  const filteredReviews = useMemo(() => {
+    if (starFilter === null) return reviews;
+    return reviews.filter((r) => Math.round(Number(r.rating) || 0) === starFilter);
+  }, [reviews, starFilter]);
+
+  const handleShareProduct = async () => {
+    if (typeof window === "undefined") return;
+    const shareUrl = window.location.href;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: product?.name, url: shareUrl });
+        return;
+      }
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedLink(true);
+      pushToast({
+        title: "Link copied",
+        description: "Product link copied to your clipboard.",
+        tone: "success",
+      });
+      setTimeout(() => setCopiedLink(false), 2500);
+    } catch {
+      // User dismissed share dialog or clipboard unavailable
+    }
+  };
 
   if (loading && !product) {
     return (
@@ -337,17 +388,50 @@ export default function ProductDetailPage({
                 </span>
               )}
 
-              <button
-                type="button"
-                onClick={() => toggleWishlist(product)}
-                aria-pressed={isWishlisted}
-                aria-label={isWishlisted ? "Remove from wishlist" : "Save to wishlist"}
-                className={`bp-press absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-line ${
-                  isWishlisted ? "text-rose-600" : "text-ink-soft hover:text-rose-600"
-                }`}
-              >
-                <Heart size={19} aria-hidden="true" className={isWishlisted ? "fill-current" : ""} />
-              </button>
+              <div className="absolute right-4 top-4 flex flex-col gap-2">
+                <button
+                  type="button"
+                  onClick={() => toggleWishlist(product)}
+                  aria-pressed={isWishlisted}
+                  aria-label={isWishlisted ? "Remove from wishlist" : "Save to wishlist"}
+                  className={`bp-press flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-line cursor-pointer ${
+                    isWishlisted ? "text-rose-600" : "text-ink-soft hover:text-rose-600"
+                  }`}
+                >
+                  <Heart size={19} aria-hidden="true" className={isWishlisted ? "fill-current" : ""} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => toggleCompare(product)}
+                  aria-pressed={compareList.some((p) => p.id === product.id)}
+                  aria-label={
+                    compareList.some((p) => p.id === product.id)
+                      ? "Remove from compare"
+                      : "Add to compare"
+                  }
+                  title="Compare product"
+                  className={`bp-press flex h-11 w-11 items-center justify-center rounded-full shadow-sm ring-1 transition cursor-pointer ${
+                    compareList.some((p) => p.id === product.id)
+                      ? "bg-blue-600 text-white ring-blue-600"
+                      : "bg-white text-ink-soft ring-line hover:text-blue-600"
+                  }`}
+                >
+                  <GitCompareArrows size={18} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleShareProduct()}
+                  aria-label="Share product link"
+                  title="Copy link"
+                  className="bp-press flex h-11 w-11 items-center justify-center rounded-full bg-white text-ink-soft shadow-sm ring-1 ring-line hover:text-blue-600 transition cursor-pointer"
+                >
+                  {copiedLink ? (
+                    <Check size={18} aria-hidden="true" className="text-emerald-600" />
+                  ) : (
+                    <Share2 size={17} aria-hidden="true" />
+                  )}
+                </button>
+              </div>
             </div>
           </div>
 
@@ -523,13 +607,57 @@ export default function ProductDetailPage({
               What buyers say
             </h2>
             {rating > 0 && reviews.length > 0 && (
-              <p className="mt-4 flex items-center gap-2 text-base text-ink">
-                <Star size={20} aria-hidden="true" className="fill-amber-400 text-amber-400" />
-                <span className="bp-price text-2xl font-bold">{rating.toFixed(1)}</span>
-                <span className="text-muted">
-                  from {reviews.length} {reviews.length === 1 ? "review" : "reviews"}
-                </span>
-              </p>
+              <div className="mt-4 space-y-4">
+                <p className="flex items-center gap-2 text-base text-ink">
+                  <Star size={20} aria-hidden="true" className="fill-amber-400 text-amber-400" />
+                  <span className="bp-price text-2xl font-bold">{rating.toFixed(1)}</span>
+                  <span className="text-muted">
+                    from {reviews.length} {reviews.length === 1 ? "review" : "reviews"}
+                  </span>
+                </p>
+
+                {/* 5-star to 1-star interactive breakdown */}
+                <div className="space-y-1.5" aria-label="Filter reviews by star rating">
+                  {ratingBreakdown.map((row) => {
+                    const active = starFilter === row.stars;
+                    return (
+                      <button
+                        key={row.stars}
+                        type="button"
+                        onClick={() => setStarFilter(active ? null : row.stars)}
+                        aria-pressed={active}
+                        className={`w-full flex items-center gap-2.5 rounded-lg px-2 py-1 text-xs transition cursor-pointer ${
+                          active
+                            ? "bg-blue-50 ring-1 ring-blue-300"
+                            : "hover:bg-slate-50"
+                        }`}
+                      >
+                        <span className="w-8 text-left font-semibold text-ink tabular-nums">
+                          {row.stars}★
+                        </span>
+                        <span className="h-2 flex-1 rounded-full bg-slate-100 overflow-hidden">
+                          <span
+                            className="block h-full rounded-full bg-amber-400 transition-all"
+                            style={{ width: `${row.percent}%` }}
+                          />
+                        </span>
+                        <span className="w-10 text-right text-muted tabular-nums">
+                          {row.count}
+                        </span>
+                      </button>
+                    );
+                  })}
+                  {starFilter !== null && (
+                    <button
+                      type="button"
+                      onClick={() => setStarFilter(null)}
+                      className="text-xs font-semibold text-blue-600 hover:underline pt-1 cursor-pointer"
+                    >
+                      Clear {starFilter}★ filter
+                    </button>
+                  )}
+                </div>
+              </div>
             )}
 
             {/* Write a review */}
@@ -620,14 +748,29 @@ export default function ProductDetailPage({
                   <RefreshCw size={16} aria-hidden="true" /> Try again
                 </PrimaryButton>
               </div>
-            ) : reviews.length === 0 ? (
+            ) : filteredReviews.length === 0 ? (
               <div className="rounded-3xl border border-dashed border-line-strong p-10 text-center">
-                <p className="text-base font-semibold text-ink">No reviews yet</p>
-                <p className="mt-1 text-sm text-muted">Reviews from buyers will appear here.</p>
+                <p className="text-base font-semibold text-ink">
+                  {starFilter ? `No ${starFilter}-star reviews yet` : "No reviews yet"}
+                </p>
+                <p className="mt-1 text-sm text-muted">
+                  {starFilter
+                    ? "Select another star rating or clear the filter to view all reviews."
+                    : "Reviews from buyers will appear here."}
+                </p>
+                {starFilter && (
+                  <button
+                    type="button"
+                    onClick={() => setStarFilter(null)}
+                    className="mt-4 text-xs font-semibold text-blue-600 hover:underline cursor-pointer"
+                  >
+                    Show all reviews
+                  </button>
+                )}
               </div>
             ) : (
               <ul className="divide-y divide-line border-y border-line">
-                {reviews.map((rev) => (
+                {filteredReviews.map((rev) => (
                   <li key={rev.id} className="py-6">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-center gap-3">
@@ -700,6 +843,21 @@ export default function ProductDetailPage({
             </Link>
           </div>
           <ProductGrid products={relatedProducts} />
+        </section>
+      )}
+
+      {/* Recently viewed */}
+      {otherRecentlyViewed.length > 0 && (
+        <section aria-labelledby="pdp-recently-viewed" className="bp-container mt-(--section-gap)">
+          <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="bp-eyebrow">Your history</p>
+              <h2 id="pdp-recently-viewed" className="mt-2 text-2xl font-bold text-ink sm:text-3xl">
+                Recently viewed
+              </h2>
+            </div>
+          </div>
+          <ProductGrid products={otherRecentlyViewed} />
         </section>
       )}
 
