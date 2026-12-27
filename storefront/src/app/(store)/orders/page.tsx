@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   Clock,
   Copy,
+  Download,
   ExternalLink,
   MapPin,
   Package,
@@ -73,6 +74,7 @@ export default function OrdersPage() {
   const [trackingLoading, setTrackingLoading] = useState(false);
   const [trackingError, setTrackingError] = useState<string | null>(null);
   const [reorderingId, setReorderingId] = useState<number | null>(null);
+  const [exportingFormat, setExportingFormat] = useState<"csv" | "json" | null>(null);
   const dialogRef = useRef<HTMLDialogElement | null>(null);
 
   const authenticated = isLoggedIn();
@@ -291,6 +293,40 @@ export default function OrdersPage() {
     }
   };
 
+  // Export customer's confirmed order history
+  const handleExportMyOrders = async (format: "csv" | "json") => {
+    setExportingFormat(format);
+    try {
+      const file = await ordersApi.exportOrders({
+        format,
+        status: statusFilter !== "all" ? statusFilter : undefined,
+      });
+      const blob = new Blob([file.content], { type: file.contentType });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = file.filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      pushToast({
+        title: "Orders exported",
+        description: `Downloaded ${file.filename}`,
+        tone: "success",
+      });
+    } catch (err: unknown) {
+      pushToast({
+        title: "Export failed",
+        description:
+          err instanceof Error ? err.message : "Could not export your orders.",
+        tone: "error",
+      });
+    } finally {
+      setExportingFormat(null);
+    }
+  };
+
   // Printable receipt handler
   const handlePrintReceipt = () => {
     window.print();
@@ -353,7 +389,29 @@ export default function OrdersPage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2 print:hidden">
+            {serverOrders.length > 0 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => void handleExportMyOrders("csv")}
+                  disabled={exportingFormat !== null}
+                  className="px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer disabled:opacity-50"
+                >
+                  <Download size={14} aria-hidden="true" />
+                  {exportingFormat === "csv" ? "Exporting..." : "Export CSV"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleExportMyOrders("json")}
+                  disabled={exportingFormat !== null}
+                  className="px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer disabled:opacity-50"
+                >
+                  <Download size={14} aria-hidden="true" />
+                  {exportingFormat === "json" ? "Exporting..." : "Export JSON"}
+                </button>
+              </>
+            )}
             <button
               type="button"
               onClick={loadOrders}
