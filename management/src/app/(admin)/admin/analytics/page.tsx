@@ -4,6 +4,8 @@ import { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
+  BarChart3,
+  Download,
   TrendingUp,
   Calendar,
   Loader2,
@@ -12,11 +14,13 @@ import {
   ShoppingCart,
   DollarSign,
 } from "lucide-react";
-import { ordersApi, productsApi, ApiOrder, ApiProduct } from "@/lib/api";
+import { ordersApi, productsApi, reportsApi, ApiOrder } from "@/lib/api";
 import {
+  ANALYTICS_RANGE_DAYS,
   summarizeAnalyticsPeriod,
   type AnalyticsDateRange,
 } from "@/lib/analytics-utils";
+import { triggerFileDownload, type ExportFormat } from "@/lib/export-download";
 
 const RANGE_LABELS: Record<AnalyticsDateRange, string> = {
   "7days": "Last 7 days",
@@ -31,15 +35,16 @@ export default function AnalyticsPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const [orders, setOrders] = useState<ApiOrder[]>([]);
-  const [products, setProducts] = useState<ApiProduct[]>([]);
+  const [productTotal, setProductTotal] = useState(0);
+  const [exportingFormat, setExportingFormat] = useState<ExportFormat | null>(null);
 
   const loadAnalytics = useCallback(async () => {
     setLoading(true);
     setLoadError(null);
     try {
       const [ordersRes, productsRes] = await Promise.all([
-        ordersApi.list(),
-        productsApi.list(),
+        ordersApi.listAll(),
+        productsApi.list({ page: 1, limit: 1 }),
       ]);
 
       if (!ordersRes.success || !Array.isArray(ordersRes.data)) {
@@ -47,7 +52,7 @@ export default function AnalyticsPage() {
       }
       setOrders(ordersRes.data);
       if (productsRes.success && productsRes.data) {
-        setProducts(productsRes.data.items);
+        setProductTotal(productsRes.data.total ?? productsRes.data.items.length);
       }
     } catch (err: unknown) {
       setLoadError(
@@ -57,6 +62,19 @@ export default function AnalyticsPage() {
       setLoading(false);
     }
   }, []);
+
+  const handleExportAnalytics = async (format: ExportFormat) => {
+    setExportingFormat(format);
+    try {
+      const days = ANALYTICS_RANGE_DAYS[dateRange] ?? 3650;
+      const file = await reportsApi.exportExecutive({ format, days });
+      triggerFileDownload(file);
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : "Failed to export analytics.");
+    } finally {
+      setExportingFormat(null);
+    }
+  };
 
   useEffect(() => {
     void loadAnalytics();
@@ -78,7 +96,7 @@ export default function AnalyticsPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
             <Calendar
               size={16}
@@ -103,10 +121,20 @@ export default function AnalyticsPage() {
 
           <button
             type="button"
+            onClick={() => void handleExportAnalytics("csv")}
+            disabled={exportingFormat !== null}
+            className="inline-flex min-h-10 items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 cursor-pointer"
+          >
+            <Download size={14} aria-hidden="true" />
+            {exportingFormat === "csv" ? "Exporting..." : "Export CSV"}
+          </button>
+
+          <button
+            type="button"
             onClick={() => void loadAnalytics()}
             disabled={loading}
             aria-label="Refresh analytics"
-            className="p-2.5 rounded-xl bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-50"
+            className="p-2.5 rounded-xl bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-50 cursor-pointer"
           >
             <RefreshCw size={16} className={loading ? "animate-spin" : ""} aria-hidden="true" />
           </button>
@@ -186,11 +214,58 @@ export default function AnalyticsPage() {
                   <Package size={20} aria-hidden="true" />
                 </div>
               </div>
-              <p className="text-2xl font-bold text-[#14171F] mt-2">
-                {products.length} Items
+              <p className="text-2xl font-bold text-[#14171F] mt-2 tabular-nums">
+                {productTotal} Items
               </p>
-              <p className="text-xs text-amber-600 font-medium mt-1">Active catalog inventory</p>
+              <p className="text-xs text-amber-600 font-medium mt-1">Total catalog inventory</p>
             </div>
+          </div>
+
+          {/* Daily Revenue Bar Chart */}
+          <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <BarChart3 size={18} className="text-[#5B4FE9]" aria-hidden="true" />
+                <h2 className="font-semibold text-[#14171F]">
+                  Daily Revenue Trend ({RANGE_LABELS[dateRange]})
+                </h2>
+              </div>
+              <span className="text-xs text-[#8C93A3]">
+                Up to last 14 active days
+              </span>
+            </div>
+            {period.dailySeries.length === 0 ? (
+              <p className="text-sm text-[#8C93A3] py-10 text-center">
+                No non-cancelled revenue recorded in this period.
+              </p>
+            ) : (
+              <div className="grid grid-cols-7 sm:grid-cols-14 gap-2 items-end h-44 pt-6">
+                {(() => {
+                  const maxRev = Math.max(...period.dailySeries.map((d) => d.revenue), 1);
+                  return period.dailySeries.map((pt) => {
+                    const pct = Math.max(8, Math.round((pt.revenue / maxRev) * 100));
+                    return (
+                      <div
+                        key={pt.date}
+                        className="group flex flex-col items-center justify-end h-full gap-1.5"
+                      >
+                        <span className="text-[10px] font-semibold text-[#5B4FE9] opacity-0 group-hover:opacity-100 transition-opacity tabular-nums">
+                          ${pt.revenue.toFixed(0)}
+                        </span>
+                        <div className="w-full max-w-8 flex-1 flex items-end">
+                          <div
+                            title={`${pt.date}: $${pt.revenue.toFixed(2)} (${pt.orders} order${pt.orders === 1 ? "" : "s"})`}
+                            style={{ height: `${pct}%` }}
+                            className="w-full rounded-t-lg bg-linear-to-t from-[#5B4FE9] to-[#8B83FF] group-hover:from-[#4E43DC] group-hover:to-[#635BFF] transition-all"
+                          />
+                        </div>
+                        <span className="text-[10px] font-mono text-[#8C93A3]">{pt.label}</span>
+                      </div>
+                    );
+                  });
+                })()}
+              </div>
+            )}
           </div>
 
           {/* Breakdown & Top Selling Items */}
@@ -248,12 +323,12 @@ export default function AnalyticsPage() {
                   {
                     status: "Shipped",
                     count: period.filteredOrders.filter((o) => o.status === "shipped").length,
-                    color: "bg-[#F1F0FF]0",
+                    color: "bg-indigo-500",
                   },
                   {
                     status: "Processing",
                     count: period.filteredOrders.filter((o) => o.status === "processing").length,
-                    color: "bg-[#F1F0FF]0",
+                    color: "bg-blue-500",
                   },
                   {
                     status: "Pending",

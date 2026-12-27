@@ -457,6 +457,52 @@ export const productsApi = {
       method: "DELETE",
     });
   },
+
+  bulkUpdate: async (data: {
+    product_ids: number[];
+    is_active?: boolean;
+    stock_delta?: number;
+  }): Promise<
+    ApiResponse<{
+      updated_ids: number[];
+      updated_count: number;
+      failed: { product_id: number; detail: string }[];
+    }>
+  > => {
+    return request("/products/bulk-update", {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  },
+
+  importCsv: async (data: {
+    csv_content: string;
+    dry_run: boolean;
+  }): Promise<
+    ApiResponse<{
+      dry_run: boolean;
+      total_rows: number;
+      valid_count: number;
+      error_count: number;
+      created_count: number;
+      created_ids: number[];
+      preview: {
+        row: number;
+        name: string;
+        category: string;
+        price: string;
+        discount_price: string | null;
+        stock: number;
+        is_active: boolean;
+      }[];
+      errors: { row: number; message: string }[];
+    }>
+  > => {
+    return request("/products/import-csv", {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  },
 };
 
 // ==========================================

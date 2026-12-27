@@ -12,8 +12,11 @@ import {
   RefreshCw,
   Store,
   Download,
+  Upload,
+  X,
 } from "lucide-react";
 import { productsApi, categoriesApi, reportsApi, ApiProduct, ApiCategory } from "@/lib/api";
+import ProductCsvImportDialog from "@/components/products/ProductCsvImportDialog";
 import { triggerFileDownload } from "@/lib/export-download";
 import { API_BASE_URL } from "@/lib/config";
 
@@ -33,6 +36,9 @@ export default function ProductsPage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [exportFeedback, setExportFeedback] = useState<string | null>(null);
 
@@ -80,6 +86,37 @@ export default function ProductsPage() {
     loadData();
   }, [loadData]);
 
+  const toggleSelectProduct = (productId: number) => {
+    setSelectedIds((prev) =>
+      prev.includes(productId) ? prev.filter((id) => id !== productId) : [...prev, productId]
+    );
+  };
+
+  const handleBulkAction = async (payload: { is_active?: boolean; stock_delta?: number }, label: string) => {
+    if (selectedIds.length === 0) return;
+    setBulkBusy(true);
+    setExportFeedback(null);
+    try {
+      const res = await productsApi.bulkUpdate({
+        product_ids: selectedIds,
+        ...payload,
+      });
+      const updated = res.data?.updated_count ?? 0;
+      const failed = res.data?.failed?.length ?? 0;
+      setSelectedIds([]);
+      await loadData();
+      setExportFeedback(
+        failed > 0
+          ? `${label}: updated ${updated} product(s), ${failed} skipped.`
+          : `${label}: updated ${updated} product(s).`
+      );
+    } catch (err) {
+      setExportFeedback(err instanceof Error ? err.message : "Bulk update failed.");
+    } finally {
+      setBulkBusy(false);
+    }
+  };
+
   const handleExportProducts = async () => {
     setExporting(true);
     setExportFeedback(null);
@@ -124,6 +161,14 @@ export default function ProductsPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setImportOpen(true)}
+            className="inline-flex min-h-11 items-center gap-2 px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-gray-700 text-xs font-semibold hover:bg-gray-50 transition cursor-pointer"
+          >
+            <Upload size={15} aria-hidden="true" />
+            Import CSV
+          </button>
           <button
             type="button"
             onClick={() => void handleExportProducts()}
@@ -226,6 +271,56 @@ export default function ProductsPage() {
         </div>
       </div>
 
+      {/* Bulk Action Bar */}
+      {selectedIds.length > 0 && (
+        <div
+          role="region"
+          aria-label="Bulk product actions"
+          className="bg-[#14171F] text-white rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-md"
+        >
+          <div className="flex items-center gap-2.5 text-sm font-semibold">
+            <span className="inline-flex items-center justify-center min-w-6 h-6 px-2 rounded-full bg-[#5B4FE9] text-xs font-bold tabular-nums">
+              {selectedIds.length}
+            </span>
+            <span>product{selectedIds.length === 1 ? "" : "s"} selected</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={bulkBusy}
+              onClick={() => void handleBulkAction({ is_active: true }, "Activated")}
+              className="min-h-9 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold transition disabled:opacity-50 cursor-pointer"
+            >
+              Activate
+            </button>
+            <button
+              type="button"
+              disabled={bulkBusy}
+              onClick={() => void handleBulkAction({ is_active: false }, "Deactivated")}
+              className="min-h-9 px-3 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition disabled:opacity-50 cursor-pointer"
+            >
+              Deactivate
+            </button>
+            <button
+              type="button"
+              disabled={bulkBusy}
+              onClick={() => void handleBulkAction({ stock_delta: 10 }, "Restocked +10")}
+              className="min-h-9 px-3 rounded-lg bg-[#5B4FE9] hover:bg-[#4E43DC] text-xs font-semibold transition disabled:opacity-50 cursor-pointer"
+            >
+              +10 Stock
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelectedIds([])}
+              aria-label="Clear selected products"
+              className="min-h-9 px-2.5 rounded-lg text-white/75 hover:text-white hover:bg-white/10 transition cursor-pointer"
+            >
+              <X size={15} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Table */}
       <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] overflow-hidden">
         {loading ? (
@@ -240,10 +335,28 @@ export default function ProductsPage() {
             <button type="button" onClick={loadData} className="mt-4 min-h-11 rounded-lg border border-[#E2E5EC] px-4 text-sm font-semibold text-[#5B4FE9] hover:bg-[#F1F0FF]">Retry loading</button>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div tabIndex={0} role="region" aria-label="Products data table" className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-[#8C93A3] bg-[#F8F9FB]">
+                  <th scope="col" className="pl-5 pr-2 py-4 w-10">
+                    <input
+                      type="checkbox"
+                      aria-label="Select all visible products"
+                      checked={
+                        products.length > 0 &&
+                        products.every((p) => selectedIds.includes(p.id))
+                      }
+                      onChange={(e) => {
+                        if (e.target.checked) {
+                          setSelectedIds(products.map((p) => p.id));
+                        } else {
+                          setSelectedIds([]);
+                        }
+                      }}
+                      className="w-4 h-4 rounded border-gray-300 text-[#5B4FE9] focus:ring-[#5B4FE9] cursor-pointer"
+                    />
+                  </th>
                   <th scope="col" className="font-medium px-6 py-4">Product</th>
                   <th scope="col" className="font-medium px-6 py-4">Category</th>
                   <th scope="col" className="font-medium px-6 py-4">Seller / Store</th>
@@ -255,14 +368,26 @@ export default function ProductsPage() {
               </thead>
               <tbody className="divide-y divide-[#F0F1F5]">
                 {products.map((product) => {
+                  const isRowSelected = selectedIds.includes(product.id);
                   const price = typeof product.price === "number" ? product.price : parseFloat(product.price || "0");
                   const rating = typeof product.rating === "number" ? product.rating : parseFloat(product.rating || "0");
 
                   return (
                     <tr
                       key={product.id}
-                      className="hover:bg-gray-50/60 transition-colors group"
+                      className={`transition-colors group ${
+                        isRowSelected ? "bg-[#F7F6FF]" : "hover:bg-gray-50/60"
+                      }`}
                     >
+                      <td className="pl-5 pr-2 py-4">
+                        <input
+                          type="checkbox"
+                          aria-label={`Select ${product.name}`}
+                          checked={isRowSelected}
+                          onChange={() => toggleSelectProduct(product.id)}
+                          className="w-4 h-4 rounded border-gray-300 text-[#5B4FE9] focus:ring-[#5B4FE9] cursor-pointer"
+                        />
+                      </td>
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3.5">
                           <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-gray-100 shrink-0 border border-gray-100 flex items-center justify-center">
@@ -393,6 +518,16 @@ export default function ProductsPage() {
           </div>
         )}
       </div>
+
+      <ProductCsvImportDialog
+        open={importOpen}
+        categories={categories}
+        onClose={() => setImportOpen(false)}
+        onImported={(count) => {
+          setExportFeedback(`Imported ${count} product${count === 1 ? "" : "s"} from CSV.`);
+          void loadData();
+        }}
+      />
     </div>
   );
 }

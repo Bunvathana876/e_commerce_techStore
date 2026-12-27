@@ -16,6 +16,13 @@ export interface AnalyticsTopProduct {
   revenue: number;
 }
 
+export interface AnalyticsDailyPoint {
+  date: string;
+  label: string;
+  revenue: number;
+  orders: number;
+}
+
 export interface AnalyticsPeriodSummary {
   filteredOrders: ApiOrder[];
   activeOrders: ApiOrder[];
@@ -24,6 +31,7 @@ export interface AnalyticsPeriodSummary {
   totalOrders: number;
   avgOrderValue: number;
   topProducts: AnalyticsTopProduct[];
+  dailySeries: AnalyticsDailyPoint[];
 }
 
 export function sumPaidRevenue(orders: ApiOrder[]): number {
@@ -90,6 +98,27 @@ export function summarizeAnalyticsPeriod(
     .sort((a, b) => b.revenue - a.revenue || b.unitsSold - a.unitsSold)
     .slice(0, 6);
 
+  const dayMap = new Map<string, { revenue: number; orders: number }>();
+  for (const order of activeOrders) {
+    const dt = new Date(order.created_at);
+    if (Number.isNaN(dt.getTime())) continue;
+    const key = dt.toISOString().slice(0, 10);
+    const prev = dayMap.get(key) ?? { revenue: 0, orders: 0 };
+    prev.revenue += Number(order.total) || 0;
+    prev.orders += 1;
+    dayMap.set(key, prev);
+  }
+
+  const dailySeries: AnalyticsDailyPoint[] = Array.from(dayMap.entries())
+    .sort(([a], [b]) => a.localeCompare(b))
+    .slice(-14)
+    .map(([date, bucket]) => ({
+      date,
+      label: date.slice(5),
+      revenue: Number(bucket.revenue.toFixed(2)),
+      orders: bucket.orders,
+    }));
+
   return {
     filteredOrders,
     activeOrders,
@@ -98,5 +127,6 @@ export function summarizeAnalyticsPeriod(
     totalOrders,
     avgOrderValue,
     topProducts,
+    dailySeries,
   };
 }
