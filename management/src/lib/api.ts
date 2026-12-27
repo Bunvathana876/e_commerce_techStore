@@ -1,5 +1,11 @@
 import { getAccessToken, getSessionEpoch, logout } from "./auth";
 import { API_BASE_URL } from "./config";
+import {
+  buildExportQuery,
+  extractDownloadFilename,
+  type ExportFileResult,
+  type ExportFormat,
+} from "./export-download";
 
 export { API_BASE_URL };
 
@@ -540,6 +546,17 @@ export const ordersApi = {
     });
   },
 
+  bulkUpdateStatus: async (data: {
+    order_ids: number[];
+    status: string;
+    reason?: string;
+  }): Promise<ApiResponse<ApiBulkOrderStatusResponse>> => {
+    return request<ApiResponse<ApiBulkOrderStatusResponse>>("/orders/bulk-status", {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  },
+
   delete: async (
     id: number,
     reason?: string
@@ -1009,6 +1026,26 @@ export const sellerProductsApi = {
     const qs = query.toString() ? `?${query.toString()}` : "";
     return request<ApiResponse<ApiProductPagination>>(`/seller/products${qs}`);
   },
+
+  exportProducts: async (params?: {
+    format?: ExportFormat;
+    category_id?: number;
+    status?: string;
+    search?: string;
+  }): Promise<ExportFileResult> => {
+    const format = params?.format ?? "csv";
+    const qs = buildExportQuery({
+      format,
+      category_id: params?.category_id,
+      status: params?.status,
+      search: params?.search,
+    });
+    return downloadExportFile(
+      `/seller/export/products${qs}`,
+      `seller-products.${format}`,
+      format === "json" ? "application/json; charset=utf-8" : "text/csv; charset=utf-8"
+    );
+  },
 };
 
 // ==========================================
@@ -1059,6 +1096,24 @@ export const sellerApi = {
     }
   ): Promise<ApiResponse<ApiOrderTracking>> => {
     return ordersApi.updateTracking(orderId, data);
+  },
+
+  exportOrders: async (params?: {
+    format?: ExportFormat;
+    status?: string;
+    search?: string;
+  }): Promise<ExportFileResult> => {
+    const format = params?.format ?? "csv";
+    const qs = buildExportQuery({
+      format,
+      status: params?.status,
+      search: params?.search,
+    });
+    return downloadExportFile(
+      `/seller/export/orders${qs}`,
+      `seller-orders.${format}`,
+      format === "json" ? "application/json; charset=utf-8" : "text/csv; charset=utf-8"
+    );
   },
 };
 
@@ -2072,6 +2127,45 @@ export interface ApiInventoryReport {
   warehouses: ApiWarehouseInventorySummary[];
 }
 
+export interface ApiBulkOrderStatusResponse {
+  status: string;
+  updated_ids: number[];
+  updated_count: number;
+  failed: { order_id: number; detail: string }[];
+}
+
+async function downloadExportFile(
+  path: string,
+  fallbackFilename: string,
+  fallbackMime: string
+): Promise<ExportFileResult> {
+  const token = getAccessToken();
+  const res = await fetch(`${API_BASE_URL}${path}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (!res.ok) {
+    let message = `Export failed (${res.status}).`;
+    try {
+      const payload = await res.json();
+      if (payload?.detail) {
+        message = typeof payload.detail === "string" ? payload.detail : message;
+      } else if (payload?.message) {
+        message = payload.message;
+      }
+    } catch {
+      // Non-JSON error body
+    }
+    throw new Error(message);
+  }
+  const content = await res.text();
+  const contentType = res.headers.get("content-type") || fallbackMime;
+  const filename = extractDownloadFilename(
+    res.headers.get("content-disposition"),
+    fallbackFilename
+  );
+  return { content, filename, contentType };
+}
+
 export const reportsApi = {
   getExecutive: async (days: number = 30): Promise<ApiResponse<ApiExecutiveReport>> => {
     return request<ApiResponse<ApiExecutiveReport>>(`/reports/executive?days=${days}`);
@@ -2082,17 +2176,88 @@ export const reportsApi = {
   },
 
   downloadLedgerCsv: async (ledger: "inventory" | "refunds"): Promise<string> => {
-    const token = getAccessToken();
-    const res = await fetch(
-      `${API_BASE_URL}/reports/ledger-export?ledger=${encodeURIComponent(ledger)}`,
-      {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      }
+    const file = await downloadExportFile(
+      `/reports/ledger-export?ledger=${encodeURIComponent(ledger)}`,
+      `${ledger}-ledger.csv`,
+      "text/csv; charset=utf-8"
     );
-    if (!res.ok) {
-      throw new Error(`Failed to export ${ledger} ledger (${res.status}).`);
-    }
-    return res.text();
+    return file.content;
+  },
+
+  exportOrders: async (params?: {
+    format?: ExportFormat;
+    status?: string;
+    payment_status?: string;
+    days?: number;
+    search?: string;
+  }): Promise<ExportFileResult> => {
+    const format = params?.format ?? "csv";
+    const qs = buildExportQuery({
+      format,
+      status: params?.status,
+      payment_status: params?.payment_status,
+      days: params?.days,
+      search: params?.search,
+    });
+    return downloadExportFile(
+      `/reports/export/orders${qs}`,
+      `orders-export.${format}`,
+      format === "json" ? "application/json; charset=utf-8" : "text/csv; charset=utf-8"
+    );
+  },
+
+  exportProducts: async (params?: {
+    format?: ExportFormat;
+    category_id?: number;
+    status?: string;
+    search?: string;
+  }): Promise<ExportFileResult> => {
+    const format = params?.format ?? "csv";
+    const qs = buildExportQuery({
+      format,
+      category_id: params?.category_id,
+      status: params?.status,
+      search: params?.search,
+    });
+    return downloadExportFile(
+      `/reports/export/products${qs}`,
+      `products-export.${format}`,
+      format === "json" ? "application/json; charset=utf-8" : "text/csv; charset=utf-8"
+    );
+  },
+
+  exportCustomers: async (params?: {
+    format?: ExportFormat;
+    role?: string;
+    is_active?: boolean;
+    search?: string;
+  }): Promise<ExportFileResult> => {
+    const format = params?.format ?? "csv";
+    const qs = buildExportQuery({
+      format,
+      role: params?.role,
+      is_active: params?.is_active,
+      search: params?.search,
+    });
+    return downloadExportFile(
+      `/reports/export/customers${qs}`,
+      `customers-export.${format}`,
+      format === "json" ? "application/json; charset=utf-8" : "text/csv; charset=utf-8"
+    );
+  },
+
+  exportExecutive: async (params?: {
+    format?: ExportFormat;
+    days?: number;
+  }): Promise<ExportFileResult> => {
+    const format = params?.format ?? "csv";
+    const days = params?.days ?? 30;
+    const qs = buildExportQuery({ format, days });
+    return downloadExportFile(
+      `/reports/export/executive${qs}`,
+      `executive-report-${days}d.${format}`,
+      format === "json" ? "application/json; charset=utf-8" : "text/csv; charset=utf-8"
+    );
   },
 };
 

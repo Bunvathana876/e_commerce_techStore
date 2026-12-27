@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Download,
   MapPin,
   Package,
   RefreshCw,
@@ -22,6 +23,7 @@ import {
   type ApiSellerOrder,
 } from "@/lib/api";
 import { getAccessToken, isTokenExpired, logout } from "@/lib/auth";
+import { triggerFileDownload } from "@/lib/export-download";
 
 const STATUS_FILTERS = [
   { label: "All Orders", value: "all" },
@@ -47,6 +49,7 @@ export default function SellerOrdersPage() {
   const [totalPages, setTotalPages] = useState(1);
 
   const [updatingOrderId, setUpdatingOrderId] = useState<number | null>(null);
+  const [exporting, setExporting] = useState(false);
 
   // Tracking drawer state
   const [trackingOrder, setTrackingOrder] = useState<ApiSellerOrder | null>(null);
@@ -99,6 +102,24 @@ export default function SellerOrdersPage() {
   useEffect(() => {
     void loadOrders();
   }, [loadOrders]);
+
+  const handleExportSellerOrders = async () => {
+    setExporting(true);
+    setError(null);
+    try {
+      const file = await sellerApi.exportOrders({
+        format: "csv",
+        status: statusFilter,
+        search: searchQuery || undefined,
+      });
+      triggerFileDownload(file);
+      showToast(`Exported ${file.filename}`);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Failed to export seller orders.");
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const handleAdvanceStatus = async (order: ApiSellerOrder, nextStatus: "processing" | "shipped") => {
     setUpdatingOrderId(order.id);
@@ -182,14 +203,25 @@ export default function SellerOrdersPage() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => void loadOrders()}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50 transition self-start"
-        >
-          <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
-          Refresh
-        </button>
+        <div className="flex flex-wrap items-center gap-2 self-start">
+          <button
+            type="button"
+            onClick={() => void handleExportSellerOrders()}
+            disabled={exporting}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50 transition disabled:opacity-50 cursor-pointer"
+          >
+            <Download size={14} aria-hidden="true" />
+            {exporting ? "Exporting..." : "Export CSV"}
+          </button>
+          <button
+            type="button"
+            onClick={() => void loadOrders()}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50 transition cursor-pointer"
+          >
+            <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
+            Refresh
+          </button>
+        </div>
       </div>
 
       {/* Filters & Search */}

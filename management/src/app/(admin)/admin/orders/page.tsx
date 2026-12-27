@@ -12,8 +12,10 @@ import {
   Trash2,
   DollarSign,
   AlertCircle,
+  Download,
 } from "lucide-react";
-import { ordersApi, ApiOrder } from "@/lib/api";
+import { ordersApi, reportsApi, ApiOrder } from "@/lib/api";
+import { triggerFileDownload, type ExportFormat } from "@/lib/export-download";
 import { sumPaidRevenue } from "@/lib/analytics-utils";
 
 const statusFilters = ["All", "pending", "processing", "shipped", "delivered", "cancelled"];
@@ -25,6 +27,7 @@ export default function OrdersPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [updatingId, setUpdatingId] = useState<number | null>(null);
+  const [exportingFormat, setExportingFormat] = useState<ExportFormat | null>(null);
   const [deleteModalId, setDeleteModalId] = useState<number | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -51,6 +54,23 @@ export default function OrdersPage() {
   useEffect(() => {
     loadOrders();
   }, [loadOrders]);
+
+  const handleExportOrders = async (format: ExportFormat) => {
+    setExportingFormat(format);
+    try {
+      const file = await reportsApi.exportOrders({
+        format,
+        status: statusFilter !== "All" ? statusFilter : undefined,
+        search: search.trim() || undefined,
+      });
+      triggerFileDownload(file);
+      showToast(`Exported ${file.filename}`);
+    } catch (err: unknown) {
+      showToast(err instanceof Error ? err.message : "Failed to export orders");
+    } finally {
+      setExportingFormat(null);
+    }
+  };
 
   const handleStatusChange = async (orderId: number, newStatus: string) => {
     setUpdatingId(orderId);
@@ -148,14 +168,35 @@ export default function OrdersPage() {
             Orders from the latest refresh
           </p>
         </div>
-        <button
-          onClick={loadOrders}
-          disabled={loading}
-          className="p-2.5 rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 transition self-start sm:self-auto flex items-center gap-2 text-sm font-medium shadow-sm"
-        >
-          <RefreshCw size={16} className={loading ? "animate-spin text-[#5B4FE9]" : ""} />
-          Refresh
-        </button>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <button
+            type="button"
+            onClick={() => void handleExportOrders("csv")}
+            disabled={exportingFormat !== null}
+            className="min-h-10 px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 transition flex items-center gap-2 text-xs font-semibold shadow-sm disabled:opacity-50 cursor-pointer"
+          >
+            <Download size={14} aria-hidden="true" />
+            {exportingFormat === "csv" ? "Exporting..." : "Export CSV"}
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleExportOrders("json")}
+            disabled={exportingFormat !== null}
+            className="min-h-10 px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 transition flex items-center gap-2 text-xs font-semibold shadow-sm disabled:opacity-50 cursor-pointer"
+          >
+            <Download size={14} aria-hidden="true" />
+            {exportingFormat === "json" ? "Exporting..." : "Export JSON"}
+          </button>
+          <button
+            type="button"
+            onClick={loadOrders}
+            disabled={loading}
+            className="min-h-10 px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 transition flex items-center gap-2 text-xs font-semibold shadow-sm cursor-pointer"
+          >
+            <RefreshCw size={15} className={loading ? "animate-spin text-[#5B4FE9]" : ""} />
+            Refresh
+          </button>
+        </div>
       </div>
 
       {/* Stats Cards */}

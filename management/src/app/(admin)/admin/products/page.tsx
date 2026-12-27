@@ -11,8 +11,10 @@ import {
   Package,
   RefreshCw,
   Store,
+  Download,
 } from "lucide-react";
-import { productsApi, categoriesApi, ApiProduct, ApiCategory } from "@/lib/api";
+import { productsApi, categoriesApi, reportsApi, ApiProduct, ApiCategory } from "@/lib/api";
+import { triggerFileDownload } from "@/lib/export-download";
 import { API_BASE_URL } from "@/lib/config";
 
 const statusFilters = [
@@ -31,6 +33,8 @@ export default function ProductsPage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [exportFeedback, setExportFeedback] = useState<string | null>(null);
 
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
@@ -76,6 +80,25 @@ export default function ProductsPage() {
     loadData();
   }, [loadData]);
 
+  const handleExportProducts = async () => {
+    setExporting(true);
+    setExportFeedback(null);
+    try {
+      const file = await reportsApi.exportProducts({
+        format: "csv",
+        category_id: selectedCategory === "All" ? undefined : Number(selectedCategory),
+        status: statusFilter || undefined,
+        search: search.trim() || undefined,
+      });
+      triggerFileDownload(file);
+      setExportFeedback(`Exported ${file.filename}`);
+    } catch (err) {
+      setExportFeedback(err instanceof Error ? err.message : "Failed to export products.");
+    } finally {
+      setExporting(false);
+    }
+  };
+
   const handleDelete = async (id: number, name: string) => {
     if (!confirm(`Are you sure you want to delete "${name}"?`)) return;
     setDeletingId(id);
@@ -100,25 +123,51 @@ export default function ProductsPage() {
             {loading ? "Loading products…" : loadError ? "Products unavailable" : `${productTotal} matching products`}
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
+            type="button"
+            onClick={() => void handleExportProducts()}
+            disabled={exporting}
+            className="inline-flex min-h-11 items-center gap-2 px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-gray-700 text-xs font-semibold hover:bg-gray-50 transition disabled:opacity-50 cursor-pointer"
+          >
+            <Download size={15} aria-hidden="true" />
+            {exporting ? "Exporting..." : "Export CSV"}
+          </button>
+          <button
+            type="button"
             onClick={loadData}
             disabled={loading}
             aria-label="Refresh products"
-            className="min-h-11 min-w-11 rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 transition"
+            className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 transition cursor-pointer"
             title="Refresh"
           >
             <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
           </button>
           <Link
             href="/admin/products/create"
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#5B4FE9] text-white text-sm font-semibold rounded-xl hover:bg-[#4E43DC] transition-all shadow-sm hover:shadow-md"
+            className="inline-flex min-h-11 items-center justify-center gap-2 px-5 py-2.5 bg-[#5B4FE9] text-white text-sm font-semibold rounded-xl hover:bg-[#4E43DC] transition-all shadow-sm hover:shadow-md"
           >
             <Plus size={18} />
             Add Product
           </Link>
         </div>
       </div>
+
+      {exportFeedback && (
+        <div
+          role="status"
+          className="px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700 flex items-center justify-between"
+        >
+          <span>{exportFeedback}</span>
+          <button
+            type="button"
+            onClick={() => setExportFeedback(null)}
+            className="font-semibold underline cursor-pointer"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       {/* Search + Status Filters */}
       <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] p-4 space-y-4">
