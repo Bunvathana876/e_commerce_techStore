@@ -290,7 +290,7 @@ export default function SellerDashboardPage() {
                         </span>
                       </div>
                       <p className="text-xs text-[#8C93A3] mt-0.5 truncate">
-                        {order.user?.name || `Customer #${order.user_id}`} ·{" "}
+                        {order.user?.name || "Customer"} ·{" "}
                         {order.seller_items.length} store item(s)
                       </p>
                     </div>

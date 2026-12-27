@@ -7,6 +7,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.models.category import Category
+from app.models.order import OrderItem
 from app.models.product import Product
 from app.models.seller import Seller
 from app.schemas.category import CategoryCreate, CategoryUpdate
@@ -273,6 +274,15 @@ class ProductService:
         return ProductService.get_product_by_id(db, product.id)
 
     @staticmethod
+    def _product_has_historical_orders(db: Session, product_id: int) -> bool:
+        return (
+            db.scalar(
+                select(OrderItem.id).where(OrderItem.product_id == product_id).limit(1)
+            )
+            is not None
+        )
+
+    @staticmethod
     def update_product(db: Session, product_id: int, data: ProductUpdate) -> Product:
         product = ProductService.get_product_by_id(db, product_id)
         old_seller_id = product.seller_id
@@ -282,13 +292,22 @@ class ProductService:
         if "category_id" in update_dict and update_dict["category_id"] is not None:
             ProductService.get_category_by_id(db, update_dict["category_id"])
 
-        if "seller_id" in update_dict and update_dict["seller_id"] is not None:
-            seller = db.scalar(select(Seller).where(Seller.id == update_dict["seller_id"]))
-            if not seller:
+        if "seller_id" in update_dict and update_dict["seller_id"] != old_seller_id:
+            if ProductService._product_has_historical_orders(db, product_id):
                 raise HTTPException(
-                    status_code=status.HTTP_400_BAD_REQUEST,
-                    detail=f"Seller with id {update_dict['seller_id']} does not exist.",
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail=(
+                        "Cannot transfer product ownership to another seller after orders "
+                        "have been placed for this product."
+                    ),
                 )
+            if update_dict["seller_id"] is not None:
+                seller = db.scalar(select(Seller).where(Seller.id == update_dict["seller_id"]))
+                if not seller:
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail=f"Seller with id {update_dict['seller_id']} does not exist.",
+                    )
 
         for key, value in update_dict.items():
             setattr(product, key, value)
@@ -322,6 +341,14 @@ class ProductService:
     @staticmethod
     def delete_product(db: Session, product_id: int) -> None:
         product = ProductService.get_product_by_id(db, product_id)
+        if ProductService._product_has_historical_orders(db, product_id):
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=(
+                    "Cannot delete a product with historical orders; mark it inactive "
+                    "to preserve order history and seller attribution."
+                ),
+            )
         seller_id = product.seller_id
         db.delete(product)
         db.commit()

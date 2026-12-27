@@ -170,12 +170,22 @@ class ShipmentService:
         return events
 
     @staticmethod
-    def _build_response(order: Order) -> OrderTrackingResponse:
+    def _build_response(
+        order: Order,
+        *,
+        redact_internal_notes: bool = False,
+    ) -> OrderTrackingResponse:
         shipment = order.shipment
         if shipment and shipment.events:
             events = [OrderTrackingEventResponse.model_validate(ev) for ev in shipment.events]
         else:
             events = ShipmentService._derive_baseline_events(order)
+
+        shipment_summary = None
+        if shipment:
+            shipment_summary = OrderShipmentSummary.model_validate(shipment)
+            if redact_internal_notes:
+                shipment_summary = shipment_summary.model_copy(update={"notes": None})
 
         return OrderTrackingResponse(
             order_id=order.id,
@@ -183,14 +193,22 @@ class ShipmentService:
             payment_status=order.payment_status,
             shipping_address=order.shipping_address,
             has_shipment_record=shipment is not None,
-            shipment=OrderShipmentSummary.model_validate(shipment) if shipment else None,
+            shipment=shipment_summary,
             events=events,
         )
 
     @staticmethod
     def get_order_tracking(db: Session, order_id: int, actor: User) -> OrderTrackingResponse:
         order = ShipmentService._authorize_read(db, order_id, actor)
-        return ShipmentService._build_response(order)
+        redact_notes = False
+        if not AuthorizationService.is_admin(actor) and order.user_id != actor.id:
+            seller_ids = set(AuthorizationService.seller_ids(db, actor))
+            exclusively_owned = bool(order.items) and all(
+                item.product is not None and item.product.seller_id in seller_ids
+                for item in order.items
+            )
+            redact_notes = not exclusively_owned
+        return ShipmentService._build_response(order, redact_internal_notes=redact_notes)
 
     @staticmethod
     def upsert_order_tracking(

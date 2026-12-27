@@ -5,6 +5,7 @@ from app.core.dependencies import require_roles
 from app.db.database import get_db
 from app.models.user import User
 from app.schemas.seller import SellerProfileUpdate, SellerResponse
+from app.services.authorization_service import AuthorizationService
 from app.services.order_service import OrderService
 from app.services.product_service import ProductService
 from app.services.seller_service import SellerService
@@ -87,12 +88,7 @@ def get_my_seller_dashboard(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles("seller", "admin")),
 ):
-    seller = SellerService.get_seller_by_user_id(db, current_user.id)
-    if not seller:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Seller store profile not found.",
-        )
+    seller = AuthorizationService.require_active_seller_store(db, current_user)
     dashboard = OrderService.get_seller_dashboard(db, seller=seller)
     return {
         "success": True,
@@ -110,12 +106,7 @@ def list_my_seller_orders(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles("seller", "admin")),
 ):
-    seller = SellerService.get_seller_by_user_id(db, current_user.id)
-    if not seller:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Seller store profile not found.",
-        )
+    seller = AuthorizationService.require_active_seller_store(db, current_user)
     result = OrderService.get_seller_orders(
         db,
         seller=seller,

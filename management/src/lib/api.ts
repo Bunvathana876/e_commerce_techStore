@@ -165,10 +165,24 @@ export interface ApiOrder {
   shipment?: ApiOrderShipment | null;
 }
 
-export interface ApiSellerOrder extends ApiOrder {
+export interface ApiSellerOrderCustomer {
+  name: string;
+}
+
+export interface ApiSellerOrder {
+  id: number;
+  user?: ApiSellerOrderCustomer | null;
+  status: string;
+  payment_method: string;
+  payment_status: string;
+  shipping_address: string;
+  created_at: string;
+  updated_at: string;
+  items: ApiOrderItem[];
   seller_items: ApiOrderItem[];
   seller_subtotal: number | string;
   can_update_status: boolean;
+  shipment?: ApiOrderShipment | null;
 }
 
 export interface ApiSellerOrderPagination {
@@ -1023,8 +1037,11 @@ export const sellerApi = {
   updateOrderStatus: async (
     orderId: number,
     data: { status: string; reason?: string }
-  ): Promise<ApiResponse<ApiOrder>> => {
-    return ordersApi.updateStatus(orderId, data);
+  ): Promise<ApiResponse<ApiSellerOrder>> => {
+    return request<ApiResponse<ApiSellerOrder>>(`/orders/${orderId}/status`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+    });
   },
 
   updateOrderTracking: async (

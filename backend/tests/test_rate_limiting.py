@@ -378,11 +378,19 @@ def test_existing_authentication_flows_remain_compatible(client):
 # Phase 3 Hardening: Distributed Redis Rate Limiting Multi-Worker Tests
 # ==============================================================================
 
+import os
+
+TEST_REDIS_URL = os.environ.get(
+    "TEST_REDIS_URL",
+    "redis://:test_redis_secret_123@localhost:6389/0",
+)
+
+
 def _is_test_redis_available() -> bool:
     try:
         import redis
         client = redis.Redis.from_url(
-            "redis://:test_redis_secret_123@localhost:6389/0",
+            TEST_REDIS_URL,
             socket_connect_timeout=0.5,
         )
         return bool(client.ping())
@@ -400,7 +408,7 @@ def test_redis_rate_limit_storage_atomic_lua():
     import time
 
     storage = RedisRateLimitStorage(
-        redis_url="redis://:test_redis_secret_123@localhost:6389/0",
+        redis_url=TEST_REDIS_URL,
         fail_open=False,
     )
     storage.clear()
@@ -442,7 +450,7 @@ def test_redis_rate_limit_multi_process_shared_quota():
     import multiprocessing
     from app.core.rate_limit import RedisRateLimitStorage
 
-    redis_url = "redis://:test_redis_secret_123@localhost:6389/0"
+    redis_url = TEST_REDIS_URL
     storage = RedisRateLimitStorage(redis_url=redis_url, fail_open=False)
     storage.clear()
     key = "test:cross_worker:ip_10_0_0_1"

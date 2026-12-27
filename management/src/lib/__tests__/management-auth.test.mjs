@@ -1,5 +1,11 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, it, beforeEach } from "node:test";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const managementRoot = path.resolve(__dirname, "../../..");
 
 class MockStorage {
   privateStore = new Map();
@@ -120,8 +126,10 @@ describe("Management Portal Session & Role Isolation", () => {
   it("8. Cross-origin redirects are validated against allowlist", () => {
     assert.equal(isAllowlistedOrigin("http://localhost:3000"), true);
     assert.equal(isAllowlistedOrigin("http://localhost:3001"), true);
+    assert.equal(isAllowlistedOrigin("http://localhost:3002"), true);
     assert.equal(isAllowlistedOrigin("http://127.0.0.1:3000"), true);
     assert.equal(isAllowlistedOrigin("http://127.0.0.1:3001"), true);
+    assert.equal(isAllowlistedOrigin("http://127.0.0.1:3002"), true);
     assert.equal(isAllowlistedOrigin("https://evil.com"), false);
     assert.equal(isAllowlistedOrigin("http://localhost:8000"), false);
   });
@@ -176,5 +184,33 @@ describe("Management Portal Session & Role Isolation", () => {
 
     assert.equal(isLoggedIn(), false);
     assert.equal(mockStorage.getItem(AUTH_KEY), null);
+  });
+
+  it("12. Enforces login-only auth surface with no sign-up page and redirects /register to /login", async () => {
+    const registerPagePath = path.join(
+      managementRoot,
+      "src/app/(auth)/register/page.tsx"
+    );
+    assert.equal(fs.existsSync(registerPagePath), false);
+
+    const authFormSource = fs.readFileSync(
+      path.join(managementRoot, "src/app/(auth)/components/AuthForm.tsx"),
+      "utf8"
+    );
+    assert.equal(authFormSource.includes("/register"), false);
+    assert.equal(authFormSource.includes("Create account"), false);
+    assert.equal(authFormSource.includes("Create an account"), false);
+    assert.equal(authFormSource.includes("authApi.register"), false);
+    assert.equal(authFormSource.includes('autoComplete="username"'), true);
+    assert.equal(authFormSource.includes('autoComplete="current-password"'), true);
+
+    const { default: nextConfig } = await import("../../../next.config.ts");
+    assert.equal(typeof nextConfig.redirects, "function");
+    const rules = await nextConfig.redirects();
+    for (const source of ["/register", "/signup", "/sign-up"]) {
+      const match = rules.find((r) => r.source === source);
+      assert.ok(match, `Expected redirect rule for ${source}`);
+      assert.equal(match.destination, "/login");
+    }
   });
 });

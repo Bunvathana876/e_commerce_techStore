@@ -11,17 +11,25 @@ export default function ManagementRootPage() {
     let cancelled = false;
     void validateManagementSession().then((user) => {
       if (cancelled) return;
-      router.replace(user?.role === "admin" ? "/admin/dashboard" : user?.role === "seller" ? "/seller" : "/login");
+      router.replace(
+        user?.role === "admin"
+          ? "/admin/dashboard"
+          : user?.role === "seller"
+          ? "/seller"
+          : "/login"
+      );
     });
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [router]);
 
   return (
-    <div className="min-h-dvh flex items-center justify-center bg-[#F4F5F8]">
+    <div className="min-h-dvh flex items-center justify-center bg-[#F4F6FA]">
       <div className="flex flex-col items-center gap-3">
-        <div className="w-8 h-8 border-3 border-[#5B4FE9] border-t-transparent rounded-full animate-spin" />
-        <p className="text-xs font-semibold text-[#8C93A3] tracking-wide">
-          Routing to Portal…
+        <div className="w-7 h-7 border-2 border-[#2347A6] border-t-transparent rounded-full animate-spin" />
+        <p className="text-[13px] font-medium text-[#64748B]">
+          Opening Management…
         </p>
       </div>
     </div>

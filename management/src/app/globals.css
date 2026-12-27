@@ -80,6 +80,24 @@
   }
 }
 
+/* Auth input autofill highlight (non-color inset ring + legible ink) */
+.bp-auth-input:is(:autofill, :-webkit-autofill) {
+  box-shadow:
+    inset 0 0 0 1.5px rgba(35, 71, 166, 0.32),
+    inset 0 0 0 100vmax #f8fafc;
+  -webkit-text-fill-color: #111827;
+  caret-color: #111827;
+}
+
+.bp-auth-input:is(:autofill, :-webkit-autofill):focus {
+  box-shadow:
+    0 0 0 3px rgba(35, 71, 166, 0.14),
+    inset 0 0 0 1.5px #2347a6,
+    inset 0 0 0 100vmax #ffffff;
+  -webkit-text-fill-color: #111827;
+  caret-color: #111827;
+}
+
 /* Zentra surface helpers */
 .zentra-well {
   background-color: var(--surface-well);

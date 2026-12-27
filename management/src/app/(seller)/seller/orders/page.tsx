@@ -290,7 +290,7 @@ export default function SellerOrdersPage() {
                     </div>
                     <p className="text-xs text-slate-500 flex items-center gap-1.5">
                       <MapPin size={12} />
-                      {order.user?.name || `Customer #${order.user_id}`} — {order.shipping_address}
+                      {order.user?.name || "Customer"} — {order.shipping_address}
                     </p>
                   </div>
 

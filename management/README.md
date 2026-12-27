@@ -108,7 +108,7 @@ The Blue Panda E-Commerce platform follows a decoupled architecture where the ad
 | **Icons & UI** | [Lucide React](https://lucide.dev/), [React Icons](https://react-icons.github.io/react-icons/) |
 | **Utilities** | `clsx`, `tailwind-merge`, `@svgr/webpack` |
 | **Testing** | Node.js Built-in Test Runner (`--experimental-strip-types`) |
-| **Containerization** | Docker (Alpine Node 20 runtime) |
+| **Containerization** | Docker (Alpine Node 24 runtime) |
 
 ---
 
@@ -150,7 +150,7 @@ management/
 
 ### Prerequisites
 
-- **Node.js:** `v20.x` or higher
+- **Node.js:** `v24.x`
 - **npm:** `v10.x` or higher
 - **Blue Panda Backend:** FastAPI server running on `http://localhost:8000` (optional for frontend development with mock data)
 
@@ -194,7 +194,7 @@ NEXT_PUBLIC_STOREFRONT_URL=http://localhost:3000
 
 ## 🐳 Docker Deployment
 
-The application includes an optimized, production-ready `Dockerfile` built on Node 20 Alpine.
+The application includes `Dockerfile` (local dev) and `Dockerfile.prod` (multi-stage production) built on Node 24 Alpine.
 
 ### Build and Run with Docker
 

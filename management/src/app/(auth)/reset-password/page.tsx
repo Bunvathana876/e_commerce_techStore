@@ -9,7 +9,6 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
-  KeyRound,
   Loader2,
 } from "lucide-react";
 import { authApi } from "@/lib/api";
@@ -20,12 +19,12 @@ interface ResetFieldErrors {
 }
 
 function validateNewPassword(value: string): string | undefined {
-  if (!value) return "Enter a new password.";
-  if (value.length < 8) return "Password must be at least 8 characters long.";
-  if (value.length > 128) return "Password must not exceed 128 characters.";
-  if (value.trim().length === 0) return "Password cannot consist only of spaces.";
+  if (!value) return "Enter a new password";
+  if (value.length < 8) return "Password must be at least 8 characters";
+  if (value.length > 128) return "Password must not exceed 128 characters";
+  if (value.trim().length === 0) return "Password cannot consist only of spaces";
   if (new Set(value).size === 1) {
-    return "Choose a stronger password without repeating a single character.";
+    return "Choose a stronger password without repeating a single character";
   }
   return undefined;
 }
@@ -47,6 +46,10 @@ function ResetPasswordFormContent() {
 
   const newPasswordRef = useRef<HTMLInputElement>(null);
   const confirmPasswordRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    document.title = "Set new password | Blue Panda Management";
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -88,7 +91,7 @@ function ResetPasswordFormContent() {
         confirmPassword:
           prev.confirmPassword && confirmPassword
             ? value !== confirmPassword
-              ? "Passwords do not match."
+              ? "Passwords do not match"
               : undefined
             : prev.confirmPassword,
       }));
@@ -102,7 +105,7 @@ function ResetPasswordFormContent() {
       setFieldErrors((prev) => ({
         ...prev,
         confirmPassword:
-          value !== newPassword ? "Passwords do not match." : undefined,
+          value !== newPassword ? "Passwords do not match" : undefined,
       }));
     }
   };
@@ -114,9 +117,9 @@ function ResetPasswordFormContent() {
     const nextErrors: ResetFieldErrors = {
       newPassword: validateNewPassword(newPassword),
       confirmPassword: !confirmPassword
-        ? "Confirm your new password."
+        ? "Confirm your new password"
         : newPassword !== confirmPassword
-        ? "Passwords do not match."
+        ? "Passwords do not match"
         : undefined,
     };
 
@@ -148,35 +151,24 @@ function ResetPasswordFormContent() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <Link
-          href="/login"
-          className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#525866] hover:text-[#14171F] transition-colors"
+      <div className="space-y-1.5">
+        <h1
+          id="reset-password-heading"
+          className="text-[22px] leading-[1.25] font-semibold tracking-[-0.01em] text-[#111827]"
         >
-          <ArrowLeft size={14} aria-hidden="true" />
-          Back to sign in
-        </Link>
-      </div>
-
-      <div className="space-y-3">
-        <div className="w-10 h-10 rounded-[11px] bg-[#F1F0FF] border border-[#E2DFFF] text-[#5B4FE9] flex items-center justify-center">
-          <KeyRound size={18} aria-hidden="true" />
-        </div>
-        <div className="space-y-1.5">
-          <h1 className="text-[24px] sm:text-[26px] font-bold tracking-[-0.025em] text-[#14171F]">
-            Set a new password
-          </h1>
-          <p className="text-[13.5px] leading-relaxed text-[#525866]">
-            Choose a strong password for your Blue Panda Management account.
-          </p>
-        </div>
+          Set new password
+        </h1>
+        <p className="text-[14px] leading-[1.5] text-[#4B5565]">
+          Choose a new password for your Management account
+        </p>
       </div>
 
       {checking ? (
-        <div className="rounded-[14px] bg-[#F8F9FB] border border-[#ECEDF2] py-10 px-4 flex flex-col items-center justify-center text-[#525866] text-[13px] gap-2.5">
+        <div className="rounded-[10px] bg-[#F8FAFC] border border-[#E2E8F0] py-10 px-4 flex flex-col items-center justify-center text-[#4B5565] text-[13px] gap-2.5">
           <Loader2
-            size={21}
-            className="animate-spin text-[#5B4FE9]"
+            size={20}
+            strokeWidth={1.75}
+            className="animate-spin text-[#2347A6]"
             aria-hidden="true"
           />
           <span>Verifying reset link…</span>
@@ -185,81 +177,104 @@ function ResetPasswordFormContent() {
         <div className="space-y-4">
           <div
             role="status"
-            className="rounded-[14px] bg-[#E8F8EE] border border-[#CBEED9] p-4 text-[#0F5132] flex items-start gap-3"
+            className="rounded-[10px] bg-[#F0FDF4] border border-[#BBF7D0] p-4 text-[#166534] flex items-start gap-3"
           >
             <CheckCircle2
-              size={18}
-              className="shrink-0 mt-0.5 text-[#12A150]"
+              size={16}
+              strokeWidth={1.75}
+              className="shrink-0 mt-0.5 text-[#16A34A]"
               aria-hidden="true"
             />
             <div className="space-y-1">
-              <p className="text-[13.5px] font-semibold">Password updated</p>
-              <p className="text-[12.5px] leading-relaxed">
+              <p className="text-[13px] font-medium">Password updated</p>
+              <p className="text-[13px] leading-[1.45] text-[#15803D]">
                 Previous sessions have been revoked. Sign in with your new
-                password to open your workspace.
+                password to continue.
               </p>
             </div>
           </div>
 
           <Link
             href="/login"
-            className="w-full h-11 rounded-[11px] bg-[#5B4FE9] hover:bg-[#4E43DC] text-white text-[14px] font-semibold shadow-[0_6px_16px_-3px_rgba(91,79,233,0.35)] flex items-center justify-center transition-colors"
+            className="w-full h-12 sm:h-11 rounded-[10px] bg-[#2347A6] hover:bg-[#1B398A] text-white text-[14px] font-medium shadow-[0_1px_2px_rgba(15,23,42,0.10),inset_0_1px_0_rgba(255,255,255,0.14)] flex items-center justify-center transition-colors"
           >
-            Sign in to Management
+            Sign in
           </Link>
         </div>
       ) : !tokenValid ? (
         <div className="space-y-4">
           <div
             role="alert"
-            className="rounded-[14px] bg-rose-50/90 border border-rose-200 p-4 text-rose-800 flex items-start gap-3"
+            className="rounded-[10px] bg-[#FEF2F2] border border-[#FECACA] p-4 text-[#991B1B] flex items-start gap-3"
           >
             <AlertCircle
-              size={18}
-              className="shrink-0 mt-0.5 text-rose-600"
+              size={16}
+              strokeWidth={1.75}
+              className="shrink-0 mt-0.5 text-[#DC2626]"
               aria-hidden="true"
             />
             <div className="space-y-1">
-              <p className="text-[13.5px] font-semibold">
+              <p className="text-[13px] font-medium">
                 Reset link invalid or expired
               </p>
-              <p className="text-[12.5px] leading-relaxed">
-                This password reset token has expired, already been used, or is
-                incomplete. Request a fresh link to continue.
+              <p className="text-[13px] leading-[1.45]">
+                This reset link has expired, already been used, or is
+                incomplete. Request a new link to continue.
               </p>
             </div>
           </div>
 
           <Link
             href="/forgot-password"
-            className="w-full h-11 rounded-[11px] bg-[#5B4FE9] hover:bg-[#4E43DC] text-white text-[14px] font-semibold shadow-[0_6px_16px_-3px_rgba(91,79,233,0.35)] flex items-center justify-center transition-colors"
+            className="w-full h-12 sm:h-11 rounded-[10px] bg-[#2347A6] hover:bg-[#1B398A] text-white text-[14px] font-medium shadow-[0_1px_2px_rgba(15,23,42,0.10),inset_0_1px_0_rgba(255,255,255,0.14)] flex items-center justify-center transition-colors"
           >
-            Request a new reset link
+            Request new reset link
           </Link>
+
+          <div className="text-center">
+            <Link
+              href="/login"
+              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#4B5565] hover:text-[#111827] py-1 transition-colors"
+            >
+              <ArrowLeft size={14} strokeWidth={1.75} aria-hidden="true" />
+              Back to sign in
+            </Link>
+          </div>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+        <form
+          aria-labelledby="reset-password-heading"
+          method="post"
+          action="/reset-password"
+          onSubmit={handleSubmit}
+          className="space-y-4"
+          noValidate
+        >
           {error && (
             <div
               role="alert"
-              className="rounded-[12px] bg-rose-50/90 border border-rose-200 px-3.5 py-3 text-[12.5px] text-rose-800 flex items-start gap-2.5"
+              className="rounded-[10px] bg-[#FEF2F2] border border-[#FECACA] px-3.5 py-3 text-[13px] text-[#991B1B] flex items-start gap-2.5"
             >
               <AlertCircle
                 size={16}
-                className="shrink-0 mt-0.5 text-rose-600"
+                strokeWidth={1.75}
+                className="shrink-0 mt-0.5 text-[#DC2626]"
                 aria-hidden="true"
               />
-              <span className="leading-relaxed">{error}</span>
+              <span className="leading-[1.45]">{error}</span>
             </div>
           )}
 
           <div className="space-y-1.5">
             <label
               htmlFor="new-password"
-              className="block text-[13px] font-semibold text-[#14171F]"
+              className="block text-[13px] font-medium text-[#111827]"
             >
               New password
             </label>
+            <p id="new-password-hint" className="text-[12px] text-[#64748B]">
+              At least 8 characters
+            </p>
             <div className="relative">
               <input
                 ref={newPasswordRef}
@@ -290,11 +305,11 @@ function ResetPasswordFormContent() {
                     ? "new-password-error"
                     : "new-password-hint"
                 }
-                placeholder="Minimum 8 characters"
-                className={`w-full h-11 rounded-[11px] bg-white pl-3.5 pr-11 text-base sm:text-[14px] text-[#14171F] placeholder:text-[#9CA3B4] border transition-[border-color,box-shadow] focus:outline-none ${
+                placeholder="Enter new password"
+                className={`bp-auth-input w-full h-12 sm:h-11 rounded-[10px] bg-white pl-3.5 pr-11 text-[16px] sm:text-[14px] text-[#111827] placeholder:text-[#94A3B8] border transition-[border-color,box-shadow] duration-150 focus:outline-none ${
                   fieldErrors.newPassword
-                    ? "border-rose-400 focus:border-rose-500 focus:ring-3 focus:ring-rose-500/15"
-                    : "border-[#CBD2DF] hover:border-[#B4BDCE] focus:border-[#5B4FE9] focus:ring-3 focus:ring-[#5B4FE9]/15"
+                    ? "border-[#DC2626] focus:border-[#DC2626] focus:ring-3 focus:ring-[#DC2626]/14"
+                    : "border-[#CBD5E1] hover:border-[#94A3B8] focus:border-[#2347A6] focus:ring-3 focus:ring-[#2347A6]/14"
                 }`}
               />
               <button
@@ -304,26 +319,21 @@ function ResetPasswordFormContent() {
                 aria-label={
                   showNewPassword ? "Hide new password" : "Show new password"
                 }
-                className="absolute right-0 top-0 w-11 h-11 rounded-r-[11px] flex items-center justify-center text-[#6B7280] hover:text-[#14171F] transition-colors cursor-pointer"
+                className="absolute right-0 top-0 w-12 h-12 sm:w-11 sm:h-11 rounded-r-[10px] flex items-center justify-center text-[#64748B] hover:text-[#111827] transition-colors cursor-pointer"
               >
                 {showNewPassword ? (
-                  <EyeOff size={17} aria-hidden="true" />
+                  <EyeOff size={16} strokeWidth={1.75} aria-hidden="true" />
                 ) : (
-                  <Eye size={17} aria-hidden="true" />
+                  <Eye size={16} strokeWidth={1.75} aria-hidden="true" />
                 )}
               </button>
             </div>
-            {fieldErrors.newPassword ? (
+            {fieldErrors.newPassword && (
               <p
                 id="new-password-error"
-                className="text-[12px] font-medium text-rose-600"
+                className="text-[12px] font-medium text-[#DC2626]"
               >
                 {fieldErrors.newPassword}
-              </p>
-            ) : (
-              <p id="new-password-hint" className="text-[12px] text-[#6B7280]">
-                Use 8 or more characters. Avoid common or single-character
-                passwords.
               </p>
             )}
           </div>
@@ -331,7 +341,7 @@ function ResetPasswordFormContent() {
           <div className="space-y-1.5">
             <label
               htmlFor="confirm-password"
-              className="block text-[13px] font-semibold text-[#14171F]"
+              className="block text-[13px] font-medium text-[#111827]"
             >
               Confirm new password
             </label>
@@ -357,7 +367,7 @@ function ResetPasswordFormContent() {
                       ...prev,
                       confirmPassword:
                         confirmPassword !== newPassword
-                          ? "Passwords do not match."
+                          ? "Passwords do not match"
                           : undefined,
                     }));
                   }
@@ -368,11 +378,11 @@ function ResetPasswordFormContent() {
                     ? "confirm-password-error"
                     : undefined
                 }
-                placeholder="Re-enter your new password"
-                className={`w-full h-11 rounded-[11px] bg-white pl-3.5 pr-11 text-base sm:text-[14px] text-[#14171F] placeholder:text-[#9CA3B4] border transition-[border-color,box-shadow] focus:outline-none ${
+                placeholder="Re-enter new password"
+                className={`bp-auth-input w-full h-12 sm:h-11 rounded-[10px] bg-white pl-3.5 pr-11 text-[16px] sm:text-[14px] text-[#111827] placeholder:text-[#94A3B8] border transition-[border-color,box-shadow] duration-150 focus:outline-none ${
                   fieldErrors.confirmPassword
-                    ? "border-rose-400 focus:border-rose-500 focus:ring-3 focus:ring-rose-500/15"
-                    : "border-[#CBD2DF] hover:border-[#B4BDCE] focus:border-[#5B4FE9] focus:ring-3 focus:ring-[#5B4FE9]/15"
+                    ? "border-[#DC2626] focus:border-[#DC2626] focus:ring-3 focus:ring-[#DC2626]/14"
+                    : "border-[#CBD5E1] hover:border-[#94A3B8] focus:border-[#2347A6] focus:ring-3 focus:ring-[#2347A6]/14"
                 }`}
               />
               <button
@@ -384,39 +394,56 @@ function ResetPasswordFormContent() {
                     ? "Hide confirm password"
                     : "Show confirm password"
                 }
-                className="absolute right-0 top-0 w-11 h-11 rounded-r-[11px] flex items-center justify-center text-[#6B7280] hover:text-[#14171F] transition-colors cursor-pointer"
+                className="absolute right-0 top-0 w-12 h-12 sm:w-11 sm:h-11 rounded-r-[10px] flex items-center justify-center text-[#64748B] hover:text-[#111827] transition-colors cursor-pointer"
               >
                 {showConfirmPassword ? (
-                  <EyeOff size={17} aria-hidden="true" />
+                  <EyeOff size={16} strokeWidth={1.75} aria-hidden="true" />
                 ) : (
-                  <Eye size={17} aria-hidden="true" />
+                  <Eye size={16} strokeWidth={1.75} aria-hidden="true" />
                 )}
               </button>
             </div>
             {fieldErrors.confirmPassword && (
               <p
                 id="confirm-password-error"
-                className="text-[12px] font-medium text-rose-600"
+                className="text-[12px] font-medium text-[#DC2626]"
               >
                 {fieldErrors.confirmPassword}
               </p>
             )}
           </div>
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full h-11 rounded-[11px] bg-[#5B4FE9] hover:bg-[#4E43DC] disabled:opacity-60 disabled:cursor-not-allowed text-white text-[14px] font-semibold shadow-[0_6px_16px_-3px_rgba(91,79,233,0.35)] flex items-center justify-center gap-2 transition-colors cursor-pointer"
-          >
-            {submitting ? (
-              <>
-                <Loader2 size={17} className="animate-spin" aria-hidden="true" />
-                <span>Updating password…</span>
-              </>
-            ) : (
-              "Update password"
-            )}
-          </button>
+          <div className="pt-1 space-y-3">
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full h-12 sm:h-11 rounded-[10px] bg-[#2347A6] hover:bg-[#1B398A] active:bg-[#173075] disabled:opacity-60 disabled:cursor-not-allowed text-white text-[14px] font-medium shadow-[0_1px_2px_rgba(15,23,42,0.10),inset_0_1px_0_rgba(255,255,255,0.14)] flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            >
+              {submitting ? (
+                <>
+                  <Loader2
+                    size={16}
+                    strokeWidth={1.75}
+                    className="animate-spin"
+                    aria-hidden="true"
+                  />
+                  <span>Updating password…</span>
+                </>
+              ) : (
+                "Update password"
+              )}
+            </button>
+
+            <div className="text-center">
+              <Link
+                href="/login"
+                className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#4B5565] hover:text-[#111827] py-1 transition-colors"
+              >
+                <ArrowLeft size={14} strokeWidth={1.75} aria-hidden="true" />
+                Back to sign in
+              </Link>
+            </div>
+          </div>
         </form>
       )}
     </div>
@@ -427,13 +454,14 @@ export default function ManagementResetPasswordPage() {
   return (
     <Suspense
       fallback={
-        <div className="py-12 flex flex-col items-center justify-center gap-2.5 text-[#8C93A3]">
+        <div className="py-10 flex flex-col items-center justify-center gap-2.5 text-[#64748B]">
           <Loader2
-            size={22}
-            className="animate-spin text-[#5B4FE9]"
+            size={20}
+            strokeWidth={1.75}
+            className="animate-spin text-[#2347A6]"
             aria-hidden="true"
           />
-          <span className="text-xs font-medium">Loading password reset…</span>
+          <span className="text-[13px] font-normal">Loading…</span>
         </div>
       }
     >

@@ -158,6 +158,25 @@ const nextConfig: NextConfig = {
       static: 180,
     },
   },
+  async redirects() {
+    return [
+      {
+        source: "/register",
+        destination: "/login",
+        permanent: false,
+      },
+      {
+        source: "/signup",
+        destination: "/login",
+        permanent: false,
+      },
+      {
+        source: "/sign-up",
+        destination: "/login",
+        permanent: false,
+      },
+    ];
+  },
   async headers() {
     const apiOrigin = new URL(process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api").origin;
     const contentSecurityPolicy = [
