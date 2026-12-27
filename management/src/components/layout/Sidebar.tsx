@@ -158,7 +158,7 @@ export default function Sidebar({
   return (
     <aside
       className={cn(
-        "flex flex-col h-full bg-[#F8F9FB] text-[#14171F] border-r border-[#ECEDF2] transition-[width] duration-200 ease-out select-none",
+        "flex flex-col h-full bg-[#F8F9FB] text-[#14171F] border-r border-[#ECEDF2] transition-[width] duration-200 ease-out select-none print:hidden",
         isCollapsed ? "w-[72px]" : "w-[248px]"
       )}
     >
