@@ -445,19 +445,25 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      // Open Shipping Addresses
+      // Open Shipping Addresses (truthful sign-in prompt when unauthenticated — no fake hardcoded addresses)
       final addressTile = find.text('Shipping Addresses');
       await tester.scrollUntilVisible(addressTile, 150);
       await tester.tap(addressTile);
       await tester.pumpAndSettle();
 
       expect(find.text('Shipping Addresses'), findsWidgets);
-      expect(find.text('DEFAULT'), findsOneWidget);
-      expect(find.text('Home'), findsOneWidget);
-      expect(find.text('Office'), findsOneWidget);
+      expect(
+        find.text('Sign in to view and manage your saved delivery addresses.'),
+        findsOneWidget,
+      );
+      expect(find.text('Street 271, Sangkat Boeung Tumpun, Phnom Penh, Cambodia'), findsNothing);
 
       // Close sheet
-      Navigator.of(tester.element(find.text('DEFAULT'))).pop();
+      Navigator.of(
+        tester.element(
+          find.text('Sign in to view and manage your saved delivery addresses.'),
+        ),
+      ).pop();
       await tester.pumpAndSettle();
 
       // Open Payment Methods

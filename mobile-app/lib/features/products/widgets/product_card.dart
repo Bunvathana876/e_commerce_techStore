@@ -33,21 +33,7 @@ class ProductCard extends StatelessWidget {
       onTap: onTap,
       scaleFactor: 0.98,
       child: Container(
-        decoration: BoxDecoration(
-          color: AppTheme.cardBg(isDark),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: AppTheme.subtleBorder(isDark),
-            width: 1.0,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.18 : 0.03),
-              blurRadius: 10,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
+        decoration: AppTheme.cardDecoration(isDark, radius: 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -56,7 +42,7 @@ class ProductCard extends StatelessWidget {
               children: [
                 ClipRRect(
                   borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(17),
+                    top: Radius.circular(15),
                   ),
                   child: AspectRatio(
                     aspectRatio: 1.0,
@@ -285,22 +271,24 @@ class ProductCard extends StatelessWidget {
                         Text(
                           '\$${product.price.toStringAsFixed(2)}',
                           style: const TextStyle(
-                            fontSize: 14.5,
+                            fontSize: 15,
                             fontWeight: FontWeight.w800,
+                            fontFeatures: AppTheme.tabularFigures,
                             color: AppTheme.primaryBlue,
                             letterSpacing: -0.3,
                           ),
                         ),
                         if (product.originalPrice != null &&
                             product.originalPrice! > product.price) ...[
-                          const SizedBox(width: 5),
+                          const SizedBox(width: 6),
                           Flexible(
                             child: Text(
                               '\$${product.originalPrice!.toStringAsFixed(2)}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontSize: 10.5,
+                                fontSize: 11,
+                                fontFeatures: AppTheme.tabularFigures,
                                 color: AppTheme.textMuted(isDark),
                                 decoration: TextDecoration.lineThrough,
                                 fontWeight: FontWeight.w500,

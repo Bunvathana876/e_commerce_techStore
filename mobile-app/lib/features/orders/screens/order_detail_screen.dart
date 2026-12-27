@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../app/routes.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/page_transitions.dart';
 import '../../../shared/widgets/bouncing_button.dart';
 import '../models/order_model.dart';
@@ -17,17 +18,13 @@ class OrderDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final cardBg = isDark ? const Color(0xFF161F30) : Colors.white;
-    final borderColor = isDark
-        ? const Color(0xFF253248)
-        : const Color(0xFFE2E8F0);
-    final titleColor = isDark ? Colors.white : const Color(0xFF0F172A);
-    final subColor = isDark ? Colors.grey.shade400 : const Color(0xFF64748B);
+    final cardBg = AppTheme.cardBg(isDark);
+    final borderColor = AppTheme.subtleBorder(isDark);
+    final titleColor = AppTheme.textPrimary(isDark);
+    final subColor = AppTheme.textMuted(isDark);
 
     return Scaffold(
-      backgroundColor: isDark
-          ? const Color(0xFF0B0F19)
-          : const Color(0xFFF8FAFC),
+      backgroundColor: AppTheme.scaffoldBg(isDark),
       appBar: AppBar(
         title: Text(
           'Order ${order.formattedOrderId}',
@@ -105,22 +102,8 @@ class OrderDetailScreen extends StatelessWidget {
               );
             },
             child: Container(
-              height: 50,
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF2563EB), Color(0xFF1565C0)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF2563EB).withValues(alpha: 0.35),
-                    blurRadius: 14,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
+              height: 52,
+              decoration: AppTheme.primaryButtonDecoration(isDark),
               alignment: Alignment.center,
               child: const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -136,7 +119,7 @@ class OrderDetailScreen extends StatelessWidget {
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 15,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ],
@@ -213,17 +196,11 @@ class OrderDetailScreen extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
+      decoration: AppTheme.cardDecoration(
+        isDark,
+        radius: 16,
         color: cardBg,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: borderColor, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        borderColor: borderColor,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -456,17 +433,11 @@ class OrderDetailScreen extends StatelessWidget {
   }) {
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
+      decoration: AppTheme.cardDecoration(
+        isDark,
+        radius: 16,
         color: cardBg,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: borderColor, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        borderColor: borderColor,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -571,17 +542,11 @@ class OrderDetailScreen extends StatelessWidget {
   }) {
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
+      decoration: AppTheme.cardDecoration(
+        isDark,
+        radius: 16,
         color: cardBg,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: borderColor, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        borderColor: borderColor,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -633,17 +598,11 @@ class OrderDetailScreen extends StatelessWidget {
   }) {
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
+      decoration: AppTheme.cardDecoration(
+        isDark,
+        radius: 16,
         color: cardBg,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: borderColor, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        borderColor: borderColor,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -706,17 +665,11 @@ class OrderDetailScreen extends StatelessWidget {
   }) {
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
+      decoration: AppTheme.cardDecoration(
+        isDark,
+        radius: 16,
         color: cardBg,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: borderColor, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        borderColor: borderColor,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

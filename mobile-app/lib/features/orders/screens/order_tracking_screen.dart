@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/network/api_exceptions.dart';
+import '../../../core/theme/app_theme.dart';
 import '../models/order_model.dart';
 import '../models/order_tracking_model.dart';
 import '../services/order_api_service.dart';
@@ -113,15 +114,11 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC);
-    final cardBg = isDark ? const Color(0xFF161F30) : Colors.white;
-    final borderColor = isDark
-        ? const Color(0xFF253248)
-        : const Color(0xFFE2E8F0);
-    final titleColor = isDark ? Colors.white : const Color(0xFF0F172A);
-    final mutedColor = isDark
-        ? const Color(0xFF94A3B8)
-        : const Color(0xFF64748B);
+    final bgColor = AppTheme.scaffoldBg(isDark);
+    final cardBg = AppTheme.cardBg(isDark);
+    final borderColor = AppTheme.subtleBorder(isDark);
+    final titleColor = AppTheme.textPrimary(isDark);
+    final mutedColor = AppTheme.textMuted(isDark);
 
     final effectiveStatus =
         _tracking?.shipment?.status ??
@@ -229,10 +226,11 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
 
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
+      decoration: AppTheme.cardDecoration(
+        isDark,
+        radius: 16,
         color: cardBg,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: borderColor, width: 1.2),
+        borderColor: borderColor,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -329,10 +327,11 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
 
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
+      decoration: AppTheme.cardDecoration(
+        isDark,
+        radius: 16,
         color: cardBg,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: borderColor, width: 1.2),
+        borderColor: borderColor,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -461,10 +460,11 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
 
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
+      decoration: AppTheme.cardDecoration(
+        isDark,
+        radius: 16,
         color: cardBg,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: borderColor, width: 1.2),
+        borderColor: borderColor,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -586,10 +586,11 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
   }) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
+      decoration: AppTheme.cardDecoration(
+        isDark,
+        radius: 16,
         color: cardBg,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: borderColor, width: 1.2),
+        borderColor: borderColor,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

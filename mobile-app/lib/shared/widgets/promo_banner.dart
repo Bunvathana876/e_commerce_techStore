@@ -63,13 +63,15 @@ class PromoBanner extends StatelessWidget {
           color: AppTheme.border(isDark),
           width: 1.0,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.22 : 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: const Color(0xFF0F172A).withValues(alpha: 0.05),
+                  blurRadius: 14,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
@@ -401,26 +403,21 @@ class PromoBanner extends StatelessWidget {
 
   Widget _fallbackImage(bool isDark) {
     return Container(
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: isDark
-              ? [const Color(0xFF1E293B), const Color(0xFF0F172A)]
-              : [const Color(0xFFF1F5F9), const Color(0xFFE2E8F0)],
-        ),
-      ),
+      color: AppTheme.surfaceSubtle(isDark),
       alignment: Alignment.centerRight,
       padding: const EdgeInsets.only(right: 32),
       child: Container(
         width: 56,
         height: 56,
         decoration: BoxDecoration(
-          color: accentColor.withValues(alpha: 0.12),
+          color: accentColor.withValues(alpha: isDark ? 0.16 : 0.10),
           shape: BoxShape.circle,
+          border: Border.all(
+            color: accentColor.withValues(alpha: 0.2),
+            width: 1.0,
+          ),
         ),
-        child: Icon(Icons.shopping_bag_outlined, size: 28, color: accentColor),
+        child: Icon(Icons.shopping_bag_outlined, size: 26, color: accentColor),
       ),
     );
   }

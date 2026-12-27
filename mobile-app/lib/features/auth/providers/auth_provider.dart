@@ -11,6 +11,7 @@ class AuthProvider extends ChangeNotifier {
 
   // Storage keys
   static const String _keyToken = 'auth_token';
+  static const String _keyRefreshToken = 'auth_refresh_token';
   static const String _keyUser = 'auth_user';
 
   // Coordinated logout listeners across providers
@@ -59,7 +60,11 @@ class AuthProvider extends ChangeNotifier {
 
   AuthProvider({AuthService? authService, SharedPreferences? initialPrefs})
     : _authService = authService ?? AuthService() {
-    // Intercept 401 Unauthorized responses to perform clean automatic logout
+    // Wire transparent refresh-token rotation before falling back to clean logout
+    ApiClient.globalOnRefreshToken = tryRefreshSession;
+    ApiClient.instance.onRefreshToken = tryRefreshSession;
+
+    // Intercept unrecoverable 401 Unauthorized responses to perform clean automatic logout
     ApiClient.globalOnUnauthorized = () {
       unawaited(logout());
     };
@@ -76,6 +81,7 @@ class AuthProvider extends ChangeNotifier {
 
   UserModel? _currentUser;
   String? _token;
+  String? _refreshToken;
   bool _isLoading = false;
   bool _isInitialized = false;
   String? _errorMessage;
@@ -84,6 +90,7 @@ class AuthProvider extends ChangeNotifier {
 
   UserModel? get currentUser => _currentUser;
   String? get token => _token;
+  String? get refreshToken => _refreshToken;
   bool get isLoading => _isLoading;
   bool get isInitialized => _isInitialized;
   String? get errorMessage => _errorMessage;
@@ -99,6 +106,7 @@ class AuthProvider extends ChangeNotifier {
   void _loadFromPrefs(SharedPreferences prefs) {
     try {
       final savedToken = prefs.getString(_keyToken);
+      final savedRefreshToken = prefs.getString(_keyRefreshToken);
       final savedUserJson = prefs.getString(_keyUser);
 
       if (savedToken != null &&
@@ -108,16 +116,21 @@ class AuthProvider extends ChangeNotifier {
         final Map<String, dynamic> userMap =
             jsonDecode(savedUserJson) as Map<String, dynamic>;
         _token = savedToken;
+        _refreshToken = (savedRefreshToken != null && savedRefreshToken.isNotEmpty)
+            ? savedRefreshToken
+            : null;
         _currentUser = UserModel.fromJson(userMap);
         ApiClient.instance.setAuthToken(savedToken);
       } else {
         _token = null;
+        _refreshToken = null;
         _currentUser = null;
         ApiClient.instance.clearAuthToken();
       }
     } catch (_) {
       debugPrint('Failed to restore saved session.');
       _token = null;
+      _refreshToken = null;
       _currentUser = null;
       ApiClient.instance.clearAuthToken();
     } finally {
@@ -141,6 +154,7 @@ class AuthProvider extends ChangeNotifier {
   Future<void> _clearSessionData(SharedPreferences prefs) async {
     // Clean known session-specific storage keys
     await prefs.remove(_keyToken);
+    await prefs.remove(_keyRefreshToken);
     await prefs.remove(_keyUser);
     await prefs.remove('user_orders_cache');
     await prefs.remove('notifications_has_cleared');
@@ -185,17 +199,25 @@ class AuthProvider extends ChangeNotifier {
         throw Exception('Invalid authentication response from server.');
       }
 
+      final resolvedRefreshToken =
+          response['refresh_token']?.toString().trim() ?? '';
+
       // Wipe previous session artifacts before activating new user
       _sessionEpoch++;
       final prefs = await SharedPreferences.getInstance();
       await _clearSessionData(prefs);
 
       _token = resolvedToken;
+      _refreshToken =
+          resolvedRefreshToken.isNotEmpty ? resolvedRefreshToken : null;
       _currentUser = UserModel.fromJson(Map<String, dynamic>.from(rawUser));
       ApiClient.instance.setAuthToken(_token!);
 
       // Persist login session to local storage
       await prefs.setString(_keyToken, _token!);
+      if (_refreshToken != null) {
+        await prefs.setString(_keyRefreshToken, _refreshToken!);
+      }
       await prefs.setString(_keyUser, jsonEncode(_currentUser!.toJson()));
 
       _isLoading = false;
@@ -234,16 +256,24 @@ class AuthProvider extends ChangeNotifier {
         throw Exception('Invalid registration response from server.');
       }
 
+      final resolvedRefreshToken =
+          response['refresh_token']?.toString().trim() ?? '';
+
       // Wipe previous session artifacts before activating new user
       _sessionEpoch++;
       final prefs = await SharedPreferences.getInstance();
       await _clearSessionData(prefs);
 
       _token = resolvedToken;
+      _refreshToken =
+          resolvedRefreshToken.isNotEmpty ? resolvedRefreshToken : null;
       _currentUser = UserModel.fromJson(Map<String, dynamic>.from(rawUser));
       ApiClient.instance.setAuthToken(_token!);
 
       await prefs.setString(_keyToken, _token!);
+      if (_refreshToken != null) {
+        await prefs.setString(_keyRefreshToken, _refreshToken!);
+      }
       await prefs.setString(_keyUser, jsonEncode(_currentUser!.toJson()));
 
       _isLoading = false;
@@ -262,15 +292,25 @@ class AuthProvider extends ChangeNotifier {
   Future<void> saveUserSession({
     required String token,
     required UserModel user,
+    String? refreshToken,
   }) async {
     _sessionEpoch++;
     _token = token;
+    _refreshToken =
+        (refreshToken != null && refreshToken.trim().isNotEmpty)
+        ? refreshToken.trim()
+        : null;
     _currentUser = user;
     ApiClient.instance.setAuthToken(token);
 
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_keyToken, token);
+      if (_refreshToken != null) {
+        await prefs.setString(_keyRefreshToken, _refreshToken!);
+      } else {
+        await prefs.remove(_keyRefreshToken);
+      }
       await prefs.setString(_keyUser, jsonEncode(user.toJson()));
     } catch (_) {
       debugPrint('Failed to save user session.');
@@ -278,6 +318,113 @@ class AuthProvider extends ChangeNotifier {
 
     notifyListeners();
     unawaited(_notifyLoginListeners());
+  }
+
+  // Silently rotate refresh token when an access token expires online
+  Future<bool> tryRefreshSession() async {
+    if (_isLoggingOut) return false;
+    final activeRefresh = _refreshToken;
+    if (activeRefresh == null || activeRefresh.isEmpty) {
+      return false;
+    }
+
+    final startEpoch = _sessionEpoch;
+    try {
+      final response = await _authService.refreshSession(activeRefresh);
+      if (startEpoch != _sessionEpoch || _isLoggingOut) {
+        return false;
+      }
+
+      final newAccess =
+          (response['token'] ?? response['access_token'])?.toString().trim() ??
+          '';
+      if (newAccess.isEmpty) {
+        return false;
+      }
+      final rotatedRefresh = response['refresh_token']?.toString().trim() ?? '';
+
+      _token = newAccess;
+      if (rotatedRefresh.isNotEmpty) {
+        _refreshToken = rotatedRefresh;
+      }
+      ApiClient.instance.setAuthToken(_token!);
+
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(_keyToken, _token!);
+        if (_refreshToken != null) {
+          await prefs.setString(_keyRefreshToken, _refreshToken!);
+        }
+      } catch (_) {
+        debugPrint('Failed to persist refreshed session.');
+      }
+
+      notifyListeners();
+      return true;
+    } catch (_) {
+      debugPrint('Session token refresh failed.');
+      return false;
+    }
+  }
+
+  // Refresh the latest user profile from backend /auth/me
+  Future<void> refreshUserProfile() async {
+    if (!isAuthenticated || _isLoggingOut) return;
+    final startEpoch = _sessionEpoch;
+    try {
+      final freshUser = await _authService.getProfile();
+      if (startEpoch != _sessionEpoch || _isLoggingOut) return;
+      _currentUser = freshUser;
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(_keyUser, jsonEncode(freshUser.toJson()));
+      } catch (_) {
+        debugPrint('Failed to cache refreshed profile.');
+      }
+      notifyListeners();
+    } catch (_) {
+      // Non-fatal: keep cached profile if offline; 401 is handled by ApiClient
+    }
+  }
+
+  // Change password for the signed-in account
+  Future<bool> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+    try {
+      await _authService.changePassword(
+        currentPassword: currentPassword,
+        newPassword: newPassword,
+      );
+      _isLoading = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _isLoading = false;
+      _errorMessage = e
+          .toString()
+          .replaceFirst('Exception: ', '')
+          .replaceFirst('ApiException: ', '');
+      notifyListeners();
+      return false;
+    }
+  }
+
+  // Revoke all sessions across every device and clear local state
+  Future<void> logoutAllDevices() async {
+    final activeToken = _token;
+    if (activeToken != null && activeToken.isNotEmpty) {
+      try {
+        await _authService.logoutAll(token: activeToken);
+      } catch (_) {
+        // Always complete local logout even if network fails
+      }
+    }
+    await logout();
   }
 
   // Log out and clear stored session
@@ -294,6 +441,7 @@ class AuthProvider extends ChangeNotifier {
       _sessionEpoch++;
       _currentUser = null;
       _token = null;
+      _refreshToken = null;
       _errorMessage = null;
       ApiClient.instance.clearAuthToken();
 

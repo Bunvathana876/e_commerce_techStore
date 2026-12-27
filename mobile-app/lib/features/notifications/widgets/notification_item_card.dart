@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_theme.dart';
 import '../models/notification_model.dart';
 
 class NotificationItemCard extends StatelessWidget {
@@ -40,26 +41,16 @@ class NotificationItemCard extends StatelessWidget {
       ),
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
-        decoration: BoxDecoration(
+        decoration: AppTheme.cardDecoration(
+          isDark,
+          radius: 16,
           color: isDark
-              ? (isUnread ? const Color(0xFF1E293B) : const Color(0xFF161F30))
-              : (isUnread ? const Color(0xFFF0F7FF) : Colors.white),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: isUnread
-                ? (isDark
-                      ? const Color(0xFF2563EB).withValues(alpha: 0.35)
-                      : const Color(0xFFBFDBFE))
-                : (isDark ? const Color(0xFF253248) : const Color(0xFFE2E8F0)),
-            width: isUnread ? 1.4 : 1.0,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.03),
-              blurRadius: 10,
-              offset: const Offset(0, 2),
-            ),
-          ],
+              ? (isUnread ? AppTheme.darkSurfaceSubtle : AppTheme.darkCardBg)
+              : (isUnread ? const Color(0xFFF4F8FF) : AppTheme.lightCardBg),
+          borderColor: isUnread
+              ? AppTheme.primaryBlue.withValues(alpha: isDark ? 0.35 : 0.25)
+              : AppTheme.subtleBorder(isDark),
+          borderWidth: isUnread ? 1.2 : 1.0,
         ),
         child: Material(
           color: Colors.transparent,

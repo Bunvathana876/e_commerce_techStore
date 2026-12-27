@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/validators.dart';
 import '../../../shared/widgets/bouncing_button.dart';
 import '../providers/auth_provider.dart';
@@ -118,9 +119,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     final authProvider = context.watch<AuthProvider>();
 
     return Scaffold(
-      backgroundColor: isDark
-          ? const Color(0xFF0B1120)
-          : const Color(0xFFF8FAFC),
+      backgroundColor: AppTheme.scaffoldBg(isDark),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -218,11 +217,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                           hintText: 'you@example.com',
                           prefixIcon: const Icon(Icons.email_outlined),
                           filled: true,
-                          fillColor: isDark
-                              ? const Color(0xFF161F30)
-                              : Colors.white,
+                          fillColor: AppTheme.cardBg(isDark),
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                           ),
                         ),
                       ),
@@ -234,9 +231,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             : _handleSendResetLink,
                         child: Container(
                           height: 52,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF2563EB),
-                            borderRadius: BorderRadius.circular(14),
+                          decoration: AppTheme.primaryButtonDecoration(
+                            isDark,
+                            disabled: authProvider.isLoading,
                           ),
                           alignment: Alignment.center,
                           child: authProvider.isLoading
@@ -285,11 +282,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                           hintText: 'Paste token from reset link',
                           prefixIcon: const Icon(Icons.vpn_key_outlined),
                           filled: true,
-                          fillColor: isDark
-                              ? const Color(0xFF161F30)
-                              : Colors.white,
+                          fillColor: AppTheme.cardBg(isDark),
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                           ),
                         ),
                       ),
@@ -318,11 +313,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             ),
                           ),
                           filled: true,
-                          fillColor: isDark
-                              ? const Color(0xFF161F30)
-                              : Colors.white,
+                          fillColor: AppTheme.cardBg(isDark),
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                           ),
                         ),
                       ),
@@ -341,11 +334,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                           labelText: 'Confirm New Password',
                           prefixIcon: const Icon(Icons.lock_reset_outlined),
                           filled: true,
-                          fillColor: isDark
-                              ? const Color(0xFF161F30)
-                              : Colors.white,
+                          fillColor: AppTheme.cardBg(isDark),
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                           ),
                         ),
                       ),
@@ -357,9 +348,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             : _handleConfirmReset,
                         child: Container(
                           height: 52,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF2563EB),
-                            borderRadius: BorderRadius.circular(14),
+                          decoration: AppTheme.primaryButtonDecoration(
+                            isDark,
+                            disabled: authProvider.isLoading,
                           ),
                           alignment: Alignment.center,
                           child: authProvider.isLoading

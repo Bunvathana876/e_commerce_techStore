@@ -1414,15 +1414,10 @@ class _HomeShimmerGrid extends StatelessWidget {
                   ? const Color(0xFF334155)
                   : const Color(0xFFFFFFFF),
               child: Container(
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF161F30) : Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: isDark
-                        ? const Color(0xFF253248)
-                        : const Color(0xFFE2E8F0),
-                    width: 1.0,
-                  ),
+                decoration: AppTheme.cardDecoration(
+                  isDark,
+                  radius: 16,
+                  elevated: false,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

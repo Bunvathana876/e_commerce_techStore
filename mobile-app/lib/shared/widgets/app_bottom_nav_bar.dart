@@ -74,13 +74,20 @@ class AppBottomNavBar extends StatelessWidget {
             color: bg,
             borderRadius: BorderRadius.circular(borderRadius),
             border: Border.all(color: border, width: 1.0),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.24 : 0.05),
-                blurRadius: 14,
-                offset: const Offset(0, 4),
-              ),
-            ],
+            boxShadow: isDark
+                ? null
+                : [
+                    BoxShadow(
+                      color: const Color(0xFF0F172A).withValues(alpha: 0.06),
+                      blurRadius: 16,
+                      offset: const Offset(0, 4),
+                    ),
+                    BoxShadow(
+                      color: const Color(0xFF0F172A).withValues(alpha: 0.02),
+                      blurRadius: 2,
+                      offset: const Offset(0, 1),
+                    ),
+                  ],
           ),
           child: Row(
             children: List.generate(items.length, (index) {
@@ -201,10 +208,10 @@ class AppBottomNavBar extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 3.5, vertical: 1),
             constraints: const BoxConstraints(minWidth: 14, minHeight: 14),
             decoration: BoxDecoration(
-              color: const Color(0xFFEF4444),
+              color: AppTheme.dangerRed,
               borderRadius: BorderRadius.circular(7),
               border: Border.all(
-                color: isDark ? const Color(0xFF1E293B) : Colors.white,
+                color: AppTheme.cardBg(isDark),
                 width: 1.5,
               ),
             ),
@@ -213,7 +220,8 @@ class AppBottomNavBar extends StatelessWidget {
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 8.5,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
+                fontFeatures: AppTheme.tabularFigures,
                 color: Colors.white,
                 height: 1,
               ),

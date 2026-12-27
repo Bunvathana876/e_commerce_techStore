@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../../core/constants/api_endpoints.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_response.dart';
 import '../../../core/utils/environment.dart';
@@ -25,6 +27,7 @@ class ProductProvider extends ChangeNotifier {
     List<ProductModel>? initialProducts,
   }) : _productApiService = productApiService ?? ProductApiService() {
     AuthProvider.registerLogoutListener(clearAllFavorites);
+    AuthProvider.registerLoginListener(_syncFavoritesOnLogin);
     if (initialProducts != null) {
       _products = List.from(initialProducts);
       _isBackendConnected = initialProducts.isNotEmpty;
@@ -35,6 +38,11 @@ class ProductProvider extends ChangeNotifier {
       _products = [];
       loadFromBackend();
     }
+  }
+
+  Future<void> _syncFavoritesOnLogin() async {
+    if (isFlutterTest) return;
+    await loadRemoteFavorites();
   }
 
   // Filter state
@@ -559,6 +567,9 @@ class ProductProvider extends ChangeNotifier {
       }).toList();
       _isBackendConnected = true;
       _errorMessage = null;
+      if (ApiClient.instance.isAuthenticated && !isFlutterTest) {
+        unawaited(loadRemoteFavorites());
+      }
     } catch (e) {
       debugPrint('ProductProvider loadFromBackend error: $e');
       if (!isFlutterTest || _products.isEmpty) {
@@ -570,6 +581,47 @@ class ProductProvider extends ChangeNotifier {
     } finally {
       _isLoading = false;
       notifyListeners();
+    }
+  }
+
+  // Load saved wishlist product IDs from the backend when authenticated
+  Future<void> loadRemoteFavorites({ApiClient? client}) async {
+    final effectiveClient = client ?? ApiClient.instance;
+    if (!effectiveClient.isAuthenticated) return;
+    final requestEpoch = effectiveClient.authEpoch;
+
+    try {
+      final response = await effectiveClient.get<List<dynamic>>(
+        ApiEndpoints.favorites,
+        parser: (data) => data is List ? data : <dynamic>[],
+      );
+      if (requestEpoch != effectiveClient.authEpoch) return;
+
+      final items = response.data ?? const <dynamic>[];
+      final remoteFavIds = <int>{};
+      for (final raw in items) {
+        if (raw is Map) {
+          final directId = raw['product_id'];
+          final nestedId = raw['product'] is Map
+              ? (raw['product'] as Map)['id']
+              : null;
+          final parsed = directId is num
+              ? directId.toInt()
+              : (nestedId is num ? nestedId.toInt() : null);
+          if (parsed != null && parsed > 0) {
+            remoteFavIds.add(parsed);
+          }
+        }
+      }
+
+      if (remoteFavIds.isNotEmpty || _products.any((p) => p.isFavorite)) {
+        _products = _products
+            .map((p) => p.copyWith(isFavorite: remoteFavIds.contains(p.id)))
+            .toList();
+        notifyListeners();
+      }
+    } catch (e) {
+      debugPrint('Failed to load remote favorites: $e');
     }
   }
 
@@ -586,7 +638,7 @@ class ProductProvider extends ChangeNotifier {
     // If authenticated with backend, sync in background
     if (ApiClient.instance.isAuthenticated) {
       ApiClient.instance
-          .post<dynamic>('/api/v1/favorites/$productId/toggle')
+          .post<dynamic>(ApiEndpoints.favoriteToggle(productId))
           .catchError((e) {
             debugPrint('Failed to sync favorite with backend: $e');
             return const ApiResponse<dynamic>(success: false);
@@ -597,6 +649,7 @@ class ProductProvider extends ChangeNotifier {
   @override
   void dispose() {
     AuthProvider.unregisterLogoutListener(clearAllFavorites);
+    AuthProvider.unregisterLoginListener(_syncFavoritesOnLogin);
     super.dispose();
   }
 }

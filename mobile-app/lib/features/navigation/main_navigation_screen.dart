@@ -1,12 +1,16 @@
+import 'dart:async';
 import 'package:e_commerc_mobile_app/features/home/screens/home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/environment.dart';
 import '../../shared/widgets/app_bottom_nav_bar.dart';
+import '../auth/providers/auth_provider.dart';
 import '../cart/providers/cart_provider.dart';
 import '../cart/screens/cart_screen.dart';
 import '../categories/screens/categories_screen.dart';
 import '../favorites/screens/favorites_screen.dart';
+import '../notifications/providers/notification_provider.dart';
 import '../products/providers/product_provider.dart';
 import '../profile/screens/profile_screen.dart';
 
@@ -20,6 +24,37 @@ class MainNavigationScreen extends StatefulWidget {
 
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _currentIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!isFlutterTest) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _bootstrapOnlineState();
+      });
+    }
+  }
+
+  void _bootstrapOnlineState() {
+    final cartProvider = context.read<CartProvider>();
+    unawaited(cartProvider.loadPublicShippingSettings());
+    unawaited(cartProvider.loadAvailableCoupons());
+
+    final authProvider = context.read<AuthProvider>();
+    if (authProvider.isAuthenticated) {
+      unawaited(authProvider.refreshUserProfile());
+      unawaited(cartProvider.loadRemoteCart());
+      unawaited(context.read<ProductProvider>().loadRemoteFavorites());
+      try {
+        unawaited(
+          context.read<NotificationProvider>().loadNotifications(silent: true),
+        );
+      } catch (_) {
+        // NotificationProvider may not be mounted in minimal shells
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

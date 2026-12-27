@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../app/routes.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/page_transitions.dart';
 import '../../../shared/widgets/bouncing_button.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../cart/providers/cart_provider.dart';
+import '../../checkout/models/address_model.dart';
+import '../../checkout/services/address_service.dart';
 import '../../orders/providers/order_provider.dart';
 import '../../orders/screens/order_history_screen.dart';
 import '../../notifications/providers/notification_provider.dart';
@@ -45,10 +48,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     final displayName = user?.fullName.isNotEmpty == true
         ? user!.fullName
-        : 'Bun Vathana';
+        : 'Blue Panda Customer';
     final displayEmail = user?.email.isNotEmpty == true
         ? user!.email
-        : 'student@example.com';
+        : 'Not signed in';
     final roleName = (user?.role ?? 'customer').toUpperCase();
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -82,69 +85,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
           // User profile card
           Container(
             padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF161F30) : Colors.white,
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(
-                color: isDark
-                    ? const Color(0xFF253248)
-                    : const Color(0xFFE2E8F0),
-                width: 1.2,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.04),
-                  blurRadius: 14,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
+            decoration: AppTheme.cardDecoration(isDark, radius: 18),
             child: Row(
               children: [
-                // Avatar with Camera Edit Badge
-                Stack(
-                  children: [
-                    Container(
-                      width: 68,
-                      height: 68,
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: LinearGradient(
-                          colors: [Color(0xFF2563EB), Color(0xFF1565C0)],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        displayName.isNotEmpty
-                            ? displayName.substring(0, 1).toUpperCase()
-                            : 'U',
-                        style: const TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
-                        ),
-                      ),
+                // Crisp Brand Avatar
+                Container(
+                  width: 60,
+                  height: 60,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppTheme.primaryBlue,
+                    border: Border.all(
+                      color: AppTheme.primaryBlue.withValues(alpha: 0.25),
+                      width: 2,
                     ),
-                    Positioned(
-                      bottom: 0,
-                      right: 0,
-                      child: Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF2563EB),
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 2),
-                        ),
-                        child: const Icon(
-                          Icons.camera_alt_rounded,
-                          size: 12,
-                          color: Colors.white,
-                        ),
-                      ),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    displayName.isNotEmpty
+                        ? displayName.substring(0, 1).toUpperCase()
+                        : 'U',
+                    style: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
                     ),
-                  ],
+                  ),
                 ),
                 const SizedBox(width: 16),
 
@@ -162,10 +128,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontSize: 17,
-                                fontWeight: FontWeight.w800,
-                                color: isDark
-                                    ? Colors.white
-                                    : const Color(0xFF0F172A),
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: -0.2,
+                                color: AppTheme.textPrimary(isDark),
                               ),
                             ),
                           ),
@@ -173,64 +138,48 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           const Icon(
                             Icons.verified_rounded,
                             size: 16,
-                            color: Color(0xFF2563EB),
+                            color: AppTheme.primaryBlue,
                           ),
                         ],
                       ),
-                      const SizedBox(height: 3),
+                      const SizedBox(height: 2),
                       Text(
                         displayEmail,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 13,
-                          color: isDark
-                              ? Colors.grey.shade400
-                              : Colors.grey.shade500,
+                          color: AppTheme.textMuted(isDark),
                         ),
                       ),
                       const SizedBox(height: 8),
 
-                      // Membership Badge
+                      // Clean Role Tag
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 8,
                           vertical: 3,
                         ),
                         decoration: BoxDecoration(
-                          color: isDark
-                              ? const Color(0xFF1E3A8A).withValues(alpha: 0.35)
-                              : const Color(0xFFEFF6FF),
-                          borderRadius: BorderRadius.circular(8),
+                          color: AppTheme.brandSoft(isDark),
+                          borderRadius: BorderRadius.circular(6),
                           border: Border.all(
-                            color: isDark
-                                ? const Color(0xFF2563EB)
-                                : const Color(0xFFBFDBFE),
+                            color: AppTheme.primaryBlue.withValues(
+                              alpha: isDark ? 0.35 : 0.20,
+                            ),
+                            width: 0.8,
                           ),
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.star_rounded,
-                              size: 13,
-                              color: isDark
-                                  ? const Color(0xFF60A5FA)
-                                  : const Color(0xFF2563EB),
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              '$roleName MEMBER',
-                              style: TextStyle(
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w800,
-                                color: isDark
-                                    ? const Color(0xFF93C5FD)
-                                    : const Color(0xFF2563EB),
-                                letterSpacing: 0.3,
-                              ),
-                            ),
-                          ],
+                        child: Text(
+                          '$roleName MEMBER',
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            color: isDark
+                                ? const Color(0xFF93C5FD)
+                                : AppTheme.primaryBlue,
+                            letterSpacing: 0.3,
+                          ),
                         ),
                       ),
                     ],
@@ -321,7 +270,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               icon: Icons.location_on_outlined,
               iconColor: const Color(0xFFF59E0B),
               title: 'Shipping Addresses',
-              subtitle: 'Phnom Penh, Cambodia (Default)',
+              subtitle: 'Manage saved delivery addresses',
               isDark: isDark,
               onTap: () => _showShippingAddressesSheet(context, isDark),
             ),
@@ -405,15 +354,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 vertical: 4,
               ),
               leading: Container(
-                padding: const EdgeInsets.all(8),
+                width: 38,
+                height: 38,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF8B5CF6).withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
+                  color: AppTheme.surfaceSubtle(isDark),
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(
+                alignment: Alignment.center,
+                child: Icon(
                   Icons.notifications_none_rounded,
-                  color: Color(0xFF8B5CF6),
-                  size: 22,
+                  color: AppTheme.textSecondary(isDark),
+                  size: 19,
                 ),
               ),
               title: Text(
@@ -448,7 +399,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               icon: Icons.shield_outlined,
               iconColor: const Color(0xFF0284C7),
               title: 'Account Security',
-              subtitle: 'Password, biometric login & sessions',
+              subtitle: 'Password & active sessions',
               isDark: isDark,
               onTap: () => _showAccountSecuritySheet(context, isDark),
             ),
@@ -472,17 +423,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
           BouncingButton(
             onTap: () => _showLogoutDialog(context, authProvider),
             child: Container(
-              height: 52,
+              height: 50,
               decoration: BoxDecoration(
-                color: isDark
-                    ? const Color(0xFF7F1D1D).withValues(alpha: 0.25)
-                    : const Color(0xFFFEF2F2),
-                borderRadius: BorderRadius.circular(16),
+                color: AppTheme.dangerSoft(isDark),
+                borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                 border: Border.all(
-                  color: isDark
-                      ? const Color(0xFFEF4444).withValues(alpha: 0.4)
-                      : const Color(0xFFFCA5A5),
-                  width: 1.2,
+                  color: AppTheme.dangerRed.withValues(
+                    alpha: isDark ? 0.32 : 0.22,
+                  ),
+                  width: 1.0,
                 ),
               ),
               alignment: Alignment.center,
@@ -491,16 +440,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 children: [
                   Icon(
                     Icons.logout_rounded,
-                    size: 20,
-                    color: Color(0xFFDC2626),
+                    size: 19,
+                    color: AppTheme.dangerRed,
                   ),
                   SizedBox(width: 8),
                   Text(
                     'Log Out',
                     style: TextStyle(
                       fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFFDC2626),
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.dangerRed,
                     ),
                   ),
                 ],
@@ -540,23 +489,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _buildCardGroup(List<Widget> children, bool isDark) {
     return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: isDark ? const Color(0xFF253248) : const Color(0xFFE2E8F0),
-          width: 1.2,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.04),
-            blurRadius: 14,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
+      decoration: AppTheme.cardDecoration(isDark, radius: 16),
       child: Material(
-        color: isDark ? const Color(0xFF161F30) : Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(16),
         clipBehavior: Clip.antiAlias,
         child: Column(children: children),
       ),
@@ -575,19 +511,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       leading: Container(
-        padding: const EdgeInsets.all(9),
+        width: 38,
+        height: 38,
         decoration: BoxDecoration(
-          color: iconColor.withValues(alpha: isDark ? 0.20 : 0.12),
-          borderRadius: BorderRadius.circular(14),
+          color: AppTheme.surfaceSubtle(isDark),
+          borderRadius: BorderRadius.circular(10),
         ),
-        child: Icon(icon, color: iconColor, size: 21),
+        alignment: Alignment.center,
+        child: Icon(icon, color: AppTheme.textSecondary(isDark), size: 19),
       ),
       title: Text(
         title,
         style: TextStyle(
           fontSize: 14.5,
-          fontWeight: FontWeight.w700,
-          color: isDark ? Colors.white : const Color(0xFF0F172A),
+          fontWeight: FontWeight.w600,
+          color: AppTheme.textPrimary(isDark),
         ),
       ),
       subtitle: Text(
@@ -596,7 +534,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
           fontSize: 12,
-          color: isDark ? Colors.grey.shade400 : Colors.grey.shade500,
+          color: AppTheme.textMuted(isDark),
         ),
       ),
       trailing: Row(
@@ -605,8 +543,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
           if (badge != null) ...[badge, const SizedBox(width: 8)],
           Icon(
             Icons.arrow_forward_ios_rounded,
-            size: 14,
-            color: isDark ? Colors.grey.shade500 : const Color(0xFF94A3B8),
+            size: 13,
+            color: AppTheme.textMuted(isDark),
           ),
         ],
       ),
@@ -626,31 +564,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: BouncingButton(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-          decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF161F30) : Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: isDark ? const Color(0xFF253248) : const Color(0xFFE2E8F0),
-              width: 1.2,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.04),
-                blurRadius: 12,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+          decoration: AppTheme.cardDecoration(isDark, radius: 16),
           child: Column(
             children: [
               Container(
-                padding: const EdgeInsets.all(7),
+                width: 32,
+                height: 32,
                 decoration: BoxDecoration(
-                  color: color.withValues(alpha: isDark ? 0.20 : 0.12),
+                  color: AppTheme.surfaceSubtle(isDark),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, size: 17, color: color),
+                alignment: Alignment.center,
+                child: Icon(icon, size: 16, color: color),
               ),
               const SizedBox(height: 8),
               FittedBox(
@@ -660,8 +586,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   maxLines: 1,
                   style: TextStyle(
                     fontSize: 13.5,
-                    fontWeight: FontWeight.w800,
-                    color: isDark ? Colors.white : const Color(0xFF0F172A),
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: AppTheme.tabularFigures,
+                    color: AppTheme.textPrimary(isDark),
                   ),
                 ),
               ),
@@ -673,7 +600,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
-                    color: isDark ? Colors.grey.shade400 : Colors.grey.shade500,
+                    color: AppTheme.textMuted(isDark),
                   ),
                 ),
               ),
@@ -687,155 +614,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
   // Bottom sheets
 
   void _showShippingAddressesSheet(BuildContext context, bool isDark) {
+    final authProvider = context.read<AuthProvider>();
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: isDark ? const Color(0xFF161F30) : Colors.white,
+      backgroundColor: AppTheme.cardBg(isDark),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (ctx) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? const Color(0xFF334155)
-                        : const Color(0xFFCBD5E1),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.location_on_rounded,
-                      color: Color(0xFFF59E0B),
-                      size: 20,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Text(
-                    'Shipping Addresses',
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w800,
-                      color: isDark ? Colors.white : const Color(0xFF0F172A),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              _buildAddressTile(
-                label: 'Home',
-                recipient: 'Bun Vathana (+855 12 345 678)',
-                address:
-                    'Street 271, Sangkat Boeung Tumpun, Phnom Penh, Cambodia',
-                isDefault: true,
-                isDark: isDark,
-              ),
-              const SizedBox(height: 10),
-              _buildAddressTile(
-                label: 'Office',
-                recipient: 'Bun Vathana (+855 98 765 432)',
-                address:
-                    'Russian Blvd, Canadia Bank Tower, 18th Floor, Phnom Penh',
-                isDefault: false,
-                isDark: isDark,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildAddressTile({
-    required String label,
-    required String recipient,
-    required String address,
-    required bool isDefault,
-    required bool isDark,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isDefault
-              ? const Color(0xFF2563EB)
-              : (isDark ? const Color(0xFF253248) : const Color(0xFFE2E8F0)),
-          width: isDefault ? 1.5 : 1.0,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w800,
-                  color: isDark ? Colors.white : const Color(0xFF0F172A),
-                ),
-              ),
-              if (isDefault)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 7,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF2563EB).withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: const Text(
-                    'DEFAULT',
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF2563EB),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            recipient,
-            style: TextStyle(
-              fontSize: 12,
-              color: isDark ? Colors.grey.shade400 : const Color(0xFF64748B),
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            address,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-              color: isDark ? Colors.grey.shade300 : const Color(0xFF334155),
-            ),
-          ),
-        ],
+      builder: (ctx) => _SavedAddressesSheet(
+        isDark: isDark,
+        userId: authProvider.currentUser?.id,
+        isAuthenticated: authProvider.isAuthenticated,
       ),
     );
   }
@@ -844,7 +634,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: isDark ? const Color(0xFF161F30) : Colors.white,
+      backgroundColor: AppTheme.cardBg(isDark),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -995,130 +785,246 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   void _showAccountSecuritySheet(BuildContext context, bool isDark) {
+    final authProvider = context.read<AuthProvider>();
     showModalBottomSheet(
       context: context,
-      backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
+      backgroundColor: AppTheme.cardBg(isDark),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? const Color(0xFF334155)
-                      : const Color(0xFFCBD5E1),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 18),
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0284C7).withValues(alpha: 0.15),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.shield_outlined,
-                    color: Color(0xFF0284C7),
-                    size: 22,
+                    color: AppTheme.border(isDark),
+                    borderRadius: BorderRadius.circular(2),
                   ),
                 ),
-                const SizedBox(width: 12),
-                Text(
-                  'Account Security',
+              ),
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: AppTheme.brandSoft(isDark),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.shield_outlined,
+                      color: AppTheme.primaryBlue,
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    'Account Security',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: AppTheme.textPrimary(isDark),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(
+                  Icons.lock_reset_rounded,
+                  color: AppTheme.primaryBlue,
+                ),
+                title: Text(
+                  'Change Password',
                   style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    color: isDark ? Colors.white : const Color(0xFF0F172A),
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                    color: AppTheme.textPrimary(isDark),
                   ),
                 ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(
-                Icons.lock_reset_rounded,
-                color: Color(0xFF2563EB),
-              ),
-              title: Text(
-                'Change Password',
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 14,
-                  color: isDark ? Colors.white : const Color(0xFF0F172A),
-                ),
-              ),
-              subtitle: Text(
-                'Update your current account password',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
-                ),
-              ),
-              trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
-              onTap: () {
-                Navigator.pop(ctx);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text(
-                      'Password reset instructions sent to your email!',
-                    ),
-                    behavior: SnackBarBehavior.floating,
+                subtitle: Text(
+                  'Update your current account password',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppTheme.textMuted(isDark),
                   ),
-                );
-              },
-            ),
-            const Divider(),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(
-                Icons.fingerprint_rounded,
-                color: Color(0xFF10B981),
-              ),
-              title: Text(
-                'Biometric Authentication',
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 14,
-                  color: isDark ? Colors.white : const Color(0xFF0F172A),
                 ),
+                trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _showChangePasswordDialog(context, authProvider);
+                },
               ),
-              subtitle: Text(
-                'Fast sign-in with Face ID or fingerprint',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+              const Divider(),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(
+                  Icons.devices_outlined,
+                  color: AppTheme.dangerRed,
                 ),
-              ),
-              trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
-              onTap: () {
-                Navigator.pop(ctx);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text(
-                      'Biometric authentication is active for this device!',
-                    ),
-                    behavior: SnackBarBehavior.floating,
+                title: Text(
+                  'Sign Out All Devices',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                    color: AppTheme.textPrimary(isDark),
                   ),
-                );
-              },
-            ),
-          ],
+                ),
+                subtitle: Text(
+                  'Revoke active sessions on every device',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppTheme.textMuted(isDark),
+                  ),
+                ),
+                trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
+                onTap: () async {
+                  Navigator.pop(ctx);
+                  await authProvider.logoutAllDevices();
+                  if (!context.mounted) return;
+                  Navigator.pushNamedAndRemoveUntil(
+                    context,
+                    AppRoutes.welcome,
+                    (route) => false,
+                  );
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );
+  }
+
+  void _showChangePasswordDialog(
+    BuildContext context,
+    AuthProvider authProvider,
+  ) {
+    final currentCtrl = TextEditingController();
+    final newCtrl = TextEditingController();
+    final confirmCtrl = TextEditingController();
+    final formKey = GlobalKey<FormState>();
+
+    showDialog<void>(
+      context: context,
+      builder: (dialogCtx) {
+        var submitting = false;
+        return StatefulBuilder(
+          builder: (ctx, setDialogState) => AlertDialog(
+            title: const Text('Change Password'),
+            content: Form(
+              key: formKey,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextFormField(
+                      controller: currentCtrl,
+                      obscureText: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Current password',
+                      ),
+                      validator: (v) => (v == null || v.isEmpty)
+                          ? 'Enter your current password'
+                          : null,
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: newCtrl,
+                      obscureText: true,
+                      decoration: const InputDecoration(
+                        labelText: 'New password',
+                      ),
+                      validator: (v) => (v == null || v.length < 8)
+                          ? 'Use at least 8 characters'
+                          : null,
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: confirmCtrl,
+                      obscureText: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Confirm new password',
+                      ),
+                      validator: (v) =>
+                          v != newCtrl.text ? 'Passwords do not match' : null,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: submitting ? null : () => Navigator.pop(dialogCtx),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: submitting
+                    ? null
+                    : () async {
+                        if (!(formKey.currentState?.validate() ?? false)) {
+                          return;
+                        }
+                        setDialogState(() => submitting = true);
+                        final ok = await authProvider.changePassword(
+                          currentPassword: currentCtrl.text,
+                          newPassword: newCtrl.text,
+                        );
+                        if (!dialogCtx.mounted) return;
+                        if (ok) {
+                          Navigator.pop(dialogCtx);
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Password updated successfully.'),
+                                behavior: SnackBarBehavior.floating,
+                              ),
+                            );
+                          }
+                        } else {
+                          setDialogState(() => submitting = false);
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  authProvider.errorMessage ??
+                                      'Unable to update password.',
+                                ),
+                                backgroundColor: AppTheme.dangerRed,
+                                behavior: SnackBarBehavior.floating,
+                              ),
+                            );
+                          }
+                        }
+                      },
+                child: submitting
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Text('Update'),
+              ),
+            ],
+          ),
+        );
+      },
+    ).whenComplete(() {
+      currentCtrl.dispose();
+      newCtrl.dispose();
+      confirmCtrl.dispose();
+    });
   }
 
   void _showHelpCenterSheet(BuildContext context, bool isDark) {
@@ -1309,6 +1215,232 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _SavedAddressesSheet extends StatefulWidget {
+  final bool isDark;
+  final int? userId;
+  final bool isAuthenticated;
+
+  const _SavedAddressesSheet({
+    required this.isDark,
+    required this.userId,
+    required this.isAuthenticated,
+  });
+
+  @override
+  State<_SavedAddressesSheet> createState() => _SavedAddressesSheetState();
+}
+
+class _SavedAddressesSheetState extends State<_SavedAddressesSheet> {
+  final AddressService _addressService = AddressService();
+  bool _isLoading = false;
+  String? _error;
+  List<AddressModel> _addresses = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.isAuthenticated) {
+      _loadAddresses();
+    }
+  }
+
+  Future<void> _loadAddresses() async {
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+    try {
+      final resolvedUserId =
+          widget.userId ?? await _addressService.currentUserId();
+      final items = await _addressService.list(resolvedUserId);
+      if (!mounted) return;
+      setState(() {
+        _addresses = items;
+        _isLoading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _error = 'Unable to load saved addresses from the server.';
+        _isLoading = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = widget.isDark;
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppTheme.border(isDark),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: AppTheme.brandSoft(isDark),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.location_on_outlined,
+                    color: AppTheme.primaryBlue,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  'Shipping Addresses',
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    color: AppTheme.textPrimary(isDark),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            if (!widget.isAuthenticated)
+              Text(
+                'Sign in to view and manage your saved delivery addresses.',
+                style: TextStyle(
+                  fontSize: 13.5,
+                  color: AppTheme.textMuted(isDark),
+                ),
+              )
+            else if (_isLoading)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 24),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else if (_error != null)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _error!,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      color: AppTheme.textMuted(isDark),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: _loadAddresses,
+                    icon: const Icon(Icons.refresh_rounded, size: 18),
+                    label: const Text('Retry'),
+                  ),
+                ],
+              )
+            else if (_addresses.isEmpty)
+              Text(
+                'No saved delivery addresses yet. You can add one during checkout.',
+                style: TextStyle(
+                  fontSize: 13.5,
+                  color: AppTheme.textMuted(isDark),
+                ),
+              )
+            else
+              ..._addresses.map(
+                (addr) => Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(14),
+                    decoration: AppTheme.cardDecoration(
+                      isDark,
+                      radius: 14,
+                      color: AppTheme.scaffoldBg(isDark),
+                      borderColor: addr.isDefault
+                          ? AppTheme.primaryBlue
+                          : AppTheme.border(isDark),
+                      borderWidth: addr.isDefault ? 1.4 : 1.0,
+                      elevated: false,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                addr.label.isNotEmpty
+                                    ? addr.label
+                                    : addr.recipientName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppTheme.textPrimary(isDark),
+                                ),
+                              ),
+                            ),
+                            if (addr.isDefault)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 7,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppTheme.brandSoft(isDark),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: const Text(
+                                  'DEFAULT',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppTheme.primaryBlue,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${addr.recipientName} (${addr.phoneNumber})',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppTheme.textMuted(isDark),
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          addr.fullAddress,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w500,
+                            color: AppTheme.textSecondary(isDark),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

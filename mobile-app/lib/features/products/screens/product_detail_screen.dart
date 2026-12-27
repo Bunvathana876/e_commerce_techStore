@@ -1023,18 +1023,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   horizontal: 10,
                   vertical: 6,
                 ),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF2563EB), Color(0xFF1565C0)],
-                  ),
-                  borderRadius: BorderRadius.circular(10),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF2563EB).withValues(alpha: 0.25),
-                      blurRadius: 6,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
+                decoration: AppTheme.primaryButtonDecoration(
+                  isDark,
+                  radius: AppTheme.radiusSm,
                 ),
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
@@ -1803,6 +1794,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
+                        fontFeatures: AppTheme.tabularFigures,
                         color: AppTheme.textPrimary(isDark),
                       ),
                     ),
@@ -1926,6 +1918,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                               color: Colors.white,
                               fontSize: 15,
                               fontWeight: FontWeight.w800,
+                              fontFeatures: AppTheme.tabularFigures,
                               letterSpacing: -0.2,
                             ),
                           ),

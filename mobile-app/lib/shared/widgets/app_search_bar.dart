@@ -53,18 +53,26 @@ class AppSearchBar extends StatefulWidget {
 
 class _AppSearchBarState extends State<AppSearchBar> {
   TextEditingController? _internalController;
+  FocusNode? _internalFocusNode;
+
   TextEditingController get _effectiveController =>
       widget.controller ??
       (_internalController ??=
           TextEditingController(text: widget.initialValue));
 
+  FocusNode get _effectiveFocusNode =>
+      widget.focusNode ?? (_internalFocusNode ??= FocusNode());
+
   bool _hasText = false;
+  bool _isFocused = false;
 
   @override
   void initState() {
     super.initState();
     _effectiveController.addListener(_handleTextChange);
+    _effectiveFocusNode.addListener(_handleFocusChange);
     _hasText = _effectiveController.text.isNotEmpty;
+    _isFocused = _effectiveFocusNode.hasFocus;
   }
 
   @override
@@ -74,6 +82,11 @@ class _AppSearchBarState extends State<AppSearchBar> {
       oldWidget.controller?.removeListener(_handleTextChange);
       _effectiveController.addListener(_handleTextChange);
       _hasText = _effectiveController.text.isNotEmpty;
+    }
+    if (widget.focusNode != oldWidget.focusNode) {
+      oldWidget.focusNode?.removeListener(_handleFocusChange);
+      _effectiveFocusNode.addListener(_handleFocusChange);
+      _isFocused = _effectiveFocusNode.hasFocus;
     }
   }
 
@@ -86,10 +99,21 @@ class _AppSearchBarState extends State<AppSearchBar> {
     }
   }
 
+  void _handleFocusChange() {
+    final isFocused = _effectiveFocusNode.hasFocus;
+    if (isFocused != _isFocused) {
+      setState(() {
+        _isFocused = isFocused;
+      });
+    }
+  }
+
   @override
   void dispose() {
     _effectiveController.removeListener(_handleTextChange);
+    _effectiveFocusNode.removeListener(_handleFocusChange);
     _internalController?.dispose();
+    _internalFocusNode?.dispose();
     super.dispose();
   }
 
@@ -105,25 +129,46 @@ class _AppSearchBarState extends State<AppSearchBar> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final disableAnimations =
+        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final bg = widget.backgroundColor ??
         (isDark ? AppTheme.darkSurfaceSubtle : AppTheme.lightCardBg);
-    final border = widget.borderColor ?? AppTheme.border(isDark);
+    final baseBorder = widget.borderColor ?? AppTheme.border(isDark);
+    final activeBorder = _isFocused ? AppTheme.primaryBlue : baseBorder;
     final textColor = AppTheme.textPrimary(isDark);
     final hintColor = AppTheme.textMuted(isDark);
-    final iconColor = AppTheme.textSecondary(isDark);
+    final iconColor = _isFocused
+        ? AppTheme.primaryBlue
+        : AppTheme.textSecondary(isDark);
 
-    return Container(
+    return AnimatedContainer(
+      duration: disableAnimations
+          ? Duration.zero
+          : const Duration(milliseconds: 150),
+      curve: Curves.easeOutCubic,
       margin: widget.margin,
       constraints: BoxConstraints(minHeight: widget.height),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: widget.borderRadius,
-        border: Border.all(color: border, width: 1.0),
+        border: Border.all(
+          color: activeBorder,
+          width: _isFocused ? 1.4 : 1.0,
+        ),
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: const Color(0xFF0F172A).withValues(alpha: 0.03),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
       ),
       alignment: Alignment.center,
       child: TextField(
         controller: _effectiveController,
-        focusNode: widget.focusNode,
+        focusNode: _effectiveFocusNode,
         readOnly: widget.readOnly,
         autofocus: widget.autofocus,
         onTap: widget.onTap,

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/routes.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/page_transitions.dart';
 import '../../../core/utils/validators.dart';
 import '../../../shared/widgets/app_logo.dart';
@@ -76,7 +77,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0B0F19) : Colors.white,
+      backgroundColor: isDark ? AppTheme.darkScaffoldBg : Colors.white,
       body: GestureDetector(
         onTap: () => FocusScope.of(context).unfocus(),
         behavior: HitTestBehavior.opaque,
@@ -106,27 +107,14 @@ class _LoginScreenState extends State<LoginScreen> {
                           }
                         },
                         child: Container(
-                          width: 42,
-                          height: 42,
-                          decoration: BoxDecoration(
-                            color: isDark
-                                ? const Color(0xFF161F30)
-                                : const Color(0xFFF8FAFC),
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: isDark
-                                  ? const Color(0xFF253248)
-                                  : const Color(0xFFE2E8F0),
-                              width: 1.2,
-                            ),
-                          ),
+                          width: 44,
+                          height: 44,
+                          decoration: AppTheme.iconCircleDecoration(isDark),
                           alignment: Alignment.center,
                           child: Icon(
                             Icons.arrow_back_ios_new_rounded,
                             size: 16,
-                            color: isDark
-                                ? Colors.white
-                                : const Color(0xFF0F172A),
+                            color: AppTheme.textPrimary(isDark),
                           ),
                         ),
                       ),
@@ -245,31 +233,15 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: 28),
 
-                  // Main Login Action Button with brand gradient
+                  // Main Login Action Button
                   BouncingButton(
                     onTap: authProvider.isLoading ? () {} : _handleLogin,
                     child: Container(
-                      height: 54,
+                      height: 52,
                       width: double.infinity,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            theme.colorScheme.primary,
-                            const Color(0xFF1565C0),
-                          ],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: [
-                          BoxShadow(
-                            color: theme.colorScheme.primary.withValues(
-                              alpha: isDark ? 0.35 : 0.25,
-                            ),
-                            blurRadius: 14,
-                            offset: const Offset(0, 5),
-                          ),
-                        ],
+                      decoration: AppTheme.primaryButtonDecoration(
+                        isDark,
+                        disabled: authProvider.isLoading,
                       ),
                       alignment: Alignment.center,
                       child: authProvider.isLoading
@@ -284,7 +256,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           : const Text(
                               'Login',
                               style: TextStyle(
-                                fontSize: 16,
+                                fontSize: 15.5,
                                 fontWeight: FontWeight.w700,
                                 color: Colors.white,
                                 letterSpacing: -0.2,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../../shared/widgets/bouncing_button.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../providers/review_provider.dart';
@@ -418,20 +419,9 @@ class _WriteReviewBottomSheetState extends State<WriteReviewBottomSheet> {
                 child: Container(
                   height: 48,
                   width: double.infinity,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF2563EB), Color(0xFF1565C0)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(14),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF2563EB).withValues(alpha: 0.3),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
+                  decoration: AppTheme.primaryButtonDecoration(
+                    isDark,
+                    disabled: reviewProvider.isSubmitting,
                   ),
                   alignment: Alignment.center,
                   child: reviewProvider.isSubmitting

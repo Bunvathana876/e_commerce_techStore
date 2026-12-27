@@ -138,10 +138,22 @@ class ApiEndpoints {
     }
 
     // Already a complete external URL
-    if (trimmed.startsWith('https://') ||
-        (trimmed.startsWith('http://') &&
-            !trimmed.contains('localhost') &&
-            !trimmed.contains('127.0.0.1'))) {
+    if (trimmed.startsWith('https://')) {
+      return trimmed;
+    }
+
+    if (trimmed.startsWith('http://') &&
+        !trimmed.contains('localhost') &&
+        !trimmed.contains('127.0.0.1')) {
+      // Upgrade same-origin http:// URLs when the deployed backend uses https://
+      final imgUri = Uri.tryParse(trimmed);
+      final apiUri = Uri.tryParse(baseUrl);
+      if (imgUri != null &&
+          apiUri != null &&
+          apiUri.scheme == 'https' &&
+          imgUri.host.toLowerCase() == apiUri.host.toLowerCase()) {
+        return imgUri.replace(scheme: 'https', port: apiUri.hasPort ? apiUri.port : null).toString();
+      }
       return trimmed;
     }
 
@@ -216,19 +228,26 @@ class ApiEndpoints {
     return '';
   }
 
-  // Network timeouts
-  static const Duration connectTimeout = Duration(seconds: 15);
-  static const Duration receiveTimeout = Duration(seconds: 15);
+  // Network timeouts (sized to survive cloud cold starts and mobile cellular latency)
+  static const Duration connectTimeout = Duration(seconds: 30);
+  static const Duration receiveTimeout = Duration(seconds: 30);
 
   // Authentication endpoints
   static const String login = '/api/v1/auth/login';
   static const String register = '/api/v1/auth/register';
   static const String logout = '/api/v1/auth/logout';
+  static const String logoutAll = '/api/v1/auth/logout-all';
   static const String me = '/api/v1/auth/me';
+  static const String changePassword = '/api/v1/auth/change-password';
   static const String refreshToken = '/api/v1/auth/refresh';
   static const String forgotPassword = '/api/v1/auth/forgot-password';
   static const String validateResetToken = '/api/v1/auth/reset-password/validate';
   static const String resetPassword = '/api/v1/auth/reset-password';
+
+  // Favorites / Wishlist endpoints
+  static const String favorites = '/api/v1/favorites';
+  static String favoriteToggle(int productId) =>
+      '/api/v1/favorites/$productId/toggle';
 
   // Public store settings & payment endpoints
   static const String publicSettings = '/api/v1/settings/public';

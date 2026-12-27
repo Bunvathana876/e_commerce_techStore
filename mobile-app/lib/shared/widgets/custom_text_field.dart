@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_theme.dart';
 
 // Standard text input field with prefix/suffix icons, theme support, and validation.
 class CustomTextField extends StatelessWidget {
@@ -44,22 +45,13 @@ class CustomTextField extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    final fillColor = isDark
-        ? const Color(0xFF161F30)
-        : const Color(0xFFF8FAFC);
-    final borderColor = isDark
-        ? const Color(0xFF253248)
-        : const Color(0xFFE2E8F0);
-    final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
-    final labelColor = isDark
-        ? const Color(0xFFE2E8F0)
-        : const Color(0xFF334155);
-    final hintColor = isDark
-        ? const Color(0xFF64748B)
-        : const Color(0xFF94A3B8);
-    final iconColor = isDark
-        ? const Color(0xFF64748B)
-        : const Color(0xFF94A3B8);
+    final fillColor = isDark ? AppTheme.darkCardBg : AppTheme.lightScaffoldBg;
+    final borderColor = AppTheme.border(isDark);
+    final textColor = AppTheme.textPrimary(isDark);
+    final labelColor = AppTheme.textSecondary(isDark);
+    final hintColor = AppTheme.textMuted(isDark);
+    final iconColor = AppTheme.textMuted(isDark);
+    final controlRadius = BorderRadius.circular(AppTheme.radiusMd);
 
     final inputField = TextFormField(
       controller: controller,
@@ -81,35 +73,35 @@ class CustomTextField extends StatelessWidget {
         hintText: hint,
         hintStyle: TextStyle(
           color: hintColor,
-          fontSize: 15,
+          fontSize: 14.5,
           fontWeight: FontWeight.w400,
         ),
-        prefixIcon: Icon(prefixIcon, color: iconColor, size: 20),
+        prefixIcon: Icon(prefixIcon, color: iconColor, size: 19),
         suffixIcon: suffixIcon,
         filled: true,
         fillColor: fillColor,
         contentPadding:
             contentPadding ??
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: borderColor, width: 1.2),
+          borderRadius: controlRadius,
+          borderSide: BorderSide(color: borderColor, width: 1.0),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: borderColor, width: 1.2),
+          borderRadius: controlRadius,
+          borderSide: BorderSide(color: borderColor, width: 1.0),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: theme.colorScheme.primary, width: 1.5),
+          borderRadius: controlRadius,
+          borderSide: const BorderSide(color: AppTheme.primaryBlue, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: theme.colorScheme.error, width: 1.2),
+          borderRadius: controlRadius,
+          borderSide: const BorderSide(color: AppTheme.dangerRed, width: 1.0),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: theme.colorScheme.error, width: 1.2),
+          borderRadius: controlRadius,
+          borderSide: const BorderSide(color: AppTheme.dangerRed, width: 1.5),
         ),
       ),
     );
@@ -129,7 +121,7 @@ class CustomTextField extends StatelessWidget {
                   color: labelColor,
                 ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           inputField,
         ],
       );

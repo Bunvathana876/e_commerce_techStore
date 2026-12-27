@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../../shared/widgets/bouncing_button.dart';
 import '../providers/cart_provider.dart';
 import '../../../core/utils/page_transitions.dart';
@@ -24,9 +25,7 @@ class CartScreen extends StatelessWidget {
     // 1. Empty Cart View
     if (cartProvider.isEmpty) {
       return Scaffold(
-        backgroundColor: isDark
-            ? const Color(0xFF0B0F19)
-            : const Color(0xFFF8FAFC),
+        backgroundColor: AppTheme.scaffoldBg(isDark),
         appBar: AppBar(
           title: const Text(
             'Shopping Cart',
@@ -40,23 +39,21 @@ class CartScreen extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Container(
-                  width: 108,
-                  height: 108,
+                  width: 88,
+                  height: 88,
                   decoration: BoxDecoration(
-                    color: const Color(
-                      0xFF2563EB,
-                    ).withValues(alpha: isDark ? 0.18 : 0.08),
+                    color: AppTheme.brandSoft(isDark),
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: const Color(0xFF2563EB).withValues(alpha: 0.15),
-                      width: 1.5,
+                      color: AppTheme.primaryBlue.withValues(alpha: 0.16),
+                      width: 1.0,
                     ),
                   ),
                   child: const Center(
                     child: Icon(
                       Icons.shopping_bag_outlined,
-                      size: 52,
-                      color: Color(0xFF2563EB),
+                      size: 40,
+                      color: AppTheme.primaryBlue,
                     ),
                   ),
                 ),
@@ -64,9 +61,9 @@ class CartScreen extends StatelessWidget {
                 Text(
                   'Your cart is empty',
                   style: TextStyle(
-                    fontSize: 22,
+                    fontSize: 21,
                     fontWeight: FontWeight.w800,
-                    color: isDark ? Colors.white : const Color(0xFF0F172A),
+                    color: AppTheme.textPrimary(isDark),
                     letterSpacing: -0.4,
                   ),
                 ),
@@ -77,9 +74,7 @@ class CartScreen extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 14,
                     height: 1.45,
-                    color: isDark
-                        ? const Color(0xFF94A3B8)
-                        : const Color(0xFF64748B),
+                    color: AppTheme.textMuted(isDark),
                   ),
                 ),
                 const SizedBox(height: 28),
@@ -96,30 +91,14 @@ class CartScreen extends StatelessWidget {
                       horizontal: 28,
                       vertical: 14,
                     ),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF2563EB), Color(0xFF1565C0)],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(
-                            0xFF2563EB,
-                          ).withValues(alpha: 0.35),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
+                    decoration: AppTheme.primaryButtonDecoration(isDark),
                     child: const Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
                           Icons.storefront_outlined,
                           color: Colors.white,
-                          size: 19,
+                          size: 18,
                         ),
                         SizedBox(width: 8),
                         Text(
@@ -127,7 +106,7 @@ class CartScreen extends StatelessWidget {
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 15,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ],
@@ -142,11 +121,12 @@ class CartScreen extends StatelessWidget {
     }
 
     // 2. Active Cart with Items
-    final freeDeliveryProgress = (cartProvider.subtotal / 100.0).clamp(
-      0.0,
-      1.0,
-    );
-    final neededForFree = (100.0 - cartProvider.subtotal).clamp(0.0, 100.0);
+    final freeShippingThreshold = cartProvider.freeShippingMin;
+    final freeDeliveryProgress = freeShippingThreshold <= 0
+        ? 1.0
+        : (cartProvider.subtotal / freeShippingThreshold).clamp(0.0, 1.0);
+    final neededForFree = (freeShippingThreshold - cartProvider.subtotal)
+        .clamp(0.0, double.infinity);
     final bottomInset = MediaQuery.of(context).padding.bottom;
 
     return Scaffold(
@@ -239,25 +219,16 @@ class CartScreen extends StatelessWidget {
     final isUnlocked = neededForFree <= 0;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: AppTheme.cardDecoration(
+        isDark,
+        radius: 16,
         color: isUnlocked
-            ? (isDark ? const Color(0xFF064E3B) : const Color(0xFFECFDF5))
-            : (isDark ? const Color(0xFF161F30) : Colors.white),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isUnlocked
-              ? const Color(0xFF10B981)
-              : (isDark ? const Color(0xFF253248) : const Color(0xFFE2E8F0)),
-          width: 1.2,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.03),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+            ? (isDark ? const Color(0xFF064E3B).withValues(alpha: 0.45) : const Color(0xFFECFDF5))
+            : AppTheme.cardBg(isDark),
+        borderColor: isUnlocked
+            ? AppTheme.successGreen.withValues(alpha: isDark ? 0.5 : 0.35)
+            : AppTheme.subtleBorder(isDark),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -328,21 +299,7 @@ class CartScreen extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF161F30) : Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: isDark ? const Color(0xFF253248) : const Color(0xFFE2E8F0),
-          width: 1.2,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+      decoration: AppTheme.cardDecoration(isDark, radius: 16),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -618,21 +575,7 @@ class CartScreen extends StatelessWidget {
   }) {
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF161F30) : Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: isDark ? const Color(0xFF253248) : const Color(0xFFE2E8F0),
-          width: 1.2,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+      decoration: AppTheme.cardDecoration(isDark, radius: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -674,7 +617,7 @@ class CartScreen extends StatelessWidget {
           if (cartProvider.shippingFee > 0) ...[
             const SizedBox(height: 4),
             Text(
-              'Add \$${(100.0 - cartProvider.subtotal).toStringAsFixed(2)} more for FREE delivery',
+              'Add \$${(cartProvider.freeShippingMin - cartProvider.subtotal).clamp(0.0, double.infinity).toStringAsFixed(2)} more for FREE delivery',
               style: const TextStyle(
                 fontSize: 11,
                 color: Color(0xFFD97706),
@@ -713,24 +656,24 @@ class CartScreen extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
           decoration: BoxDecoration(
             color: isDark
-                ? const Color(0xFF161F30).withValues(alpha: 0.94)
-                : Colors.white.withValues(alpha: 0.95),
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                ? AppTheme.darkCardBg.withValues(alpha: 0.96)
+                : Colors.white.withValues(alpha: 0.96),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
             border: Border(
               top: BorderSide(
-                color: isDark
-                    ? const Color(0xFF253248).withValues(alpha: 0.8)
-                    : const Color(0xFFE2E8F0),
-                width: 1.2,
+                color: AppTheme.border(isDark),
+                width: 1.0,
               ),
             ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.08),
-                blurRadius: 20,
-                offset: const Offset(0, -4),
-              ),
-            ],
+            boxShadow: isDark
+                ? null
+                : [
+                    BoxShadow(
+                      color: const Color(0xFF0F172A).withValues(alpha: 0.06),
+                      blurRadius: 16,
+                      offset: const Offset(0, -4),
+                    ),
+                  ],
           ),
           child: SafeArea(
             top: false,
@@ -741,22 +684,8 @@ class CartScreen extends StatelessWidget {
                 ).push(SmoothPageRoute(page: const CheckoutScreen()));
               },
               child: Container(
-                height: 50,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF2563EB), Color(0xFF1565C0)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF2563EB).withValues(alpha: 0.35),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
+                height: 52,
+                decoration: AppTheme.primaryButtonDecoration(isDark),
                 alignment: Alignment.center,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -769,8 +698,8 @@ class CartScreen extends StatelessWidget {
                           'Checkout',
                           style: TextStyle(
                             color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w700,
                             letterSpacing: -0.2,
                           ),
                         ),
@@ -781,6 +710,7 @@ class CartScreen extends StatelessWidget {
                             color: Colors.white.withValues(alpha: 0.92),
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
+                            fontFeatures: AppTheme.tabularFigures,
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -831,13 +761,11 @@ class CartScreen extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: isBold ? 17 : 13,
-              fontWeight: isBold ? FontWeight.w900 : FontWeight.w600,
+              fontSize: isBold ? 17 : 13.5,
+              fontWeight: isBold ? FontWeight.w800 : FontWeight.w600,
+              fontFeatures: AppTheme.tabularFigures,
               color:
-                  valueColor ??
-                  (isBold
-                      ? (isDark ? Colors.white : const Color(0xFF0F172A))
-                      : (isDark ? Colors.white : const Color(0xFF1E293B))),
+                  valueColor ?? AppTheme.textPrimary(isDark),
             ),
           ),
         ),
@@ -886,7 +814,7 @@ class _CartPromoCard extends StatefulWidget {
 class _CartPromoCardState extends State<_CartPromoCard> {
   late final TextEditingController _controller;
 
-  static const List<String> _suggestedCoupons = [
+  static const List<String> _offlineDemoCoupons = [
     'WELCOME10',
     'SAVE20',
     'SUPER50',
@@ -914,22 +842,13 @@ class _CartPromoCardState extends State<_CartPromoCard> {
 
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF161F30) : Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: hasCoupon
-              ? const Color(0xFF10B981).withValues(alpha: 0.6)
-              : (isDark ? const Color(0xFF253248) : const Color(0xFFE2E8F0)),
-          width: hasCoupon ? 1.5 : 1.2,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
+      decoration: AppTheme.cardDecoration(
+        isDark,
+        radius: 16,
+        borderColor: hasCoupon
+            ? AppTheme.successGreen.withValues(alpha: 0.5)
+            : AppTheme.subtleBorder(isDark),
+        borderWidth: hasCoupon ? 1.4 : 1.0,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1046,12 +965,19 @@ class _CartPromoCardState extends State<_CartPromoCard> {
               ),
             ),
           ] else ...[
-            // Quick suggested voucher chips
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              physics: const BouncingScrollPhysics(),
-              child: Row(
-                children: _suggestedCoupons.map((code) {
+            // Live available promo chips from backend (or demo list only when offline test mode is enabled)
+            if ((cartProvider.useRemoteBackend
+                    ? cartProvider.availableCoupons
+                    : _offlineDemoCoupons)
+                .isNotEmpty)
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                child: Row(
+                  children: (cartProvider.useRemoteBackend
+                          ? cartProvider.availableCoupons
+                          : _offlineDemoCoupons)
+                      .map((code) {
                   return Padding(
                     padding: const EdgeInsets.only(right: 8, bottom: 10),
                     child: InkWell(
@@ -1162,20 +1088,9 @@ class _CartPromoCardState extends State<_CartPromoCard> {
                   child: Container(
                     height: 44,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF2563EB), Color(0xFF1565C0)],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFF2563EB).withValues(alpha: 0.3),
-                          blurRadius: 8,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
+                    decoration: AppTheme.primaryButtonDecoration(
+                      isDark,
+                      radius: 12,
                     ),
                     alignment: Alignment.center,
                     child: cartProvider.isApplyingCoupon

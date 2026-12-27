@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/constants/api_endpoints.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../shared/widgets/bouncing_button.dart';
 import '../providers/theme_provider.dart';
 
@@ -24,17 +26,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     final themeProvider = context.watch<ThemeProvider>();
     final isDark = themeProvider.isDarkMode;
-    final cardBg = isDark ? const Color(0xFF161F30) : Colors.white;
-    final borderColor = isDark
-        ? const Color(0xFF253248)
-        : const Color(0xFFE2E8F0);
-    final titleColor = isDark ? Colors.white : const Color(0xFF0F172A);
-    final subColor = isDark ? Colors.grey.shade400 : Colors.grey.shade600;
+    final cardBg = AppTheme.cardBg(isDark);
+    final borderColor = AppTheme.subtleBorder(isDark);
+    final titleColor = AppTheme.textPrimary(isDark);
+    final subColor = AppTheme.textMuted(isDark);
 
     return Scaffold(
-      backgroundColor: isDark
-          ? const Color(0xFF0B0F19)
-          : const Color(0xFFF8FAFC),
+      backgroundColor: AppTheme.scaffoldBg(isDark),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
@@ -45,24 +43,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 BouncingButton(
                   onTap: () => Navigator.pop(context),
                   child: Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: cardBg,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: borderColor),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(
-                            alpha: isDark ? 0.2 : 0.04,
-                          ),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
+                    width: 44,
+                    height: 44,
+                    decoration: AppTheme.iconCircleDecoration(isDark),
+                    alignment: Alignment.center,
                     child: Icon(
                       Icons.arrow_back_ios_new_rounded,
-                      size: 18,
+                      size: 16,
                       color: titleColor,
                     ),
                   ),
@@ -94,23 +81,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     vertical: 4,
                   ),
                   leading: Container(
-                    padding: const EdgeInsets.all(8),
+                    width: 38,
+                    height: 38,
                     decoration: BoxDecoration(
-                      color:
-                          (isDark
-                                  ? const Color(0xFF818CF8)
-                                  : const Color(0xFF3B82F6))
-                              .withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12),
+                      color: AppTheme.surfaceSubtle(isDark),
+                      borderRadius: BorderRadius.circular(10),
                     ),
+                    alignment: Alignment.center,
                     child: Icon(
                       isDark
                           ? Icons.dark_mode_rounded
                           : Icons.light_mode_rounded,
-                      color: isDark
-                          ? const Color(0xFF818CF8)
-                          : const Color(0xFF3B82F6),
-                      size: 22,
+                      color: AppTheme.textSecondary(isDark),
+                      size: 19,
                     ),
                   ),
                   title: Text(
@@ -149,22 +132,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     vertical: 4,
                   ),
                   leading: Container(
-                    padding: const EdgeInsets.all(8),
+                    width: 38,
+                    height: 38,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF10B981).withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12),
+                      color: AppTheme.surfaceSubtle(isDark),
+                      borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Icon(
+                    alignment: Alignment.center,
+                    child: Icon(
                       Icons.language_rounded,
-                      color: Color(0xFF10B981),
-                      size: 22,
+                      color: AppTheme.textSecondary(isDark),
+                      size: 19,
                     ),
                   ),
                   title: Text(
                     'Language',
                     style: TextStyle(
                       fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       color: titleColor,
                     ),
                   ),
@@ -176,11 +161,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     items: const [
                       DropdownMenuItem(
                         value: 'English',
-                        child: Text('English 🇺🇸'),
+                        child: Text('English'),
                       ),
                       DropdownMenuItem(
                         value: 'Khmer',
-                        child: Text('ភាសាខ្មែរ 🇰🇭'),
+                        child: Text('ភាសាខ្មែរ'),
                       ),
                     ],
                     onChanged: (val) {
@@ -199,15 +184,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     vertical: 4,
                   ),
                   leading: Container(
-                    padding: const EdgeInsets.all(8),
+                    width: 38,
+                    height: 38,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12),
+                      color: AppTheme.surfaceSubtle(isDark),
+                      borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Icon(
+                    alignment: Alignment.center,
+                    child: Icon(
                       Icons.attach_money_rounded,
-                      color: Color(0xFFF59E0B),
-                      size: 22,
+                      color: AppTheme.textSecondary(isDark),
+                      size: 19,
                     ),
                   ),
                   title: Text(
@@ -311,15 +298,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     vertical: 4,
                   ),
                   leading: Container(
-                    padding: const EdgeInsets.all(8),
+                    width: 38,
+                    height: 38,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFEF4444).withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12),
+                      color: AppTheme.dangerSoft(isDark),
+                      borderRadius: BorderRadius.circular(10),
                     ),
+                    alignment: Alignment.center,
                     child: const Icon(
                       Icons.cleaning_services_rounded,
-                      color: Color(0xFFEF4444),
-                      size: 22,
+                      color: AppTheme.dangerRed,
+                      size: 19,
                     ),
                   ),
                   title: Text(
@@ -331,14 +320,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   ),
                   subtitle: Text(
-                    'Free up temporary app storage (~18 MB)',
+                    'Free up cached product photos in memory',
                     style: TextStyle(fontSize: 12, color: subColor),
                   ),
                   trailing: TextButton(
                     onPressed: () {
+                      PaintingBinding.instance.imageCache.clear();
+                      PaintingBinding.instance.imageCache.clearLiveImages();
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text('Image cache cleared successfully!'),
+                          content: Text('Image cache cleared.'),
                           behavior: SnackBarBehavior.floating,
                         ),
                       );
@@ -354,57 +345,61 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 22),
+            if (!kReleaseMode) ...[
+              const SizedBox(height: 22),
 
-            // Backend & Network configuration
-            _buildSectionTitle('Backend & Network', titleColor),
-            const SizedBox(height: 8),
-            _buildCardGroup(
-              cardBg: cardBg,
-              borderColor: borderColor,
-              children: [
-                ListTile(
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 4,
-                  ),
-                  leading: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF10B981).withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12),
+              // Backend & Network configuration (hidden in production release builds)
+              _buildSectionTitle('Backend & Network', titleColor),
+              const SizedBox(height: 8),
+              _buildCardGroup(
+                cardBg: cardBg,
+                borderColor: borderColor,
+                children: [
+                  ListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 4,
                     ),
-                    child: const Icon(
-                      Icons.cloud_done_rounded,
-                      color: Color(0xFF10B981),
-                      size: 22,
+                    leading: Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        color: AppTheme.successSoft(isDark),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      alignment: Alignment.center,
+                      child: const Icon(
+                        Icons.cloud_done_rounded,
+                        color: AppTheme.successGreen,
+                        size: 19,
+                      ),
                     ),
-                  ),
-                  title: Text(
-                    'FastAPI REST Backend',
-                    style: TextStyle(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
-                      color: titleColor,
-                    ),
-                  ),
-                  subtitle: Text(
-                    ApiEndpoints.baseUrl,
-                    style: TextStyle(fontSize: 12, color: subColor),
-                  ),
-                  trailing: TextButton(
-                    onPressed: _testBackendConnection,
-                    child: const Text(
-                      'Test',
+                    title: Text(
+                      'FastAPI REST Backend',
                       style: TextStyle(
-                        color: Color(0xFF2563EB),
-                        fontWeight: FontWeight.w700,
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w600,
+                        color: titleColor,
+                      ),
+                    ),
+                    subtitle: Text(
+                      ApiEndpoints.baseUrl,
+                      style: TextStyle(fontSize: 12, color: subColor),
+                    ),
+                    trailing: TextButton(
+                      onPressed: _testBackendConnection,
+                      child: const Text(
+                        'Test',
+                        style: TextStyle(
+                          color: AppTheme.primaryBlue,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
+            ],
           ],
         ),
       ),

@@ -53,6 +53,118 @@ class AppTheme {
   static Color textMuted(bool isDark) =>
       isDark ? darkTextMuted : lightTextMuted;
 
+  // Consistent corner radius scale (nested radius system)
+  static const double radiusSm = 10.0;
+  static const double radiusMd = 14.0;
+  static const double radiusLg = 18.0;
+  static const double radiusXl = 24.0;
+
+  // Tabular figures for crisp alignment on prices, counts, and order totals
+  static const List<FontFeature> tabularFigures = [
+    FontFeature.tabularFigures(),
+  ];
+
+  // Soft semantic surface tints that adapt cleanly to light and dark modes
+  static Color brandSoft(bool isDark) =>
+      primaryBlue.withValues(alpha: isDark ? 0.16 : 0.08);
+  static Color successSoft(bool isDark) =>
+      successGreen.withValues(alpha: isDark ? 0.16 : 0.09);
+  static Color warningSoft(bool isDark) =>
+      warningAmber.withValues(alpha: isDark ? 0.16 : 0.09);
+  static Color dangerSoft(bool isDark) =>
+      dangerRed.withValues(alpha: isDark ? 0.16 : 0.08);
+
+  // Quiet hairline card surface: crisp neutral shadow on light, pure surface step + hairline on dark
+  static BoxDecoration cardDecoration(
+    bool isDark, {
+    double radius = radiusLg,
+    Color? color,
+    Color? borderColor,
+    double borderWidth = 1.0,
+    bool elevated = true,
+  }) {
+    return BoxDecoration(
+      color: color ?? cardBg(isDark),
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(
+        color: borderColor ?? subtleBorder(isDark),
+        width: borderWidth,
+      ),
+      boxShadow: (!elevated || isDark)
+          ? null
+          : [
+              BoxShadow(
+                color: const Color(0xFF0F172A).withValues(alpha: 0.04),
+                blurRadius: 12,
+                offset: const Offset(0, 3),
+              ),
+              BoxShadow(
+                color: const Color(0xFF0F172A).withValues(alpha: 0.02),
+                blurRadius: 2,
+                offset: const Offset(0, 1),
+              ),
+            ],
+    );
+  }
+
+  // Primary CTA button decoration: disciplined solid brand blue without neon halo glows
+  static BoxDecoration primaryButtonDecoration(
+    bool isDark, {
+    double radius = radiusMd,
+    bool disabled = false,
+  }) {
+    final bg = disabled
+        ? (isDark ? darkSurfaceSubtle : lightBorderColor)
+        : primaryBlue;
+    return BoxDecoration(
+      color: bg,
+      borderRadius: BorderRadius.circular(radius),
+      boxShadow: (disabled || isDark)
+          ? null
+          : [
+              BoxShadow(
+                color: const Color(0xFF0F172A).withValues(alpha: 0.08),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
+    );
+  }
+
+  // Crisp secondary outlined button decoration
+  static BoxDecoration secondaryButtonDecoration(
+    bool isDark, {
+    double radius = radiusMd,
+    Color? borderColor,
+  }) {
+    return BoxDecoration(
+      color: cardBg(isDark),
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(
+        color: borderColor ?? border(isDark),
+        width: 1.0,
+      ),
+    );
+  }
+
+  // Quiet circular icon button surface (AppBar back buttons, floating overlays)
+  static BoxDecoration iconCircleDecoration(bool isDark) {
+    return BoxDecoration(
+      color: cardBg(isDark),
+      shape: BoxShape.circle,
+      border: Border.all(color: border(isDark), width: 1.0),
+      boxShadow: isDark
+          ? null
+          : [
+              BoxShadow(
+                color: const Color(0xFF0F172A).withValues(alpha: 0.04),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
+              ),
+            ],
+    );
+  }
+
   // Light theme
   static ThemeData get lightTheme {
     final colorScheme = ColorScheme.fromSeed(

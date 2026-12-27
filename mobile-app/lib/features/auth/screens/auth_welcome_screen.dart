@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/page_transitions.dart';
+import '../../../shared/widgets/app_logo.dart';
 import 'login_screen.dart';
 import 'sign_up_screen.dart';
 
@@ -17,200 +19,156 @@ class AuthWelcomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final size = MediaQuery.of(context).size;
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0F172A) : Colors.white,
-      body: Stack(
+      backgroundColor: AppTheme.scaffoldBg(isDark),
+      body: Column(
         children: [
-          // Background cover image
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: size.height * 0.58,
-            child: Image.asset(
-              'assets/images/bg_welcome_page.jpeg',
-              fit: BoxFit.cover,
-              alignment: Alignment.topCenter,
-            ),
-          ),
-
-          // Gradient overlay for text contrast
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: size.height * 0.58,
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.black.withValues(alpha: 0.25),
-                    Colors.transparent,
-                    Colors.black.withValues(alpha: 0.35),
-                  ],
-                  stops: const [0.0, 0.45, 1.0],
+          // Editorial Hero Image + Scrim + Brand Header + Headline
+          Expanded(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Image.asset(
+                  'assets/images/bg_welcome_page.jpeg',
+                  fit: BoxFit.cover,
+                  alignment: Alignment.topCenter,
                 ),
-              ),
-            ),
-          ),
 
-          // Logo and brand name in status bar area
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  // App Brand Logo & Name
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.9),
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.08),
-                              blurRadius: 8,
+                // Smooth dark gradient scrim for crisp editorial legibility
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      stops: const [0.0, 0.35, 0.72, 1.0],
+                      colors: [
+                        const Color(0xFF0F172A).withValues(alpha: 0.42),
+                        Colors.transparent,
+                        const Color(0xFF0F172A).withValues(alpha: 0.55),
+                        const Color(0xFF0F172A).withValues(alpha: 0.88),
+                      ],
+                    ),
+                  ),
+                ),
+
+                // Top brand bar + bottom-aligned headline inside SafeArea
+                SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Brand mark and name
+                        const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            AppLogo(size: 36, borderRadius: 10),
+                            SizedBox(width: 10),
+                            Text(
+                              'Blue Panda',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                                letterSpacing: -0.3,
+                              ),
                             ),
                           ],
                         ),
-                        child: const Icon(
-                          Icons.shopping_bag_rounded,
-                          size: 18,
-                          color: Color(0xFF2563EB),
+                        const Spacer(),
+                        const Text(
+                          'Welcome to Blue Panda',
+                          style: TextStyle(
+                            fontSize: 30,
+                            height: 1.15,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                            letterSpacing: -0.6,
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      const Text(
-                        'Blue Panda',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
-                          letterSpacing: -0.3,
-                          shadows: [
-                            Shadow(color: Colors.black45, blurRadius: 6),
-                          ],
+                        const SizedBox(height: 8),
+                        Text(
+                          'Sign in to keep orders, wishlist items and saved delivery addresses with you.',
+                          style: TextStyle(
+                            fontSize: 14,
+                            height: 1.4,
+                            color: Colors.white.withValues(alpha: 0.88),
+                            fontWeight: FontWeight.w400,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          // Welcome heading and description
-          Positioned(
-            left: 24,
-            right: 24,
-            bottom: size.height * 0.52,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text(
-                  'Welcome to Blue Panda',
-                  style: TextStyle(
-                    fontSize: 32,
-                    height: 1.15,
-                    fontWeight: FontWeight.w900,
-                    color: Colors.white,
-                    letterSpacing: -0.8,
-                    shadows: [
-                      Shadow(
-                        color: Color(0x99000000),
-                        offset: Offset(0, 2),
-                        blurRadius: 10,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Sign in to keep orders, wishlist items and saved delivery addresses with you.',
-                  style: TextStyle(
-                    fontSize: 14,
-                    height: 1.35,
-                    color: Colors.white.withValues(alpha: 0.95),
-                    fontWeight: FontWeight.w500,
-                    shadows: const [
-                      Shadow(
-                        color: Color(0x88000000),
-                        offset: Offset(0, 1),
-                        blurRadius: 8,
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ],
             ),
           ),
 
-          // Bottom card with sign-in buttons
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(24, 26, 24, 18),
-              decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(32),
+          // Grounded Action Sheet
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+            decoration: BoxDecoration(
+              color: AppTheme.cardBg(isDark),
+              border: Border(
+                top: BorderSide(
+                  color: AppTheme.border(isDark),
+                  width: 1.0,
                 ),
-                border: isDark
-                    ? const Border(
-                        top: BorderSide(color: Color(0xFF334155), width: 1.2),
-                      )
-                    : null,
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x18000000),
-                    blurRadius: 24,
-                    offset: Offset(0, -6),
+              ),
+            ),
+            child: SafeArea(
+              top: false,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'Sign in',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.3,
+                      color: AppTheme.textPrimary(isDark),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  FilledButton(
+                    onPressed: () => _navigateToLogin(context),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(52),
+                      backgroundColor: AppTheme.primaryBlue,
+                      foregroundColor: Colors.white,
+                      textStyle: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                      ),
+                    ),
+                    child: const Text('Sign in with email'),
+                  ),
+                  const SizedBox(height: 10),
+                  OutlinedButton(
+                    onPressed: () => _navigateToSignUp(context),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(50),
+                      foregroundColor: AppTheme.textPrimary(isDark),
+                      side: BorderSide(color: AppTheme.border(isDark)),
+                      textStyle: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                      ),
+                    ),
+                    child: const Text('Create an account'),
                   ),
                 ],
-              ),
-              child: SafeArea(
-                top: false,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      'Sign in',
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        color: isDark ? Colors.white : const Color(0xFF1E293B),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-
-                    FilledButton(
-                      onPressed: () => _navigateToLogin(context),
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size.fromHeight(52),
-                        backgroundColor: const Color(0xFF2563EB),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      child: const Text('Sign in with email'),
-                    ),
-                    const SizedBox(height: 8),
-                    TextButton(
-                      onPressed: () => _navigateToSignUp(context),
-                      child: const Text('Create an account'),
-                    ),
-                  ],
-                ),
               ),
             ),
           ),

@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/network/api_exceptions.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/page_transitions.dart';
 import '../../../shared/widgets/bouncing_button.dart';
 import '../../cart/providers/cart_provider.dart';
@@ -347,21 +348,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   }) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF161F30) : Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: isDark ? const Color(0xFF253248) : const Color(0xFFE2E8F0),
-          width: 1.2,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+      decoration: AppTheme.cardDecoration(isDark, radius: 16),
       child: Column(
         children: List.generate(cartProvider.items.length, (index) {
           final item = cartProvider.items[index];
@@ -488,28 +475,16 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             onTap: null,
             child: Container(
               padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
+              decoration: AppTheme.cardDecoration(
+                isDark,
+                radius: 16,
                 color: isSelected
-                    ? const Color(
-                        0xFF2563EB,
-                      ).withValues(alpha: isDark ? 0.16 : 0.05)
-                    : (isDark ? const Color(0xFF161F30) : Colors.white),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: isSelected
-                      ? const Color(0xFF2563EB)
-                      : (isDark
-                            ? const Color(0xFF253248)
-                            : const Color(0xFFE2E8F0)),
-                  width: isSelected ? 1.8 : 1.2,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: isDark ? 0.15 : 0.02),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
+                    ? AppTheme.primaryBlue.withValues(alpha: isDark ? 0.14 : 0.04)
+                    : AppTheme.cardBg(isDark),
+                borderColor: isSelected
+                    ? AppTheme.primaryBlue
+                    : AppTheme.subtleBorder(isDark),
+                borderWidth: isSelected ? 1.5 : 1.0,
               ),
               child: Row(
                 children: [
@@ -600,30 +575,17 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     : () => setState(() => _selectedPaymentIndex = index),
                 child: Container(
                   padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
+                  decoration: AppTheme.cardDecoration(
+                    isDark,
+                    radius: 16,
                     color: isSelected
-                        ? const Color(
-                            0xFF2563EB,
-                          ).withValues(alpha: isDark ? 0.16 : 0.05)
-                        : (isDark ? const Color(0xFF161F30) : Colors.white),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: isSelected
-                          ? const Color(0xFF2563EB)
-                          : (isDark
-                                ? const Color(0xFF253248)
-                                : const Color(0xFFE2E8F0)),
-                      width: isSelected ? 1.8 : 1.2,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(
-                          alpha: isDark ? 0.15 : 0.02,
-                        ),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
+                        ? AppTheme.primaryBlue
+                            .withValues(alpha: isDark ? 0.14 : 0.04)
+                        : AppTheme.cardBg(isDark),
+                    borderColor: isSelected
+                        ? AppTheme.primaryBlue
+                        : AppTheme.subtleBorder(isDark),
+                    borderWidth: isSelected ? 1.5 : 1.0,
                   ),
                   child: Row(
                     children: [
@@ -708,21 +670,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   }) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF161F30) : Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: isDark ? const Color(0xFF253248) : const Color(0xFFE2E8F0),
-          width: 1.2,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+      decoration: AppTheme.cardDecoration(isDark, radius: 16),
       child: Column(
         children: [
           _priceRow(
@@ -777,24 +725,24 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
           decoration: BoxDecoration(
             color: isDark
-                ? const Color(0xFF161F30).withValues(alpha: 0.94)
-                : Colors.white.withValues(alpha: 0.95),
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                ? AppTheme.darkCardBg.withValues(alpha: 0.96)
+                : Colors.white.withValues(alpha: 0.96),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
             border: Border(
               top: BorderSide(
-                color: isDark
-                    ? const Color(0xFF253248).withValues(alpha: 0.8)
-                    : const Color(0xFFE2E8F0),
-                width: 1.2,
+                color: AppTheme.border(isDark),
+                width: 1.0,
               ),
             ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.08),
-                blurRadius: 20,
-                offset: const Offset(0, -4),
-              ),
-            ],
+            boxShadow: isDark
+                ? null
+                : [
+                    BoxShadow(
+                      color: const Color(0xFF0F172A).withValues(alpha: 0.06),
+                      blurRadius: 16,
+                      offset: const Offset(0, -4),
+                    ),
+                  ],
           ),
           child: SafeArea(
             top: false,
@@ -805,20 +753,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   : () => _handlePlaceOrder(cartProvider),
               child: Container(
                 height: 52,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF2563EB), Color(0xFF1565C0)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF2563EB).withValues(alpha: 0.38),
-                      blurRadius: 14,
-                      offset: const Offset(0, 5),
-                    ),
-                  ],
+                decoration: AppTheme.primaryButtonDecoration(
+                  isDark,
+                  disabled: _isPlacingOrder || _checkout.isLoading,
                 ),
                 alignment: Alignment.center,
                 child: _isPlacingOrder
@@ -849,8 +786,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                     : 'Place Order • \$${finalGrandTotal.toStringAsFixed(2)}',
                                 style: const TextStyle(
                                   color: Colors.white,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w800,
+                                  fontSize: 15.5,
+                                  fontWeight: FontWeight.w700,
+                                  fontFeatures: AppTheme.tabularFigures,
                                   letterSpacing: -0.2,
                                 ),
                               ),
@@ -895,12 +833,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: isBold ? 17 : 13.5,
-              fontWeight: isBold ? FontWeight.w900 : FontWeight.w700,
-              color:
-                  valueColor ??
-                  (isBold
-                      ? (isDark ? Colors.white : const Color(0xFF0F172A))
-                      : (isDark ? Colors.white : const Color(0xFF1E293B))),
+              fontWeight: isBold ? FontWeight.w800 : FontWeight.w700,
+              fontFeatures: AppTheme.tabularFigures,
+              color: valueColor ?? AppTheme.textPrimary(isDark),
             ),
           ),
         ),

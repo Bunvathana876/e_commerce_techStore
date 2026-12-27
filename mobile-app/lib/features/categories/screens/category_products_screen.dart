@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/page_transitions.dart';
 import '../../cart/providers/cart_provider.dart';
 import '../../cart/screens/cart_screen.dart';
@@ -97,33 +98,14 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
                         onTap: () => Navigator.pop(context),
                         behavior: HitTestBehavior.opaque,
                         child: Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: isDark
-                                ? const Color(0xFF161F30)
-                                : Colors.white,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: isDark
-                                  ? const Color(0xFF253248)
-                                  : const Color(0xFFE2E8F0),
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(
-                                  alpha: isDark ? 0.2 : 0.04,
-                                ),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
+                          width: 44,
+                          height: 44,
+                          decoration: AppTheme.iconCircleDecoration(isDark),
+                          alignment: Alignment.center,
                           child: Icon(
                             Icons.arrow_back_ios_new_rounded,
-                            size: 18,
-                            color: isDark
-                                ? Colors.white
-                                : const Color(0xFF1E293B),
+                            size: 16,
+                            color: AppTheme.textPrimary(isDark),
                           ),
                         ),
                       ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/page_transitions.dart';
 import '../../../shared/widgets/bouncing_button.dart';
 import '../../orders/screens/order_history_screen.dart';
@@ -17,13 +18,11 @@ class NotificationsScreen extends StatelessWidget {
     final items = provider.filteredNotifications;
 
     return Scaffold(
-      backgroundColor: isDark
-          ? const Color(0xFF0B0F19)
-          : const Color(0xFFF8FAFC),
+      backgroundColor: AppTheme.scaffoldBg(isDark),
       appBar: AppBar(
-        backgroundColor: isDark ? const Color(0xFF161F30) : Colors.white,
+        backgroundColor: AppTheme.cardBg(isDark),
         elevation: 0,
-        scrolledUnderElevation: 1,
+        scrolledUnderElevation: 0,
         leading: IconButton(
           icon: Icon(
             Icons.arrow_back_ios_new_rounded,
@@ -274,10 +273,10 @@ class NotificationsScreen extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF161F30) : Colors.white,
+        color: AppTheme.cardBg(isDark),
         border: Border(
           bottom: BorderSide(
-            color: isDark ? const Color(0xFF253248) : const Color(0xFFE2E8F0),
+            color: AppTheme.subtleBorder(isDark),
             width: 1,
           ),
         ),
@@ -491,7 +490,7 @@ class NotificationsScreen extends StatelessWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'Flash sale offer applied! ⚡ Check out trending products.',
+            'Flash sale offer applied. Check out trending products.',
           ),
           duration: Duration(seconds: 2),
           behavior: SnackBarBehavior.floating,
