@@ -1,7 +1,9 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../../core/network/api_exceptions.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/page_transitions.dart';
 import '../../../shared/widgets/bouncing_button.dart';
@@ -378,6 +380,27 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         : Image.network(
                             item.product.imageUrl,
                             fit: BoxFit.contain,
+                            frameBuilder: (
+                              context,
+                              child,
+                              frame,
+                              wasSynchronouslyLoaded,
+                            ) {
+                              final fadeDuration = AppMotion.duration(
+                                context,
+                                AppMotion.imageFade,
+                              );
+                              if (wasSynchronouslyLoaded ||
+                                  fadeDuration == Duration.zero) {
+                                return child;
+                              }
+                              return AnimatedOpacity(
+                                opacity: frame == null ? 0.0 : 1.0,
+                                duration: fadeDuration,
+                                curve: AppMotion.easeOut,
+                                child: child,
+                              );
+                            },
                             errorBuilder: (_, _, _) => Icon(
                               Icons.broken_image_rounded,
                               size: 20,
@@ -570,10 +593,18 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             children: [
               BouncingButton(
                 key: Key('payment_method_$index'),
+                enableHaptics: false,
                 onTap: _isPlacingOrder || _checkout.pending != null
                     ? null
-                    : () => setState(() => _selectedPaymentIndex = index),
-                child: Container(
+                    : () {
+                        if (_selectedPaymentIndex != index) {
+                          HapticFeedback.selectionClick();
+                          setState(() => _selectedPaymentIndex = index);
+                        }
+                      },
+                child: AnimatedContainer(
+                  duration: AppMotion.duration(context, AppMotion.micro),
+                  curve: AppMotion.easeOut,
                   padding: const EdgeInsets.all(14),
                   decoration: AppTheme.cardDecoration(
                     isDark,
@@ -589,16 +620,30 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   ),
                   child: Row(
                     children: [
-                      Icon(
-                        isSelected
-                            ? Icons.radio_button_checked
-                            : Icons.radio_button_off,
-                        color: isSelected
-                            ? const Color(0xFF2563EB)
-                            : (isDark
-                                  ? const Color(0xFF64748B)
-                                  : Colors.grey.shade400),
-                        size: 20,
+                      AnimatedSwitcher(
+                        duration: AppMotion.duration(context, AppMotion.micro),
+                        switchInCurve: AppMotion.easeOut,
+                        switchOutCurve: AppMotion.easeOut,
+                        transitionBuilder: (child, anim) => FadeTransition(
+                          opacity: anim,
+                          child: ScaleTransition(
+                            scale: Tween<double>(begin: 0.82, end: 1.0)
+                                .animate(anim),
+                            child: child,
+                          ),
+                        ),
+                        child: Icon(
+                          isSelected
+                              ? Icons.radio_button_checked
+                              : Icons.radio_button_off,
+                          key: ValueKey<bool>(isSelected),
+                          color: isSelected
+                              ? AppTheme.primaryBlue
+                              : (isDark
+                                    ? const Color(0xFF64748B)
+                                    : Colors.grey.shade400),
+                          size: 20,
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Container(
@@ -748,9 +793,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             top: false,
             child: BouncingButton(
               key: const Key('place_order_button'),
+              enableHaptics: false,
               onTap: _isPlacingOrder || _checkout.isLoading
                   ? null
-                  : () => _handlePlaceOrder(cartProvider),
+                  : () {
+                      HapticFeedback.mediumImpact();
+                      _handlePlaceOrder(cartProvider);
+                    },
               child: Container(
                 height: 52,
                 decoration: AppTheme.primaryButtonDecoration(
@@ -780,7 +829,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                 size: 18,
                               ),
                               const SizedBox(width: 8),
-                              Text(
+                              AnimatedValueText(
                                 _checkout.pending != null
                                     ? 'Retry pending order'
                                     : 'Place Order • \$${finalGrandTotal.toStringAsFixed(2)}',

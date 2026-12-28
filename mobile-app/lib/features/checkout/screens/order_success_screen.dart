@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../app/routes.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/page_transitions.dart';
 import '../../../shared/widgets/bouncing_button.dart';
@@ -43,21 +45,22 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen>
     super.initState();
     _animController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 360),
+      duration: const Duration(milliseconds: 300),
     );
 
     _scaleAnimation = CurvedAnimation(
       parent: _animController,
-      curve: Curves.easeOutCubic,
+      curve: AppMotion.easeOut,
     );
 
+    HapticFeedback.mediumImpact();
     _animController.forward();
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+    if (AppMotion.reduceMotion(context)) {
       _animController.value = 1.0;
     }
   }
@@ -154,16 +157,44 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen>
                 const SizedBox(height: 24),
 
                 // Real order receipt summary card
-                Container(
-                  padding: const EdgeInsets.all(18),
-                  decoration: AppTheme.cardDecoration(isDark, radius: 18),
-                  child: Column(
-                    children: [
-                      if (widget.orderId != null &&
-                          widget.orderId!.isNotEmpty) ...[
+                TweenAnimationBuilder<double>(
+                  tween: Tween<double>(begin: 0.0, end: 1.0),
+                  duration: AppMotion.duration(
+                    context,
+                    const Duration(milliseconds: 280),
+                  ),
+                  curve: AppMotion.easeOut,
+                  builder: (context, value, child) => Opacity(
+                    opacity: value,
+                    child: Transform.translate(
+                      offset: Offset(0, (1.0 - value) * 12),
+                      child: child,
+                    ),
+                  ),
+                  child: Container(
+                    padding: const EdgeInsets.all(18),
+                    decoration: AppTheme.cardDecoration(isDark, radius: 18),
+                    child: Column(
+                      children: [
+                        if (widget.orderId != null &&
+                            widget.orderId!.isNotEmpty) ...[
+                          _infoRow(
+                            'Order ID',
+                            widget.orderId!,
+                            isBold: true,
+                            isDark: isDark,
+                          ),
+                          Divider(
+                            height: 20,
+                            color: isDark
+                                ? const Color(0xFF253248)
+                                : const Color(0xFFF1F5F9),
+                          ),
+                        ],
                         _infoRow(
-                          'Order ID',
-                          widget.orderId!,
+                          'Order Status',
+                          widget.order?.displayStatus ?? 'Pending',
+                          valueColor: const Color(0xFF10B981),
                           isBold: true,
                           isDark: isDark,
                         ),
@@ -173,69 +204,56 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen>
                               ? const Color(0xFF253248)
                               : const Color(0xFFF1F5F9),
                         ),
+                        _infoRow(
+                          'Payment Status',
+                          _resolvedIsPaid
+                              ? 'Paid'
+                              : _isCodMethod
+                              ? 'Unpaid (Cash on Delivery)'
+                              : 'Pending Verification',
+                          valueColor: _resolvedIsPaid
+                              ? const Color(0xFF10B981)
+                              : const Color(0xFFD97706),
+                          isBold: true,
+                          isDark: isDark,
+                        ),
+                        Divider(
+                          height: 20,
+                          color: isDark
+                              ? const Color(0xFF253248)
+                              : const Color(0xFFF1F5F9),
+                        ),
+                        _infoRow(
+                          _resolvedIsPaid ? 'Total Paid' : 'Order Total',
+                          '\$${widget.grandTotal.toStringAsFixed(2)}',
+                          valueColor: const Color(0xFF2563EB),
+                          isBold: true,
+                          isDark: isDark,
+                        ),
+                        Divider(
+                          height: 20,
+                          color: isDark
+                              ? const Color(0xFF253248)
+                              : const Color(0xFFF1F5F9),
+                        ),
+                        _infoRow(
+                          'Payment Method',
+                          widget.paymentMethod,
+                          isDark: isDark,
+                        ),
+                        Divider(
+                          height: 20,
+                          color: isDark
+                              ? const Color(0xFF253248)
+                              : const Color(0xFFF1F5F9),
+                        ),
+                        _infoRow(
+                          'Delivering To',
+                          widget.addressCity,
+                          isDark: isDark,
+                        ),
                       ],
-                      _infoRow(
-                        'Order Status',
-                        widget.order?.displayStatus ?? 'Pending',
-                        valueColor: const Color(0xFF10B981),
-                        isBold: true,
-                        isDark: isDark,
-                      ),
-                      Divider(
-                        height: 20,
-                        color: isDark
-                            ? const Color(0xFF253248)
-                            : const Color(0xFFF1F5F9),
-                      ),
-                      _infoRow(
-                        'Payment Status',
-                        _resolvedIsPaid
-                            ? 'Paid'
-                            : _isCodMethod
-                            ? 'Unpaid (Cash on Delivery)'
-                            : 'Pending Verification',
-                        valueColor: _resolvedIsPaid
-                            ? const Color(0xFF10B981)
-                            : const Color(0xFFD97706),
-                        isBold: true,
-                        isDark: isDark,
-                      ),
-                      Divider(
-                        height: 20,
-                        color: isDark
-                            ? const Color(0xFF253248)
-                            : const Color(0xFFF1F5F9),
-                      ),
-                      _infoRow(
-                        _resolvedIsPaid ? 'Total Paid' : 'Order Total',
-                        '\$${widget.grandTotal.toStringAsFixed(2)}',
-                        valueColor: const Color(0xFF2563EB),
-                        isBold: true,
-                        isDark: isDark,
-                      ),
-                      Divider(
-                        height: 20,
-                        color: isDark
-                            ? const Color(0xFF253248)
-                            : const Color(0xFFF1F5F9),
-                      ),
-                      _infoRow(
-                        'Payment Method',
-                        widget.paymentMethod,
-                        isDark: isDark,
-                      ),
-                      Divider(
-                        height: 20,
-                        color: isDark
-                            ? const Color(0xFF253248)
-                            : const Color(0xFFF1F5F9),
-                      ),
-                      _infoRow(
-                        'Delivering To',
-                        widget.addressCity,
-                        isDark: isDark,
-                      ),
-                    ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 24),

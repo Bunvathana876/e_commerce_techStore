@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/network/api_exceptions.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../models/order_model.dart';
 import '../models/order_tracking_model.dart';
@@ -271,13 +272,25 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
           const SizedBox(height: 14),
           ClipRRect(
             borderRadius: BorderRadius.circular(6),
-            child: LinearProgressIndicator(
-              value: _statusProgress(effectiveStatus),
-              minHeight: 7,
-              backgroundColor: isDark
-                  ? const Color(0xFF1E293B)
-                  : const Color(0xFFE2E8F0),
-              valueColor: AlwaysStoppedAnimation<Color>(accent),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween<double>(
+                end: _statusProgress(effectiveStatus).clamp(0.0, 1.0),
+              ),
+              duration: AppMotion.duration(
+                context,
+                const Duration(milliseconds: 320),
+              ),
+              curve: AppMotion.easeOut,
+              builder: (context, animatedValue, _) {
+                return LinearProgressIndicator(
+                  value: animatedValue,
+                  minHeight: 7,
+                  backgroundColor: isDark
+                      ? const Color(0xFF1E293B)
+                      : const Color(0xFFE2E8F0),
+                  valueColor: AlwaysStoppedAnimation<Color>(accent),
+                );
+              },
             ),
           ),
         ],
@@ -401,6 +414,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                   IconButton(
                     tooltip: 'Copy tracking number',
                     onPressed: () {
+                      HapticFeedback.lightImpact();
                       Clipboard.setData(
                         ClipboardData(text: shipment.trackingNumber!),
                       );
@@ -509,12 +523,20 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                     Column(
                       children: [
                         Container(
-                          width: 12,
-                          height: 12,
-                          margin: const EdgeInsets.only(top: 4),
+                          width: isFirst ? 14 : 10,
+                          height: isFirst ? 14 : 10,
+                          margin: const EdgeInsets.only(top: 3),
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: dotColor,
+                            border: isFirst
+                                ? Border.all(
+                                    color: AppTheme.primaryBlue.withValues(
+                                      alpha: 0.28,
+                                    ),
+                                    width: 3,
+                                  )
+                                : null,
                           ),
                         ),
                         if (!isLast)

@@ -1,7 +1,9 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../../shared/widgets/bouncing_button.dart';
 import '../providers/cart_provider.dart';
@@ -161,6 +163,7 @@ class CartScreen extends StatelessWidget {
             children: [
               // Free Shipping Progress Card
               _buildFreeShippingCard(
+                context,
                 neededForFree: neededForFree,
                 progress: freeDeliveryProgress,
                 isDark: isDark,
@@ -211,20 +214,26 @@ class CartScreen extends StatelessWidget {
   }
 
   // Free shipping incentive banner
-  Widget _buildFreeShippingCard({
+  Widget _buildFreeShippingCard(
+    BuildContext context, {
     required double neededForFree,
     required double progress,
     required bool isDark,
   }) {
     final isUnlocked = neededForFree <= 0;
+    final animDuration = AppMotion.duration(context, AppMotion.standard);
 
-    return Container(
+    return AnimatedContainer(
+      duration: animDuration,
+      curve: AppMotion.easeOut,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: AppTheme.cardDecoration(
         isDark,
         radius: 16,
         color: isUnlocked
-            ? (isDark ? const Color(0xFF064E3B).withValues(alpha: 0.45) : const Color(0xFFECFDF5))
+            ? (isDark
+                  ? const Color(0xFF064E3B).withValues(alpha: 0.45)
+                  : const Color(0xFFECFDF5))
             : AppTheme.cardBg(isDark),
         borderColor: isUnlocked
             ? AppTheme.successGreen.withValues(alpha: isDark ? 0.5 : 0.35)
@@ -235,14 +244,27 @@ class CartScreen extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(
-                isUnlocked
-                    ? Icons.check_circle_rounded
-                    : Icons.local_shipping_outlined,
-                size: 18,
-                color: isUnlocked
-                    ? const Color(0xFF10B981)
-                    : const Color(0xFF2563EB),
+              AnimatedSwitcher(
+                duration: AppMotion.duration(context, AppMotion.micro),
+                switchInCurve: AppMotion.easeOut,
+                switchOutCurve: AppMotion.easeOut,
+                transitionBuilder: (child, anim) => FadeTransition(
+                  opacity: anim,
+                  child: ScaleTransition(
+                    scale: Tween<double>(begin: 0.82, end: 1.0).animate(anim),
+                    child: child,
+                  ),
+                ),
+                child: Icon(
+                  isUnlocked
+                      ? Icons.check_circle_rounded
+                      : Icons.local_shipping_outlined,
+                  key: ValueKey<bool>(isUnlocked),
+                  size: 18,
+                  color: isUnlocked
+                      ? AppTheme.successGreen
+                      : AppTheme.primaryBlue,
+                ),
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -266,15 +288,22 @@ class CartScreen extends StatelessWidget {
           const SizedBox(height: 8),
           ClipRRect(
             borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 5,
-              backgroundColor: isDark
-                  ? const Color(0xFF253248)
-                  : const Color(0xFFF1F5F9),
-              valueColor: AlwaysStoppedAnimation<Color>(
-                isUnlocked ? const Color(0xFF10B981) : const Color(0xFF2563EB),
-              ),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween<double>(end: progress.clamp(0.0, 1.0)),
+              duration: animDuration,
+              curve: AppMotion.easeOut,
+              builder: (context, animatedProgress, _) {
+                return LinearProgressIndicator(
+                  value: animatedProgress,
+                  minHeight: 5,
+                  backgroundColor: isDark
+                      ? const Color(0xFF253248)
+                      : const Color(0xFFF1F5F9),
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    isUnlocked ? AppTheme.successGreen : AppTheme.primaryBlue,
+                  ),
+                );
+              },
             ),
           ),
         ],
@@ -333,6 +362,27 @@ class CartScreen extends StatelessWidget {
                       width: 76,
                       height: 76,
                       fit: BoxFit.contain,
+                      frameBuilder: (
+                        context,
+                        child,
+                        frame,
+                        wasSynchronouslyLoaded,
+                      ) {
+                        final fadeDuration = AppMotion.duration(
+                          context,
+                          AppMotion.imageFade,
+                        );
+                        if (wasSynchronouslyLoaded ||
+                            fadeDuration == Duration.zero) {
+                          return child;
+                        }
+                        return AnimatedOpacity(
+                          opacity: frame == null ? 0.0 : 1.0,
+                          duration: fadeDuration,
+                          curve: AppMotion.easeOut,
+                          child: child,
+                        );
+                      },
                       loadingBuilder: (context, child, progress) {
                         if (progress == null) return child;
                         return Shimmer.fromColors(
@@ -394,6 +444,7 @@ class CartScreen extends StatelessWidget {
                     GestureDetector(
                       key: Key('remove_cart_item_$index'),
                       onTap: () {
+                        HapticFeedback.lightImpact();
                         final removedName = item.product.name;
                         cartProvider.removeItem(index);
                         ScaffoldMessenger.of(context).hideCurrentSnackBar();
@@ -446,13 +497,14 @@ class CartScreen extends StatelessWidget {
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerLeft,
-                            child: Text(
+                            child: AnimatedValueText(
                               '\$${item.totalPrice.toStringAsFixed(2)}',
                               style: const TextStyle(
                                 fontSize: 15.5,
                                 fontWeight: FontWeight.w900,
+                                fontFeatures: AppTheme.tabularFigures,
                                 letterSpacing: -0.3,
-                                color: Color(0xFF2563EB),
+                                color: AppTheme.primaryBlue,
                               ),
                             ),
                           ),
@@ -704,7 +756,7 @@ class CartScreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Text(
+                        AnimatedValueText(
                           '• \$${cartProvider.grandTotal.toStringAsFixed(2)}',
                           style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.92),
@@ -840,7 +892,9 @@ class _CartPromoCardState extends State<_CartPromoCard> {
 
     final hasCoupon = cartProvider.hasCoupon;
 
-    return Container(
+    return AnimatedContainer(
+      duration: AppMotion.duration(context, AppMotion.standard),
+      curve: AppMotion.easeOut,
       padding: const EdgeInsets.all(16),
       decoration: AppTheme.cardDecoration(
         isDark,
