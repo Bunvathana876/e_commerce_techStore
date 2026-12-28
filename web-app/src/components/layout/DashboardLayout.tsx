@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Navbar from "./Navbar";
 import AdminSidebar from "./AdminSidebar";
 
@@ -19,10 +19,19 @@ export default function DashboardLayout({
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
 
+  useEffect(() => {
+    if (!isMobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isMobileOpen]);
+
   const SidebarComponent = AdminSidebar;
 
   return (
-    <div className="flex h-screen bg-[#F5F7FB] overflow-hidden">
+    <div className="flex h-screen bg-slate-50 overflow-hidden">
       {/* ========== Desktop Sidebar ========== */}
       <div className="hidden lg:flex">
         <SidebarComponent isCollapsed={isCollapsed} />
@@ -31,14 +40,15 @@ export default function DashboardLayout({
       {/* ========== Mobile Overlay ========== */}
       {isMobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-sm lg:hidden"
+          aria-hidden="true"
+          className="fixed inset-0 z-40 bg-slate-950/55 backdrop-blur-xs lg:hidden"
           onClick={() => setIsMobileOpen(false)}
         />
       )}
 
       {/* ========== Mobile Sidebar ========== */}
       <div
-        className={`fixed inset-y-0 left-0 z-50 w-64 bg-slate-950 transform transition-transform duration-300 ease-in-out lg:hidden ${
+        className={`fixed inset-y-0 left-0 z-50 w-64 bg-slate-950 transition-transform duration-250 lg:hidden ${
           isMobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -47,7 +57,6 @@ export default function DashboardLayout({
 
       {/* ========== Main Content Area ========== */}
       <div className="flex flex-col flex-1 overflow-hidden">
-        {/* Only 1 Navbar */}
         <Navbar
           title={title}
           onMenuClick={() => setIsMobileOpen(true)}
