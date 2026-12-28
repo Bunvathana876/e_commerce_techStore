@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_motion.dart';
 import '../models/product_model.dart';
 import 'product_card.dart';
 export 'product_card.dart';
@@ -57,13 +58,16 @@ class ProductGrid extends StatelessWidget {
       ),
       itemBuilder: (context, index) {
         final item = products[index];
-        return ProductCard(
-          key: ValueKey('product-card-${item.id}'),
-          product: item,
-          heroTag: heroTagPrefix != null ? '$heroTagPrefix-${item.id}' : null,
-          onTap: () => onTap(item),
-          onToggleFavorite: () => onToggleFavorite(item.id),
-          onAddToCart: () => onAddToCart(item),
+        return _StaggeredCardEntrance(
+          index: index,
+          child: ProductCard(
+            key: ValueKey('product-card-${item.id}'),
+            product: item,
+            heroTag: heroTagPrefix != null ? '$heroTagPrefix-${item.id}' : null,
+            onTap: () => onTap(item),
+            onToggleFavorite: () => onToggleFavorite(item.id),
+            onAddToCart: () => onAddToCart(item),
+          ),
         );
       },
     );
@@ -119,15 +123,18 @@ class SliverProductGrid extends StatelessWidget {
         delegate: SliverChildBuilderDelegate(
           (context, index) {
             final item = products[index];
-            return ProductCard(
-              key: ValueKey('product-card-${item.id}'),
-              product: item,
-              heroTag: heroTagPrefix != null
-                  ? '$heroTagPrefix-${item.id}'
-                  : null,
-              onTap: () => onTap(item),
-              onToggleFavorite: () => onToggleFavorite(item.id),
-              onAddToCart: () => onAddToCart(item),
+            return _StaggeredCardEntrance(
+              index: index,
+              child: ProductCard(
+                key: ValueKey('product-card-${item.id}'),
+                product: item,
+                heroTag: heroTagPrefix != null
+                    ? '$heroTagPrefix-${item.id}'
+                    : null,
+                onTap: () => onTap(item),
+                onToggleFavorite: () => onToggleFavorite(item.id),
+                onAddToCart: () => onAddToCart(item),
+              ),
             );
           },
           childCount: products.length,
@@ -135,6 +142,42 @@ class SliverProductGrid extends StatelessWidget {
           addRepaintBoundaries: true,
         ),
       ),
+    );
+  }
+}
+
+class _StaggeredCardEntrance extends StatelessWidget {
+  final int index;
+  final Widget child;
+
+  const _StaggeredCardEntrance({
+    required this.index,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (AppMotion.reduceMotion(context)) {
+      return child;
+    }
+
+    final slot = index % 6;
+    final duration = Duration(milliseconds: 180 + (slot * 28));
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0.0, end: 1.0),
+      duration: duration,
+      curve: AppMotion.easeOut,
+      child: child,
+      builder: (context, value, child) {
+        return Opacity(
+          opacity: value,
+          child: Transform.translate(
+            offset: Offset(0, (1.0 - value) * 10),
+            child: child,
+          ),
+        );
+      },
     );
   }
 }

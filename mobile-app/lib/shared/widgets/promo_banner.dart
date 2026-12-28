@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
+import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_theme.dart';
 import 'bouncing_button.dart';
 
@@ -80,7 +81,7 @@ class PromoBanner extends StatelessWidget {
           children: [
             // 1. Full-bleed background photographic image filling the ENTIRE card
             Positioned.fill(
-              child: _buildBannerImage(isDark),
+              child: _buildBannerImage(context, isDark),
             ),
 
             // 2. Subtle directional gradient overlay (opaque on left, transparent on right)
@@ -294,8 +295,11 @@ class PromoBanner extends StatelessWidget {
                   children: List.generate(totalDots, (index) {
                     final isActive = index == activeDotIndex;
                     return AnimatedContainer(
-                      duration: const Duration(milliseconds: 250),
-                      curve: Curves.easeOutCubic,
+                      duration: AppMotion.duration(
+                        context,
+                        AppMotion.standard,
+                      ),
+                      curve: AppMotion.easeOut,
                       margin: const EdgeInsets.symmetric(horizontal: 2),
                       width: isActive ? 14 : 4.5,
                       height: 4.5,
@@ -363,7 +367,7 @@ class PromoBanner extends StatelessWidget {
     );
   }
 
-  Widget _buildBannerImage(bool isDark) {
+  Widget _buildBannerImage(BuildContext context, bool isDark) {
     if (assetPath != null && assetPath!.isNotEmpty) {
       return Image.asset(
         assetPath!,
@@ -374,10 +378,22 @@ class PromoBanner extends StatelessWidget {
     }
 
     if (imageUrl != null && imageUrl!.isNotEmpty) {
+      final fadeDuration = AppMotion.duration(context, AppMotion.imageFade);
       return Image.network(
         imageUrl!,
         fit: BoxFit.cover,
         alignment: Alignment.centerRight,
+        frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+          if (wasSynchronouslyLoaded || fadeDuration == Duration.zero) {
+            return child;
+          }
+          return AnimatedOpacity(
+            opacity: frame == null ? 0.0 : 1.0,
+            duration: fadeDuration,
+            curve: AppMotion.easeOut,
+            child: child,
+          );
+        },
         loadingBuilder: (context, child, progress) {
           if (progress == null) return child;
           return Shimmer.fromColors(

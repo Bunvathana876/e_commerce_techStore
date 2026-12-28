@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shimmer/shimmer.dart';
+import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../shared/widgets/bouncing_button.dart';
 import '../models/product_model.dart';
@@ -47,12 +49,22 @@ class ProductCard extends StatelessWidget {
                   child: AspectRatio(
                     aspectRatio: 1.0,
                     child: Container(
-                      color: isDark
-                          ? const Color(0xFF0F172A)
-                          : AppTheme.lightSurfaceSubtle,
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? const Color(0xFF0F172A)
+                            : AppTheme.lightSurfaceSubtle,
+                        border: Border(
+                          bottom: BorderSide(
+                            color: AppTheme.border(isDark).withValues(
+                              alpha: isDark ? 0.45 : 0.65,
+                            ),
+                            width: 0.7,
+                          ),
+                        ),
+                      ),
                       child: Hero(
                         tag: heroTag ?? 'product-image-${product.id}',
-                        child: _buildImage(isDark),
+                        child: _buildImage(context, isDark),
                       ),
                     ),
                   ),
@@ -142,7 +154,11 @@ class ProductCard extends StatelessWidget {
                         ? 'Remove from wishlist'
                         : 'Add to wishlist',
                     child: BouncingButton(
-                      onTap: onToggleFavorite,
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        onToggleFavorite();
+                      },
+                      enableHaptics: false,
                       child: Container(
                         width: 32,
                         height: 32,
@@ -160,9 +176,22 @@ class ProductCard extends StatelessWidget {
                           ),
                         ),
                         child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 180),
-                          transitionBuilder: (child, anim) =>
-                              ScaleTransition(scale: anim, child: child),
+                          duration: AppMotion.duration(
+                            context,
+                            AppMotion.micro,
+                          ),
+                          switchInCurve: AppMotion.easeOut,
+                          switchOutCurve: AppMotion.easeOut,
+                          transitionBuilder: (child, anim) => FadeTransition(
+                            opacity: anim,
+                            child: ScaleTransition(
+                              scale: Tween<double>(
+                                begin: 0.78,
+                                end: 1.0,
+                              ).animate(anim),
+                              child: child,
+                            ),
+                          ),
                           child: Icon(
                             product.isFavorite
                                 ? Icons.favorite_rounded
@@ -308,7 +337,7 @@ class ProductCard extends StatelessWidget {
     );
   }
 
-  Widget _buildImage(bool isDark) {
+  Widget _buildImage(BuildContext context, bool isDark) {
     if (product.imageUrl.isEmpty) {
       return _buildImagePlaceholder(isDark);
     }
@@ -322,10 +351,23 @@ class ProductCard extends StatelessWidget {
       );
     }
 
+    final fadeDuration = AppMotion.duration(context, AppMotion.imageFade);
+
     return Image.network(
       product.imageUrl,
       fit: BoxFit.cover,
       cacheWidth: 450,
+      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+        if (wasSynchronouslyLoaded || fadeDuration == Duration.zero) {
+          return child;
+        }
+        return AnimatedOpacity(
+          opacity: frame == null ? 0.0 : 1.0,
+          duration: fadeDuration,
+          curve: AppMotion.easeOut,
+          child: child,
+        );
+      },
       loadingBuilder: (context, child, progress) {
         if (progress == null) return child;
         return Shimmer.fromColors(

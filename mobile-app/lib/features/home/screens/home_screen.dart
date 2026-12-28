@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../../../core/constants/api_endpoints.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/page_transitions.dart';
 import '../../../shared/widgets/app_logo.dart';
@@ -54,19 +56,19 @@ class _HomeScreenState extends State<HomeScreen>
     super.initState();
     _entranceController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 350),
+      duration: const Duration(milliseconds: 260),
     );
     _fadeAnimation = CurvedAnimation(
       parent: _entranceController,
-      curve: Curves.easeOut,
+      curve: AppMotion.easeOut,
     );
     _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.02),
+      begin: const Offset(0, 0.015),
       end: Offset.zero,
     ).animate(
       CurvedAnimation(
         parent: _entranceController,
-        curve: Curves.easeOutCubic,
+        curve: AppMotion.easeOut,
       ),
     );
     _entranceController.forward();
@@ -75,7 +77,7 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.of(context).disableAnimations) {
+    if (AppMotion.reduceMotion(context)) {
       _entranceController.value = 1.0;
     }
   }
@@ -421,6 +423,7 @@ class _HomeScreenState extends State<HomeScreen>
                     if (provider.sortBy != 'default')
                       TextButton(
                         onPressed: () {
+                          HapticFeedback.selectionClick();
                           provider.setSortBy('default');
                           Navigator.of(context).pop();
                         },
@@ -453,20 +456,16 @@ class _HomeScreenState extends State<HomeScreen>
                       height: 38,
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? const Color(0xFF2563EB).withValues(alpha: 0.15)
-                            : (isDark
-                                ? const Color(0xFF1E293B)
-                                : const Color(0xFFF1F5F9)),
+                            ? AppTheme.primaryBlue.withValues(alpha: 0.14)
+                            : AppTheme.surfaceSubtle(isDark),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Icon(
                         sort['icon'] as IconData,
                         size: 18,
                         color: isSelected
-                            ? const Color(0xFF2563EB)
-                            : (isDark
-                                ? Colors.grey.shade400
-                                : const Color(0xFF64748B)),
+                            ? AppTheme.primaryBlue
+                            : AppTheme.textSecondary(isDark),
                       ),
                     ),
                     title: Text(
@@ -477,18 +476,19 @@ class _HomeScreenState extends State<HomeScreen>
                             ? FontWeight.w700
                             : FontWeight.w500,
                         color: isSelected
-                            ? const Color(0xFF2563EB)
-                            : (isDark ? Colors.white : const Color(0xFF0F172A)),
+                            ? AppTheme.primaryBlue
+                            : AppTheme.textPrimary(isDark),
                       ),
                     ),
                     trailing: isSelected
                         ? const Icon(
                             Icons.check_circle_rounded,
-                            color: Color(0xFF2563EB),
+                            color: AppTheme.primaryBlue,
                             size: 20,
                           )
                         : null,
                     onTap: () {
+                      HapticFeedback.selectionClick();
                       provider.setSortBy(sort['id'] as String);
                       Navigator.of(context).pop();
                     },
@@ -618,23 +618,46 @@ class _HomeSearchBarHeaderState extends State<_HomeSearchBarHeader> {
                                 size: 21,
                                 color: iconColor,
                               ),
-                              if (unreadCount > 0)
-                                Positioned(
-                                  top: 10,
-                                  right: 10,
-                                  child: Container(
-                                    width: 8,
-                                    height: 8,
-                                    decoration: BoxDecoration(
-                                      color: AppTheme.dangerRed,
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: buttonBg,
-                                        width: 1.5,
-                                      ),
-                                    ),
+                              Positioned(
+                                top: 10,
+                                right: 10,
+                                child: AnimatedSwitcher(
+                                  duration: AppMotion.duration(
+                                    context,
+                                    AppMotion.micro,
                                   ),
+                                  switchInCurve: AppMotion.easeOut,
+                                  switchOutCurve: AppMotion.easeOut,
+                                  transitionBuilder: (child, anim) =>
+                                      FadeTransition(
+                                        opacity: anim,
+                                        child: ScaleTransition(
+                                          scale: Tween<double>(
+                                            begin: 0.78,
+                                            end: 1.0,
+                                          ).animate(anim),
+                                          child: child,
+                                        ),
+                                      ),
+                                  child: unreadCount > 0
+                                      ? Container(
+                                          key: const ValueKey('unread-dot'),
+                                          width: 8,
+                                          height: 8,
+                                          decoration: BoxDecoration(
+                                            color: AppTheme.dangerRed,
+                                            shape: BoxShape.circle,
+                                            border: Border.all(
+                                              color: buttonBg,
+                                              width: 1.5,
+                                            ),
+                                          ),
+                                        )
+                                      : const SizedBox.shrink(
+                                          key: ValueKey('no-unread'),
+                                        ),
                                 ),
+                              ),
                             ],
                           ),
                         ),
@@ -1094,45 +1117,72 @@ class _CategoryCircleItem extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             // Circular Category Avatar
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              width: 56,
-              height: 56,
-              padding: const EdgeInsets.all(2.5),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppTheme.cardBg(isDark),
-                border: Border.all(
-                  color: isSelected
-                      ? AppTheme.primaryBlue
-                      : AppTheme.border(isDark),
-                  width: isSelected ? 2.0 : 1.0,
+            AnimatedScale(
+              scale: isSelected ? 1.04 : 1.0,
+              duration: AppMotion.duration(context, AppMotion.micro),
+              curve: AppMotion.easeOut,
+              child: AnimatedContainer(
+                duration: AppMotion.duration(context, AppMotion.micro),
+                curve: AppMotion.easeOut,
+                width: 56,
+                height: 56,
+                padding: const EdgeInsets.all(2.5),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppTheme.cardBg(isDark),
+                  border: Border.all(
+                    color: isSelected
+                        ? AppTheme.primaryBlue
+                        : AppTheme.border(isDark),
+                    width: isSelected ? 2.0 : 1.0,
+                  ),
                 ),
-              ),
-              child: ClipOval(
-                child: category.imageUrl.isNotEmpty
-                    ? Image.network(
-                        category.imageUrl,
-                        fit: BoxFit.cover,
-                        loadingBuilder: (context, child, progress) {
-                          if (progress == null) return child;
-                          return Shimmer.fromColors(
-                            baseColor: isDark
-                                ? const Color(0xFF1E293B)
-                                : const Color(0xFFF1F5F9),
-                            highlightColor: isDark
-                                ? const Color(0xFF334155)
-                                : const Color(0xFFFFFFFF),
-                            child: Container(
-                              color: isDark
+                child: ClipOval(
+                  child: category.imageUrl.isNotEmpty
+                      ? Image.network(
+                          category.imageUrl,
+                          fit: BoxFit.cover,
+                          frameBuilder: (
+                            context,
+                            child,
+                            frame,
+                            wasSynchronouslyLoaded,
+                          ) {
+                            final fadeDuration = AppMotion.duration(
+                              context,
+                              AppMotion.imageFade,
+                            );
+                            if (wasSynchronouslyLoaded ||
+                                fadeDuration == Duration.zero) {
+                              return child;
+                            }
+                            return AnimatedOpacity(
+                              opacity: frame == null ? 0.0 : 1.0,
+                              duration: fadeDuration,
+                              curve: AppMotion.easeOut,
+                              child: child,
+                            );
+                          },
+                          loadingBuilder: (context, child, progress) {
+                            if (progress == null) return child;
+                            return Shimmer.fromColors(
+                              baseColor: isDark
                                   ? const Color(0xFF1E293B)
                                   : const Color(0xFFF1F5F9),
-                            ),
-                          );
-                        },
-                        errorBuilder: (_, _, _) => _fallbackIcon(),
-                      )
-                    : _fallbackIcon(),
+                              highlightColor: isDark
+                                  ? const Color(0xFF334155)
+                                  : const Color(0xFFFFFFFF),
+                              child: Container(
+                                color: isDark
+                                    ? const Color(0xFF1E293B)
+                                    : const Color(0xFFF1F5F9),
+                              ),
+                            );
+                          },
+                          errorBuilder: (_, _, _) => _fallbackIcon(),
+                        )
+                      : _fallbackIcon(),
+                ),
               ),
             ),
             const SizedBox(height: 5),
