@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../app/routes.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/page_transitions.dart';
 import '../../../shared/widgets/bouncing_button.dart';
@@ -265,13 +266,30 @@ class OrderDetailScreen extends StatelessWidget {
                   final stepIdx = index ~/ 2;
                   final isDone = stepIdx < activeStep;
                   return Expanded(
-                    child: Container(
-                      height: 3,
-                      color: isDone
-                          ? const Color(0xFF2563EB)
-                          : (isDark
-                                ? const Color(0xFF253248)
-                                : const Color(0xFFE2E8F0)),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(2),
+                      child: TweenAnimationBuilder<double>(
+                        tween: Tween<double>(
+                          begin: 0.0,
+                          end: isDone ? 1.0 : 0.0,
+                        ),
+                        duration: AppMotion.duration(
+                          context,
+                          const Duration(milliseconds: 300),
+                        ),
+                        curve: AppMotion.easeOut,
+                        builder: (context, progress, _) =>
+                            LinearProgressIndicator(
+                              value: progress,
+                              minHeight: 3,
+                              backgroundColor: isDark
+                                  ? const Color(0xFF253248)
+                                  : const Color(0xFFE2E8F0),
+                              valueColor: const AlwaysStoppedAnimation<Color>(
+                                AppTheme.primaryBlue,
+                              ),
+                            ),
+                      ),
                     ),
                   );
                 } else {
@@ -472,6 +490,27 @@ class OrderDetailScreen extends StatelessWidget {
                           ? Image.network(
                               item.imageUrl!,
                               fit: BoxFit.contain,
+                              frameBuilder: (
+                                context,
+                                child,
+                                frame,
+                                wasSynchronouslyLoaded,
+                              ) {
+                                final fadeDuration = AppMotion.duration(
+                                  context,
+                                  AppMotion.imageFade,
+                                );
+                                if (wasSynchronouslyLoaded ||
+                                    fadeDuration == Duration.zero) {
+                                  return child;
+                                }
+                                return AnimatedOpacity(
+                                  opacity: frame == null ? 0.0 : 1.0,
+                                  duration: fadeDuration,
+                                  curve: AppMotion.easeOut,
+                                  child: child,
+                                );
+                              },
                               errorBuilder: (_, _, _) => Icon(
                                 Icons.inventory_2_outlined,
                                 size: 20,
@@ -520,7 +559,8 @@ class OrderDetailScreen extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w800,
-                      color: Color(0xFF2563EB),
+                      fontFeatures: AppTheme.tabularFigures,
+                      color: AppTheme.primaryBlue,
                     ),
                   ),
                 ],
@@ -761,6 +801,7 @@ class OrderDetailScreen extends StatelessWidget {
             style: TextStyle(
               fontSize: fontSize ?? (isBold ? 15 : 13),
               fontWeight: isBold ? FontWeight.w900 : FontWeight.w700,
+              fontFeatures: AppTheme.tabularFigures,
               color: valueColor ?? titleColor,
             ),
           ),

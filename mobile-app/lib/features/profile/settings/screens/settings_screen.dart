@@ -1,8 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/constants/api_endpoints.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../shared/widgets/bouncing_button.dart';
 import '../providers/theme_provider.dart';
@@ -88,12 +90,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                     alignment: Alignment.center,
-                    child: Icon(
-                      isDark
-                          ? Icons.dark_mode_rounded
-                          : Icons.light_mode_rounded,
-                      color: AppTheme.textSecondary(isDark),
-                      size: 19,
+                    child: AnimatedSwitcher(
+                      duration: AppMotion.duration(context, AppMotion.micro),
+                      switchInCurve: AppMotion.easeOut,
+                      switchOutCurve: AppMotion.easeOut,
+                      transitionBuilder: (child, anim) => FadeTransition(
+                        opacity: anim,
+                        child: ScaleTransition(
+                          scale: Tween<double>(begin: 0.82, end: 1.0)
+                              .animate(anim),
+                          child: child,
+                        ),
+                      ),
+                      child: Icon(
+                        isDark
+                            ? Icons.dark_mode_rounded
+                            : Icons.light_mode_rounded,
+                        key: ValueKey<bool>(isDark),
+                        color: AppTheme.textSecondary(isDark),
+                        size: 19,
+                      ),
                     ),
                   ),
                   title: Text(
@@ -110,8 +126,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   trailing: Switch.adaptive(
                     value: isDark,
-                    activeTrackColor: const Color(0xFF2563EB),
-                    onChanged: (val) => themeProvider.toggleTheme(val),
+                    activeTrackColor: AppTheme.primaryBlue,
+                    onChanged: (val) {
+                      HapticFeedback.selectionClick();
+                      themeProvider.toggleTheme(val);
+                    },
                   ),
                 ),
               ],
@@ -170,6 +189,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ],
                     onChanged: (val) {
                       if (val != null) {
+                        HapticFeedback.selectionClick();
                         setState(() => _selectedLanguage = val);
                       }
                     },
@@ -222,6 +242,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ],
                     onChanged: (val) {
                       if (val != null) {
+                        HapticFeedback.selectionClick();
                         setState(() => _selectedCurrency = val);
                       }
                     },
@@ -256,8 +277,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     style: TextStyle(fontSize: 12, color: subColor),
                   ),
                   value: _orderNotifications,
-                  activeTrackColor: const Color(0xFF2563EB),
-                  onChanged: (val) => setState(() => _orderNotifications = val),
+                  activeTrackColor: AppTheme.primaryBlue,
+                  onChanged: (val) {
+                    HapticFeedback.selectionClick();
+                    setState(() => _orderNotifications = val);
+                  },
                 ),
                 Divider(height: 1, indent: 16, color: borderColor),
                 SwitchListTile.adaptive(
@@ -278,8 +302,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     style: TextStyle(fontSize: 12, color: subColor),
                   ),
                   value: _promoNotifications,
-                  activeTrackColor: const Color(0xFF2563EB),
-                  onChanged: (val) => setState(() => _promoNotifications = val),
+                  activeTrackColor: AppTheme.primaryBlue,
+                  onChanged: (val) {
+                    HapticFeedback.selectionClick();
+                    setState(() => _promoNotifications = val);
+                  },
                 ),
               ],
             ),
@@ -325,6 +352,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   trailing: TextButton(
                     onPressed: () {
+                      HapticFeedback.lightImpact();
                       PaintingBinding.instance.imageCache.clear();
                       PaintingBinding.instance.imageCache.clearLiveImages();
                       ScaffoldMessenger.of(context).showSnackBar(
@@ -444,21 +472,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
     required Color borderColor,
     required List<Widget> children,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: borderColor, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 14,
-            offset: const Offset(0, 3),
-          ),
-        ],
+      decoration: AppTheme.cardDecoration(
+        isDark,
+        radius: 16,
+        color: cardBg,
+        borderColor: borderColor,
       ),
       child: Material(
-        color: cardBg,
-        borderRadius: BorderRadius.circular(20),
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(16),
         clipBehavior: Clip.antiAlias,
         child: Column(children: children),
       ),

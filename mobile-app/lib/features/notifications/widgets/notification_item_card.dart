@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../models/notification_model.dart';
 
@@ -39,7 +41,9 @@ class NotificationItemCard extends StatelessWidget {
           size: 24,
         ),
       ),
-      child: Container(
+      child: AnimatedContainer(
+        duration: AppMotion.duration(context, AppMotion.standard),
+        curve: AppMotion.easeOut,
         margin: const EdgeInsets.only(bottom: 12),
         decoration: AppTheme.cardDecoration(
           isDark,
@@ -141,7 +145,10 @@ class NotificationItemCard extends StatelessWidget {
                                   GestureDetector(
                                     key: Key('delete_notif_${notification.id}'),
                                     behavior: HitTestBehavior.opaque,
-                                    onTap: onDelete,
+                                    onTap: () {
+                                      HapticFeedback.lightImpact();
+                                      onDelete();
+                                    },
                                     child: Container(
                                       padding: const EdgeInsets.all(2),
                                       decoration: BoxDecoration(
