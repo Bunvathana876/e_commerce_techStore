@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../../app/routes.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/page_transitions.dart';
 import '../../../shared/widgets/bouncing_button.dart';
@@ -384,8 +386,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               trailing: Switch.adaptive(
                 value: _notificationsEnabled,
-                activeTrackColor: const Color(0xFF2563EB),
+                activeTrackColor: AppTheme.primaryBlue,
                 onChanged: (val) {
+                  HapticFeedback.selectionClick();
                   setState(() => _notificationsEnabled = val);
                 },
               ),
@@ -581,7 +584,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const SizedBox(height: 8),
               FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(
+                child: AnimatedValueText(
                   value,
                   maxLines: 1,
                   style: TextStyle(

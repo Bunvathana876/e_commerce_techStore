@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
+import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../shared/widgets/bouncing_button.dart';
 import '../models/category_model.dart';
@@ -36,28 +37,62 @@ class CategoryCard extends StatelessWidget {
               ),
               child: AspectRatio(
                 aspectRatio: 1.4,
-                child: category.imageUrl.isNotEmpty
-                    ? Image.network(
-                        category.imageUrl,
-                        fit: BoxFit.cover,
-                        cacheWidth: 400,
-                        loadingBuilder: (context, child, progress) {
-                          if (progress == null) {
-                            return child;
-                          }
-                          return Shimmer.fromColors(
-                            baseColor: AppTheme.surfaceSubtle(isDark),
-                            highlightColor: isDark
-                                ? const Color(0xFF334155)
-                                : Colors.white,
-                            child: Container(
-                              color: AppTheme.surfaceSubtle(isDark),
-                            ),
-                          );
-                        },
-                        errorBuilder: (_, _, _) => _buildFallback(isDark),
-                      )
-                    : _buildFallback(isDark),
+                child: DecoratedBox(
+                  position: DecorationPosition.foreground,
+                  decoration: BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(
+                        color: AppTheme.border(isDark).withValues(
+                          alpha: isDark ? 0.45 : 0.65,
+                        ),
+                        width: 0.7,
+                      ),
+                    ),
+                  ),
+                  child: category.imageUrl.isNotEmpty
+                      ? Image.network(
+                          category.imageUrl,
+                          fit: BoxFit.cover,
+                          cacheWidth: 400,
+                          frameBuilder: (
+                            context,
+                            child,
+                            frame,
+                            wasSynchronouslyLoaded,
+                          ) {
+                            final fadeDuration = AppMotion.duration(
+                              context,
+                              AppMotion.imageFade,
+                            );
+                            if (wasSynchronouslyLoaded ||
+                                fadeDuration == Duration.zero) {
+                              return child;
+                            }
+                            return AnimatedOpacity(
+                              opacity: frame == null ? 0.0 : 1.0,
+                              duration: fadeDuration,
+                              curve: AppMotion.easeOut,
+                              child: child,
+                            );
+                          },
+                          loadingBuilder: (context, child, progress) {
+                            if (progress == null) {
+                              return child;
+                            }
+                            return Shimmer.fromColors(
+                              baseColor: AppTheme.surfaceSubtle(isDark),
+                              highlightColor: isDark
+                                  ? const Color(0xFF334155)
+                                  : Colors.white,
+                              child: Container(
+                                color: AppTheme.surfaceSubtle(isDark),
+                              ),
+                            );
+                          },
+                          errorBuilder: (_, _, _) => _buildFallback(isDark),
+                        )
+                      : _buildFallback(isDark),
+                ),
               ),
             ),
 
