@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../models/user_model.dart';
 import 'auth_api_service.dart';
 
 // Authentication service supporting both REST backend and mock mode
@@ -67,6 +68,44 @@ class AuthService {
   Future<void> logout({String? token}) async {
     if (useRemoteBackend) {
       await _apiService.logout(token: token);
+    }
+  }
+
+  // Rotate refresh token on backend
+  Future<Map<String, dynamic>> refreshSession(String refreshToken) async {
+    if (useRemoteBackend) {
+      return await _apiService.refreshSession(refreshToken);
+    }
+    throw Exception('Refresh tokens require a remote backend.');
+  }
+
+  // Fetch current authenticated user profile from backend
+  Future<UserModel> getProfile() async {
+    if (useRemoteBackend) {
+      return await _apiService.getProfile();
+    }
+    throw Exception('Profile refresh requires a remote backend.');
+  }
+
+  // Update password on backend
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    if (useRemoteBackend) {
+      await _apiService.changePassword(
+        currentPassword: currentPassword,
+        newPassword: newPassword,
+      );
+      return;
+    }
+    await Future.delayed(const Duration(milliseconds: 200));
+  }
+
+  // Revoke all sessions on backend
+  Future<void> logoutAll({String? token}) async {
+    if (useRemoteBackend) {
+      await _apiService.logoutAll(token: token);
     }
   }
 

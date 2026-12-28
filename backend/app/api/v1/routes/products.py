@@ -8,7 +8,14 @@ from sqlalchemy.orm import Session
 
 from app.db.database import get_db
 from app.models.user import User
-from app.schemas.product import ProductCreate, ProductResponse, ProductUpdate
+from app.schemas.product import (
+    ProductBulkUpdateRequest,
+    ProductCreate,
+    ProductCsvImportRequest,
+    ProductResponse,
+    ProductUpdate,
+)
+from app.services.product_bulk_service import ProductBulkService
 from app.services.product_service import ProductService
 
 router = APIRouter(prefix="/products", tags=["Products"])
@@ -115,6 +122,39 @@ def get_product(
         "success": True,
         "message": "Product retrieved successfully.",
         "data": ProductResponse.model_validate(product).model_dump(),
+    }
+
+
+@router.post("/bulk-update", status_code=status.HTTP_200_OK)
+def bulk_update_products(
+    request: ProductBulkUpdateRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles("admin")),
+):
+    result = ProductBulkService.bulk_update_products(db, request)
+    return {
+        "success": True,
+        "message": f"Updated {result['updated_count']} product(s).",
+        "data": result,
+    }
+
+
+@router.post("/import-csv", status_code=status.HTTP_200_OK)
+def import_products_csv(
+    request: ProductCsvImportRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles("admin")),
+):
+    result = ProductBulkService.import_products_csv(db, request)
+    msg = (
+        f"Validated {result['valid_count']} of {result['total_rows']} row(s)."
+        if request.dry_run
+        else f"Imported {result['created_count']} product(s)."
+    )
+    return {
+        "success": True,
+        "message": msg,
+        "data": result,
     }
 
 

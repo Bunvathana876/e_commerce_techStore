@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
+import '../../../../core/theme/app_motion.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../shared/widgets/bouncing_button.dart';
 import '../models/category_model.dart';
 
-/// Premium, photo-focused category card with consistent aspect ratio,
-/// prominent category title, minimal navigation arrow, and verified item count.
+/// Photo-focused category card with consistent aspect ratio,
+/// clear category title, subtle navigation chevron, and verified item count.
 class CategoryCard extends StatelessWidget {
   final CategoryModel category;
   final VoidCallback onTap;
@@ -23,21 +25,7 @@ class CategoryCard extends StatelessWidget {
       onTap: onTap,
       scaleFactor: 0.98,
       child: Container(
-        decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF161F30) : Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isDark ? const Color(0xFF253248) : const Color(0xFFE2E8F0),
-            width: 1.0,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.04),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
+        decoration: AppTheme.cardDecoration(isDark, radius: 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -45,42 +33,72 @@ class CategoryCard extends StatelessWidget {
             // 1. Photographic Thumbnail with Consistent Aspect Ratio
             ClipRRect(
               borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(19),
+                top: Radius.circular(15),
               ),
               child: AspectRatio(
                 aspectRatio: 1.4,
-                child: category.imageUrl.isNotEmpty
-                    ? Image.network(
-                        category.imageUrl,
-                        fit: BoxFit.cover,
-                        cacheWidth: 400,
-                        loadingBuilder: (context, child, progress) {
-                          if (progress == null) {
-                            return child;
-                          }
-                          return Shimmer.fromColors(
-                            baseColor: isDark
-                                ? const Color(0xFF1E293B)
-                                : const Color(0xFFF1F5F9),
-                            highlightColor: isDark
-                                ? const Color(0xFF334155)
-                                : const Color(0xFFFFFFFF),
-                            child: Container(
-                              color: isDark
-                                  ? const Color(0xFF1E293B)
-                                  : const Color(0xFFF1F5F9),
-                            ),
-                          );
-                        },
-                        errorBuilder: (_, _, _) => _buildFallback(isDark),
-                      )
-                    : _buildFallback(isDark),
+                child: DecoratedBox(
+                  position: DecorationPosition.foreground,
+                  decoration: BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(
+                        color: AppTheme.border(isDark).withValues(
+                          alpha: isDark ? 0.45 : 0.65,
+                        ),
+                        width: 0.7,
+                      ),
+                    ),
+                  ),
+                  child: category.imageUrl.isNotEmpty
+                      ? Image.network(
+                          category.imageUrl,
+                          fit: BoxFit.cover,
+                          cacheWidth: 400,
+                          frameBuilder: (
+                            context,
+                            child,
+                            frame,
+                            wasSynchronouslyLoaded,
+                          ) {
+                            final fadeDuration = AppMotion.duration(
+                              context,
+                              AppMotion.imageFade,
+                            );
+                            if (wasSynchronouslyLoaded ||
+                                fadeDuration == Duration.zero) {
+                              return child;
+                            }
+                            return AnimatedOpacity(
+                              opacity: frame == null ? 0.0 : 1.0,
+                              duration: fadeDuration,
+                              curve: AppMotion.easeOut,
+                              child: child,
+                            );
+                          },
+                          loadingBuilder: (context, child, progress) {
+                            if (progress == null) {
+                              return child;
+                            }
+                            return Shimmer.fromColors(
+                              baseColor: AppTheme.surfaceSubtle(isDark),
+                              highlightColor: isDark
+                                  ? const Color(0xFF334155)
+                                  : Colors.white,
+                              child: Container(
+                                color: AppTheme.surfaceSubtle(isDark),
+                              ),
+                            );
+                          },
+                          errorBuilder: (_, _, _) => _buildFallback(isDark),
+                        )
+                      : _buildFallback(isDark),
+                ),
               ),
             ),
 
             // 2. Category Details with Name & Minimal Navigation Arrow
             Padding(
-              padding: const EdgeInsets.fromLTRB(10, 8, 8, 8),
+              padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
               child: Row(
                 children: [
                   Expanded(
@@ -95,13 +113,10 @@ class CategoryCard extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
-                            letterSpacing: -0.3,
-                            color: isDark
-                                ? Colors.white
-                                : const Color(0xFF0F172A),
+                            letterSpacing: -0.2,
+                            color: AppTheme.textPrimary(isDark),
                           ),
                         ),
-                        // Display verified item count only when supported (> 0)
                         if (category.itemCount > 0) ...[
                           const SizedBox(height: 2),
                           Text(
@@ -109,11 +124,10 @@ class CategoryCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 11,
+                              fontSize: 11.5,
                               fontWeight: FontWeight.w500,
-                              color: isDark
-                                  ? const Color(0xFF94A3B8)
-                                  : const Color(0xFF64748B),
+                              fontFeatures: AppTheme.tabularFigures,
+                              color: AppTheme.textMuted(isDark),
                             ),
                           ),
                         ],
@@ -122,21 +136,17 @@ class CategoryCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 6),
                   Container(
-                    width: 24,
-                    height: 24,
+                    width: 26,
+                    height: 26,
                     decoration: BoxDecoration(
-                      color: isDark
-                          ? const Color(0xFF1E293B)
-                          : const Color(0xFFF1F5F9),
+                      color: AppTheme.surfaceSubtle(isDark),
                       shape: BoxShape.circle,
                     ),
                     alignment: Alignment.center,
                     child: Icon(
                       Icons.arrow_forward_rounded,
                       size: 13,
-                      color: isDark
-                          ? const Color(0xFF94A3B8)
-                          : const Color(0xFF64748B),
+                      color: AppTheme.textSecondary(isDark),
                     ),
                   ),
                 ],
@@ -150,12 +160,12 @@ class CategoryCard extends StatelessWidget {
 
   Widget _buildFallback(bool isDark) {
     return Container(
-      color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9),
+      color: AppTheme.surfaceSubtle(isDark),
       alignment: Alignment.center,
       child: Icon(
         Icons.category_outlined,
-        size: 30,
-        color: isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8),
+        size: 28,
+        color: AppTheme.textMuted(isDark),
       ),
     );
   }

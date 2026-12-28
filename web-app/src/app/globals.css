@@ -2,22 +2,25 @@
 
 @layer base {
   :root {
-    --page-bg: #f7f8fc;
-    --ink: #111827;
+    --page-bg: #f8fafc;
+    --ink: #0f172a;
     --brand: #2563eb;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   }
 
-  html {
-    scroll-behavior: smooth;
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 
   body {
     min-width: 320px;
-    background:
-      radial-gradient(circle at 5% 0%, rgba(37, 99, 235, 0.08), transparent 26rem),
-      radial-gradient(circle at 95% 12%, rgba(99, 102, 241, 0.06), transparent 24rem),
-      var(--page-bg);
+    background-color: var(--page-bg);
     color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 
   button,
@@ -29,41 +32,78 @@
   }
 
   :focus-visible {
-    outline: 3px solid rgba(37, 99, 235, 0.3);
-    outline-offset: 3px;
+    outline: 2px solid rgba(37, 99, 235, 0.45);
+    outline-offset: 2px;
   }
 
-  /* Native top-layer modal dialog backdrop styling */
+  /* Native top-layer modal dialog entry & backdrop transitions */
+  dialog {
+    transition-property: opacity, transform;
+    transition-duration: 200ms;
+    transition-timing-function: var(--ease-out);
+  }
+
+  dialog[open] {
+    opacity: 1;
+    @starting-style {
+      opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transform: scale(1) translateY(0);
+      @starting-style {
+        transform: scale(0.97) translateY(6px);
+      }
+    }
+  }
+
   dialog::backdrop {
-    background-color: rgba(11, 15, 25, 0.62);
-    backdrop-filter: blur(6px);
+    background-color: rgba(15, 23, 42, 0.48);
+    backdrop-filter: blur(4px);
+    transition: background-color 200ms var(--ease-out);
+  }
+
+  dialog[open]::backdrop {
+    @starting-style {
+      background-color: rgba(15, 23, 42, 0);
+    }
   }
 }
 
-@keyframes floatSlow {
-  0%, 100% {
-    transform: translateY(0px);
+@keyframes drawerSlideIn {
+  from {
+    transform: translateX(100%);
   }
-  50% {
-    transform: translateY(-8px);
+  to {
+    transform: translateX(0);
   }
 }
 
-.animate-float-slow {
-  animation: floatSlow 5s ease-in-out infinite;
+@keyframes fadeRiseIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-drawer-in {
+    animation: drawerSlideIn 280ms var(--ease-drawer) both;
+  }
+
+  .animate-fade-rise {
+    animation: fadeRiseIn 240ms var(--ease-out) both;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  dialog,
+  dialog::backdrop {
+    transition-duration: 90ms;
   }
 }
 

@@ -172,11 +172,14 @@ export default function SellerProductsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-black text-slate-900 tracking-tight">
+            <h1
+              id="seller-catalog-heading"
+              className="text-2xl font-extrabold text-slate-900 tracking-tight"
+            >
               Product Catalog
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold">
-              {total} {total === 1 ? "Product" : "Products"}
+            <span className="px-2.5 py-0.5 rounded-md bg-slate-100 border border-slate-200/80 text-slate-700 text-xs font-bold tabular-nums">
+              {total} {total === 1 ? "product" : "products"}
             </span>
           </div>
           <p className="text-xs text-slate-500 mt-1">
@@ -352,9 +355,9 @@ export default function SellerProductsPage() {
         </div>
       ) : error ? (
         /* Error State */
-        <div className="p-8 sm:p-12 rounded-3xl bg-white border border-red-200 text-center space-y-4 shadow-sm">
-          <div className="w-14 h-14 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center mx-auto">
-            <AlertTriangle size={28} />
+        <div className="p-8 sm:p-12 rounded-2xl bg-white border border-rose-200 text-center space-y-4">
+          <div className="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
+            <AlertTriangle size={24} />
           </div>
           <div className="space-y-1.5 max-w-md mx-auto">
             <h2 className="text-base font-bold text-slate-900">
@@ -365,7 +368,7 @@ export default function SellerProductsPage() {
           <button
             type="button"
             onClick={loadProducts}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition shadow-md shadow-blue-600/20"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-xs font-bold transition-[background-color,transform] duration-150 cursor-pointer"
           >
             <RefreshCw size={14} />
             <span>Retry Loading</span>
@@ -373,9 +376,9 @@ export default function SellerProductsPage() {
         </div>
       ) : products.length === 0 ? (
         /* Empty State */
-        <div className="p-8 sm:p-14 rounded-3xl bg-white border border-slate-200 text-center space-y-4 shadow-xs">
-          <div className="w-16 h-16 rounded-2xl bg-slate-50 text-slate-400 flex items-center justify-center mx-auto border border-slate-100">
-            <Package size={32} />
+        <div className="p-8 sm:p-14 rounded-2xl bg-white border border-slate-200/85 text-center space-y-4">
+          <div className="w-14 h-14 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center mx-auto">
+            <Package size={26} />
           </div>
           <div className="space-y-1.5 max-w-md mx-auto">
             <h2 className="text-base font-bold text-slate-900">
@@ -394,7 +397,7 @@ export default function SellerProductsPage() {
             <button
               type="button"
               onClick={handleResetFilters}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors cursor-pointer"
             >
               <span>Reset Filters</span>
             </button>
@@ -402,17 +405,22 @@ export default function SellerProductsPage() {
         </div>
       ) : (
         /* Product Table */
-        <div className="rounded-2xl bg-white border border-slate-200/80 shadow-xs overflow-hidden">
-          <div className="overflow-x-auto">
+        <div className="rounded-2xl bg-white border border-slate-200/85 overflow-hidden">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-labelledby="seller-catalog-heading"
+            className="overflow-x-auto"
+          >
             <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-slate-100 bg-slate-50/60 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                  <th className="py-3.5 px-4 sm:px-6">Product</th>
-                  <th className="py-3.5 px-4">Category</th>
-                  <th className="py-3.5 px-4">Price</th>
-                  <th className="py-3.5 px-4">Stock</th>
-                  <th className="py-3.5 px-4">Status</th>
-                  <th className="py-3.5 px-4 text-right">Actions</th>
+              <thead className="sticky top-0 z-10 bg-slate-50">
+                <tr className="border-b border-slate-200/70 text-xs font-semibold text-slate-500">
+                  <th scope="col" className="py-3.5 px-4 sm:px-6">Product</th>
+                  <th scope="col" className="py-3.5 px-4">Category</th>
+                  <th scope="col" className="py-3.5 px-4">Price</th>
+                  <th scope="col" className="py-3.5 px-4">Stock</th>
+                  <th scope="col" className="py-3.5 px-4">Status</th>
+                  <th scope="col" className="py-3.5 px-4 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
@@ -468,11 +476,11 @@ export default function SellerProductsPage() {
                       </td>
 
                       {/* Price */}
-                      <td className="py-4 px-4">
+                      <td className="py-4 px-4 tabular-nums whitespace-nowrap">
                         <div>
                           {numDiscount !== null && numDiscount < numPrice ? (
                             <div className="space-y-0.5">
-                              <span className="font-bold text-emerald-600 block">
+                              <span className="font-bold text-emerald-700 block">
                                 ${numDiscount.toFixed(2)}
                               </span>
                               <span className="text-[11px] text-slate-400 line-through block">
@@ -488,20 +496,20 @@ export default function SellerProductsPage() {
                       </td>
 
                       {/* Stock Quantity */}
-                      <td className="py-4 px-4">
+                      <td className="py-4 px-4 tabular-nums whitespace-nowrap">
                         <div>
                           {stockNum === 0 ? (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-50 border border-red-200 text-red-700 text-xs font-bold">
-                              <span className="w-1.5 h-1.5 rounded-full bg-red-500" />
-                              Out of Stock
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
+                              <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+                              Out of stock
                             </span>
                           ) : stockNum < 10 ? (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-bold">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-700 text-xs font-bold">
                               <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                              Low Stock ({stockNum})
+                              Low ({stockNum})
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold">
                               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                               {stockNum} units
                             </span>

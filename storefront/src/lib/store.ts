@@ -16,6 +16,7 @@ import {
   onLogout,
 } from "./auth";
 import { validateCouponServerOnly } from "./checkout-security";
+import { MAX_COMPARE_PRODUCTS, toggleCompareProduct } from "./product-compare";
 import { getEffectivePrice } from "./store-catalog";
 
 export const FREE_SHIPPING_THRESHOLD = 100;
@@ -54,8 +55,10 @@ interface ShopStoreState {
   // Wishlist
   wishlist: ApiProduct[];
 
-  // Recently Viewed (public / non-sensitive)
+  // Recently Viewed & Compare (public / non-sensitive)
   recentlyViewed: ApiProduct[];
+  compareList: ApiProduct[];
+  isCompareOpen: boolean;
 
   // Local Guest / Offline Orders History (never confirmed orders)
   localOrders: ApiOrder[];
@@ -96,8 +99,13 @@ interface ShopStoreState {
   toggleWishlist: (product: ApiProduct) => Promise<void>;
   syncWishlistFromBackend: () => Promise<void>;
 
-  // Tracking & Local Orders
+  // Tracking, Compare & Local Orders
   recordRecentlyViewed: (product: ApiProduct) => void;
+  toggleCompare: (product: ApiProduct) => void;
+  removeFromCompare: (productId: number) => void;
+  clearCompare: () => void;
+  openCompare: () => void;
+  closeCompare: () => void;
   addLocalOrder: (order: ApiOrder) => void;
 }
 
@@ -154,6 +162,8 @@ export const useShopStore = create<ShopStoreState>()(
       isCartOpen: false,
       wishlist: [],
       recentlyViewed: [],
+      compareList: [],
+      isCompareOpen: false,
       localOrders: [],
       quickViewProduct: null,
       isSearchOpen: false,
@@ -577,6 +587,43 @@ export const useShopStore = create<ShopStoreState>()(
             ...state.recentlyViewed.filter((p) => p.id !== product.id),
           ].slice(0, 8),
         })),
+
+      toggleCompare: (product) => {
+        const result = toggleCompareProduct(get().compareList, product);
+        if (result.status === "limit_reached") {
+          get().pushToast({
+            title: `Compare up to ${MAX_COMPARE_PRODUCTS} products`,
+            description: "Remove an item from the compare tray to add another.",
+            tone: "info",
+          });
+          return;
+        }
+        set({
+          compareList: result.next,
+          isCompareOpen: result.next.length === 0 ? false : get().isCompareOpen,
+        });
+        get().pushToast({
+          title:
+            result.status === "added"
+              ? "Added to compare"
+              : "Removed from compare",
+          description: product.name,
+          tone: result.status === "added" ? "success" : "info",
+        });
+      },
+
+      removeFromCompare: (productId) =>
+        set((state) => {
+          const next = state.compareList.filter((p) => p.id !== productId);
+          return {
+            compareList: next,
+            isCompareOpen: next.length === 0 ? false : state.isCompareOpen,
+          };
+        }),
+
+      clearCompare: () => set({ compareList: [], isCompareOpen: false }),
+      openCompare: () => set({ isCompareOpen: true }),
+      closeCompare: () => set({ isCompareOpen: false }),
 
       // Retained only as an unconfirmed local draft bucket; never treated as
       // confirmed purchases or persisted into order history.

@@ -1,19 +1,27 @@
 "use client";
 
-import { Suspense, useState, useEffect } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { IoPersonSharp } from "react-icons/io5";
-import { MdOutlineEmail } from "react-icons/md";
-import { FaLock } from "react-icons/fa";
-import { ArrowLeft } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowLeft,
+  Eye,
+  EyeOff,
+  Lock,
+  Mail,
+  ShieldCheck,
+  ShoppingBag,
+  Smartphone,
+  User,
+} from "lucide-react";
 import { authApi } from "@/lib/api";
 import {
-  isLoggedIn,
-  saveAuthSession,
   getCurrentUser,
   getSafeRoleDestination,
+  isLoggedIn,
+  saveAuthSession,
 } from "@/lib/auth";
 
 type Mode = "login" | "register";
@@ -30,6 +38,7 @@ function AuthFormInner({ mode }: AuthFormProps) {
   const [isLogin, setIsLogin] = useState(mode === "login");
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     setIsLogin(mode === "login");
@@ -43,7 +52,6 @@ function AuthFormInner({ mode }: AuthFormProps) {
     }
   }, [router, redirectParam]);
 
-  // Form state
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
@@ -75,9 +83,11 @@ function AuthFormInner({ mode }: AuthFormProps) {
         saveAuthSession(res.data.access_token, res.data.user);
         router.push(getSafeRoleDestination(res.data.user.role, redirectParam));
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       setErrorMessage(
-        err.message || "Authentication failed. Please check your credentials."
+        err instanceof Error
+          ? err.message
+          : "Authentication failed. Please check your credentials."
       );
     } finally {
       setLoading(false);
@@ -106,292 +116,334 @@ function AuthFormInner({ mode }: AuthFormProps) {
 
   return (
     <div className="w-full max-w-4xl space-y-4">
-      <div className="flex items-center justify-between px-1">
+      <div className="flex items-center justify-between px-0.5">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-600 hover:text-blue-600 transition"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-blue-600 transition-colors"
         >
           <ArrowLeft size={14} />
           Back to Blue Panda Store
         </Link>
       </div>
 
-      <div className="relative flex w-full bg-white rounded-[2rem] shadow-[0_30px_90px_rgba(15,23,42,0.14)] overflow-hidden min-h-140 border border-white">
-        {/* ========== REGISTER SIDE ========== */}
-        <div
-          className={`w-full md:w-1/2 p-8 sm:p-10 flex flex-col justify-center items-center ${
-            isLogin ? "hidden md:flex" : "flex"
-          }`}
-        >
-          <Image
-            src="/images/logo_panda_blue.png"
-            alt="Blue Panda"
-            width={48}
-            height={48}
-            priority
-            className="w-12 h-12 rounded-2xl mb-3 shadow-md"
-          />
-          <h2 className="text-2xl font-extrabold mb-1 text-slate-900">
-            Create Account
-          </h2>
-          <p className="text-xs text-slate-400 mb-6">
-            Join Blue Panda on Web & Mobile App
-          </p>
-
-          {errorMessage && !isLogin && (
-            <div className="w-full max-w-xs mb-4 p-3 bg-red-50 border border-red-200 text-red-600 text-xs rounded-xl">
-              {errorMessage}
-            </div>
-          )}
-
-          <form className="w-full space-y-3.5 max-w-xs" onSubmit={handleSubmit}>
-            <div className="relative">
-              <input
-                type="text"
-                autoComplete="name"
-                value={name}
-                placeholder="Full Name"
-                onChange={(e) => setName(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 text-sm rounded-xl py-3 px-4 pr-10 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 focus:bg-white transition"
-                required={!isLogin}
+      <div className="w-full bg-white rounded-2xl border border-slate-200/85 shadow-[0_20px_50px_rgba(15,23,42,0.08)] overflow-hidden grid grid-cols-1 md:grid-cols-12">
+        {/* Left Editorial Brand Panel */}
+        <div className="hidden md:flex md:col-span-5 bg-slate-950 text-white p-8 lg:p-10 flex-col justify-between border-r border-slate-800">
+          <div className="space-y-6">
+            <Link href="/" className="inline-flex items-center gap-3">
+              <Image
+                src="/images/logo_panda_blue.png"
+                alt="Blue Panda"
+                width={40}
+                height={40}
+                priority
+                className="w-10 h-10 rounded-xl"
               />
-              <span className="absolute right-3 top-3 text-gray-400">
-                <IoPersonSharp size={18} />
+              <span className="text-base font-extrabold tracking-tight">
+                Blue Panda
               </span>
+            </Link>
+
+            <div className="space-y-2.5 pt-2">
+              <h1 className="text-2xl font-extrabold tracking-tight leading-snug">
+                {isLogin
+                  ? "Welcome back to your Blue Panda account."
+                  : "One account for web and mobile shopping."}
+              </h1>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                {isLogin
+                  ? "Sign in to manage saved addresses, review server-confirmed orders, and keep your bag in sync."
+                  : "Create an account to save items to your wishlist, store delivery addresses, and track orders across devices."}
+              </p>
             </div>
 
-            <div className="relative">
-              <input
-                type="email"
-                autoComplete="email"
-                value={email}
-                placeholder="email@example.com"
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 text-sm rounded-xl py-3 px-4 pr-10 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 focus:bg-white transition"
-                required
-              />
-              <span className="absolute right-3 top-3 text-gray-400">
-                <MdOutlineEmail size={18} />
-              </span>
-            </div>
+            <ul className="space-y-3 pt-2 text-xs text-slate-300">
+              <li className="flex items-center gap-2.5">
+                <span className="w-7 h-7 rounded-lg bg-white/[0.07] border border-white/10 flex items-center justify-center shrink-0">
+                  <ShoppingBag size={14} className="text-blue-400" />
+                </span>
+                <span>Shared bag and wishlist state</span>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <span className="w-7 h-7 rounded-lg bg-white/[0.07] border border-white/10 flex items-center justify-center shrink-0">
+                  <Smartphone size={14} className="text-blue-400" />
+                </span>
+                <span>Works with the Blue Panda mobile app</span>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <span className="w-7 h-7 rounded-lg bg-white/[0.07] border border-white/10 flex items-center justify-center shrink-0">
+                  <ShieldCheck size={14} className="text-blue-400" />
+                </span>
+                <span>Role-verified customer, seller & admin access</span>
+              </li>
+            </ul>
+          </div>
 
-            <div className="relative">
-              <input
-                type="password"
-                autoComplete="new-password"
-                value={password}
-                placeholder="Password (min 6 chars)"
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 text-sm rounded-xl py-3 px-4 pr-10 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 focus:bg-white transition"
-                required
-              />
-              <span className="absolute right-3 top-3 text-gray-400">
-                <FaLock size={16} />
-              </span>
-            </div>
-
-            <div className="relative">
-              <input
-                type="password"
-                autoComplete="new-password"
-                value={confirmPassword}
-                placeholder="Confirm Password"
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 text-sm rounded-xl py-3 px-4 pr-10 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 focus:bg-white transition"
-                required={!isLogin}
-              />
-              <span className="absolute right-3 top-3 text-gray-400">
-                <FaLock size={16} />
-              </span>
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-blue-600 text-white font-bold rounded-xl py-3 mt-2 hover:bg-blue-700 transition-colors disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer"
-            >
-              {loading ? (
-                <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-              ) : (
-                "Create My Account"
-              )}
-            </button>
-
-            <p className="mt-4 text-center text-sm text-gray-600 md:hidden">
-              Already have an account?{" "}
-              <button
-                type="button"
-                onClick={switchToLogin}
-                className="text-blue-600 font-bold hover:underline"
-              >
-                Sign in here
-              </button>
+          <div className="pt-8 border-t border-white/10">
+            <p className="text-xs text-slate-400 mb-2.5">
+              {isLogin
+                ? "New to Blue Panda?"
+                : "Already have a Blue Panda account?"}
             </p>
-          </form>
+            <button
+              type="button"
+              onClick={isLogin ? switchToRegister : switchToLogin}
+              className="w-full py-2.5 px-4 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] active:scale-[0.98] border border-white/15 text-xs font-bold text-white transition-[background-color,transform] duration-150 cursor-pointer"
+            >
+              {isLogin ? "Create an account" : "Sign in instead"}
+            </button>
+          </div>
         </div>
 
-        {/* ========== LOGIN SIDE ========== */}
-        <div
-          className={`w-full md:w-1/2 p-8 sm:p-10 flex flex-col justify-center items-center ${
-            isLogin ? "flex" : "hidden md:flex"
-          }`}
-        >
-          <Image
-            src="/images/logo_panda_blue.png"
-            alt="Blue Panda"
-            width={48}
-            height={48}
-            priority
-            className="w-12 h-12 rounded-2xl mb-3 shadow-md"
-          />
-          <h2 className="text-2xl font-extrabold mb-1 text-slate-900">
-            Sign In
-          </h2>
-          <p className="text-xs text-slate-400 mb-5">
-            Access your orders, wishlist & rewards
-          </p>
-
-          {errorMessage && isLogin && (
-            <div className="w-full max-w-xs mb-4 p-3 bg-red-50 border border-red-200 text-red-600 text-xs rounded-xl">
-              {errorMessage}
-            </div>
-          )}
-
-          <form className="w-full space-y-3.5 max-w-xs" onSubmit={handleSubmit}>
-            <div className="relative">
-              <input
-                type="email"
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="email@example.com"
-                className="w-full bg-slate-50 border border-slate-200 text-sm rounded-xl py-3 px-4 pr-10 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 focus:bg-white transition"
-                required
+        {/* Right Active Form Panel */}
+        <div className="md:col-span-7 p-6 sm:p-10 flex flex-col justify-center">
+          <div className="w-full max-w-sm mx-auto space-y-6">
+            <div className="flex items-center gap-3 md:hidden">
+              <Image
+                src="/images/logo_panda_blue.png"
+                alt="Blue Panda"
+                width={38}
+                height={38}
+                priority
+                className="w-9.5 h-9.5 rounded-xl"
               />
-              <span className="absolute right-3 top-3 text-gray-400">
-                <MdOutlineEmail size={18} />
+              <span className="text-base font-extrabold tracking-tight text-slate-900">
+                Blue Panda
               </span>
             </div>
 
-            <div className="relative">
-              <input
-                type="password"
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Password"
-                className="w-full bg-slate-50 border border-slate-200 text-sm rounded-xl py-3 px-4 pr-10 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 focus:bg-white transition"
-                required
-              />
-              <span className="absolute right-3 top-3 text-gray-400">
-                <FaLock size={16} />
-              </span>
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-blue-600 text-white font-bold rounded-xl py-3 mt-2 hover:bg-blue-700 transition-colors disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer"
-            >
-              {loading ? (
-                <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-              ) : (
-                "Sign In"
-              )}
-            </button>
-
-            {/* Quick Demo Fill Pills */}
-            <div className="pt-3 border-t border-slate-100">
-              <p className="text-[11px] font-bold text-slate-400 text-center mb-2">
-                Quick Demo Accounts
+            <div>
+              <h2
+                id="auth-form-heading"
+                className="text-2xl font-extrabold tracking-tight text-slate-900"
+              >
+                {isLogin ? "Sign In" : "Create Account"}
+              </h2>
+              <p className="text-xs text-slate-500 mt-1">
+                {isLogin
+                  ? "Enter your email and password to continue."
+                  : "Fill in your details below to create your shopper account."}
               </p>
-              <div className="grid grid-cols-3 gap-1.5">
-                <button
-                  type="button"
-                  onClick={() =>
-                    fillDemoAccount("customer@ecommerce.com", "password123")
-                  }
-                  className="py-1.5 px-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-extrabold transition cursor-pointer"
-                >
-                  Customer
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    fillDemoAccount("seller@ecommerce.com", "seller123")
-                  }
-                  className="py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-extrabold transition cursor-pointer"
-                >
-                  Seller
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    fillDemoAccount("admin@ecommerce.com", "admin123")
-                  }
-                  className="py-1.5 px-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-extrabold transition cursor-pointer"
-                >
-                  Admin
-                </button>
+            </div>
+
+            {errorMessage && (
+              <div
+                role="alert"
+                aria-live="polite"
+                className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-start gap-2"
+              >
+                <AlertCircle size={15} className="shrink-0 mt-0.5" />
+                <span>{errorMessage}</span>
               </div>
-            </div>
+            )}
 
-            <p className="mt-4 text-center text-sm text-gray-600 md:hidden">
-              Don&apos;t have an account?{" "}
+            <form
+              aria-labelledby="auth-form-heading"
+              method="post"
+              onSubmit={handleSubmit}
+              className="space-y-4"
+            >
+              {!isLogin && (
+                <div>
+                  <label
+                    htmlFor="auth-full-name"
+                    className="block text-xs font-bold text-slate-700 mb-1.5"
+                  >
+                    Full name
+                  </label>
+                  <div className="relative">
+                    <User
+                      size={16}
+                      className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                    />
+                    <input
+                      id="auth-full-name"
+                      name="name"
+                      type="text"
+                      autoComplete="name"
+                      enterKeyHint="next"
+                      required
+                      value={name}
+                      onChange={(e) => {
+                        setName(e.target.value);
+                        if (errorMessage) setErrorMessage(null);
+                      }}
+                      placeholder="Alex Rivera"
+                      className="w-full bg-slate-50 border border-slate-200 text-sm text-slate-900 rounded-xl py-2.5 pl-10 pr-3.5 focus:outline-none focus:ring-3 focus:ring-blue-600/15 focus:border-blue-600 focus:bg-white transition-colors"
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div>
+                <label
+                  htmlFor="auth-email"
+                  className="block text-xs font-bold text-slate-700 mb-1.5"
+                >
+                  Email address
+                </label>
+                <div className="relative">
+                  <Mail
+                    size={16}
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                  />
+                  <input
+                    id="auth-email"
+                    name="email"
+                    type="email"
+                    autoComplete="username"
+                    spellCheck={false}
+                    enterKeyHint="next"
+                    required
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (errorMessage) setErrorMessage(null);
+                    }}
+                    placeholder="you@example.com"
+                    className="w-full bg-slate-50 border border-slate-200 text-sm text-slate-900 rounded-xl py-2.5 pl-10 pr-3.5 focus:outline-none focus:ring-3 focus:ring-blue-600/15 focus:border-blue-600 focus:bg-white transition-colors"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="auth-password"
+                  className="block text-xs font-bold text-slate-700 mb-1.5"
+                >
+                  {isLogin ? "Password" : "Password (6+ characters)"}
+                </label>
+                <div className="relative">
+                  <Lock
+                    size={16}
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                  />
+                  <input
+                    id="auth-password"
+                    name="password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete={isLogin ? "current-password" : "new-password"}
+                    minLength={isLogin ? undefined : 6}
+                    enterKeyHint={isLogin ? "done" : "next"}
+                    required
+                    value={password}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      if (errorMessage) setErrorMessage(null);
+                    }}
+                    placeholder={
+                      isLogin ? "Enter your password" : "At least 6 characters"
+                    }
+                    className="w-full bg-slate-50 border border-slate-200 text-sm text-slate-900 rounded-xl py-2.5 pl-10 pr-10 focus:outline-none focus:ring-3 focus:ring-blue-600/15 focus:border-blue-600 focus:bg-white transition-colors"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((s) => !s)}
+                    aria-pressed={showPassword}
+                    aria-label="Show password"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
+                  >
+                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
+              </div>
+
+              {!isLogin && (
+                <div>
+                  <label
+                    htmlFor="auth-confirm-password"
+                    className="block text-xs font-bold text-slate-700 mb-1.5"
+                  >
+                    Confirm password
+                  </label>
+                  <div className="relative">
+                    <Lock
+                      size={16}
+                      className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                    />
+                    <input
+                      id="auth-confirm-password"
+                      name="confirm_password"
+                      type={showPassword ? "text" : "password"}
+                      autoComplete="new-password"
+                      minLength={6}
+                      enterKeyHint="done"
+                      required
+                      value={confirmPassword}
+                      onChange={(e) => {
+                        setConfirmPassword(e.target.value);
+                        if (errorMessage) setErrorMessage(null);
+                      }}
+                      placeholder="Re-enter your password"
+                      className="w-full bg-slate-50 border border-slate-200 text-sm text-slate-900 rounded-xl py-2.5 pl-10 pr-3.5 focus:outline-none focus:ring-3 focus:ring-blue-600/15 focus:border-blue-600 focus:bg-white transition-colors"
+                    />
+                  </div>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.98] disabled:opacity-60 text-white text-sm font-bold rounded-xl py-3 mt-1 transition-[background-color,transform] duration-150 flex items-center justify-center gap-2 cursor-pointer"
+              >
+                {loading ? (
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                ) : isLogin ? (
+                  "Sign In"
+                ) : (
+                  "Create Account"
+                )}
+              </button>
+            </form>
+
+            {isLogin && (
+              <div className="pt-4 border-t border-slate-100">
+                <p className="text-[11px] font-semibold text-slate-400 mb-2">
+                  Demo accounts (local development)
+                </p>
+                <div className="grid grid-cols-3 gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      fillDemoAccount("customer@ecommerce.com", "password123")
+                    }
+                    className="py-1.5 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer"
+                  >
+                    Customer
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      fillDemoAccount("seller@ecommerce.com", "seller123")
+                    }
+                    className="py-1.5 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer"
+                  >
+                    Seller
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      fillDemoAccount("admin@ecommerce.com", "admin123")
+                    }
+                    className="py-1.5 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer"
+                  >
+                    Admin
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <p className="text-center text-xs text-slate-600 md:hidden pt-1">
+              {isLogin ? "New to Blue Panda? " : "Already have an account? "}
               <button
                 type="button"
-                onClick={switchToRegister}
-                className="text-blue-600 font-bold hover:underline"
+                onClick={isLogin ? switchToRegister : switchToLogin}
+                className="text-blue-600 font-bold hover:underline cursor-pointer"
               >
-                Register here
+                {isLogin ? "Create an account" : "Sign in"}
               </button>
             </p>
-          </form>
-        </div>
-
-        {/* ========== SLIDING COBALT PANEL ========== */}
-        <div
-          className={`hidden md:flex absolute top-0 left-0 w-1/2 h-full bg-gradient-to-br from-blue-600 via-indigo-600 to-slate-950 p-12 flex-col justify-center items-center text-white z-10 transition-all duration-700 ease-in-out ${
-            isLogin
-              ? "translate-x-0 rounded-r-[80px]"
-              : "translate-x-full rounded-l-[80px]"
-          }`}
-        >
-          {isLogin ? (
-            <div className="flex flex-col items-center">
-              <h2 className="text-3xl font-extrabold mb-3 tracking-tight text-center">
-                Welcome Back!
-              </h2>
-              <p className="text-center text-sm text-blue-100 mb-8 max-w-xs leading-relaxed">
-                New to Blue Panda? Create an account to unlock 10% OFF with code
-                WELCOME10 and sync with our mobile app.
-              </p>
-              <button
-                type="button"
-                onClick={switchToRegister}
-                className="border-2 border-white/80 rounded-xl px-10 py-2.5 text-sm font-extrabold hover:bg-white hover:text-blue-700 transition-colors cursor-pointer"
-              >
-                Create Account
-              </button>
-            </div>
-          ) : (
-            <div className="flex flex-col items-center">
-              <h2 className="text-3xl font-extrabold mb-3 tracking-tight text-center">
-                Hello, Shopper!
-              </h2>
-              <p className="text-center text-sm text-blue-100 mb-8 max-w-xs leading-relaxed">
-                Already have an account from our mobile app or store? Sign in to
-                sync your bag and orders.
-              </p>
-              <button
-                type="button"
-                onClick={switchToLogin}
-                className="border-2 border-white/80 rounded-xl px-10 py-2.5 text-sm font-extrabold hover:bg-white hover:text-blue-700 transition-colors cursor-pointer"
-              >
-                Sign In
-              </button>
-            </div>
-          )}
+          </div>
         </div>
       </div>
     </div>

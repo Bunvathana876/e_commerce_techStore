@@ -13,11 +13,10 @@ import {
   ShoppingBag,
   ExternalLink,
   Globe,
-  ChevronDown,
-  ListFilter,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import AdminCommandPalette from "./AdminCommandPalette";
 import {
   notificationsApi,
   statsApi,
@@ -54,7 +53,7 @@ export default function Navbar({
   const [recentNotifications, setRecentNotifications] = useState<ApiNotification[]>([]);
   const [notificationError, setNotificationError] = useState<string | null>(null);
   const [headerStats, setHeaderStats] = useState<DashboardStats | null>(null);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [commandOpen, setCommandOpen] = useState(false);
   const [userName, setUserName] = useState("Admin");
 
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -172,16 +171,16 @@ export default function Navbar({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const handleGlobalSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    const q = searchQuery.trim();
-    if (!q) return;
-    if (q.toLowerCase().startsWith("#ord") || /^\d+$/.test(q)) {
-      router.push("/admin/orders");
-    } else {
-      router.push("/admin/products");
+  useEffect(() => {
+    function handleShortcut(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setCommandOpen((prev) => !prev);
+      }
     }
-  };
+    window.addEventListener("keydown", handleShortcut);
+    return () => window.removeEventListener("keydown", handleShortcut);
+  }, []);
 
   const getIcon = (type: string) => {
     switch (type.toLowerCase()) {
@@ -205,9 +204,10 @@ export default function Navbar({
       : "$0.00";
 
   return (
+    <>
     <header
       aria-label={title}
-      className="sticky top-0 z-30 flex items-center justify-between h-16 px-4 md:px-6 xl:px-7 bg-white border-b border-[#ECEDF2] gap-4 shrink-0"
+      className="sticky top-0 z-30 flex items-center justify-between h-16 px-4 md:px-6 xl:px-7 bg-white border-b border-[#ECEDF2] gap-4 shrink-0 print:hidden"
     >
       {/* ========== Left: Mobile Trigger & Context / Storefront Link ========== */}
       <div className="flex items-center gap-2.5 shrink-0">
@@ -237,41 +237,28 @@ export default function Navbar({
           rel="noopener noreferrer"
           className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-[10px] text-[13px] font-medium text-[#374151] hover:bg-[#F6F7FA] transition-colors"
         >
-          <Globe size={15} className="text-[#525866]" aria-hidden="true" />
-          <span className="hidden sm:inline">English (United States)</span>
-          <span className="sm:hidden">Storefront</span>
-          <ChevronDown size={14} className="text-[#8C93A3]" aria-hidden="true" />
+          <Globe size={15} className="text-[#5B4FE9]" aria-hidden="true" />
+          <span className="hidden sm:inline">View Storefront</span>
+          <span className="sm:hidden">Store</span>
+          <ExternalLink size={13} className="text-[#8C93A3]" aria-hidden="true" />
         </a>
       </div>
 
-      {/* ========== Center: Zentra Pill Search ========== */}
-      <form
-        onSubmit={handleGlobalSearch}
-        className="hidden md:flex items-center max-w-[360px] w-full mx-auto"
+      {/* ========== Center: Command Palette Search Trigger ========== */}
+      <button
+        type="button"
+        onClick={() => setCommandOpen(true)}
+        aria-label="Open quick command palette (Command + K)"
+        className="hidden md:flex items-center justify-between max-w-[380px] w-full mx-auto px-3.5 py-2 rounded-[12px] bg-[#F6F7FA] border border-[#EEEFF4] hover:bg-white hover:border-[#635BFF]/50 transition-colors cursor-pointer"
       >
-        <div className="relative flex items-center w-full rounded-[12px] bg-[#F6F7FA] border border-[#EEEFF4] focus-within:bg-white focus-within:border-[#635BFF]/60 transition-colors">
-          <Search
-            className="ml-3.5 text-[#8C93A3] shrink-0"
-            size={15}
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search orders, products & stores..."
-            aria-label="Search orders, products and stores"
-            className="w-full px-2.5 py-2 text-[12.5px] bg-transparent text-[#14171F] placeholder:text-[#9CA3AF] focus:outline-none"
-          />
-          <Link
-            href="/admin/products"
-            aria-label="Filter catalog"
-            className="mr-3 text-[#6B7280] hover:text-[#14171F] shrink-0"
-          >
-            <ListFilter size={15} aria-hidden="true" />
-          </Link>
-        </div>
-      </form>
+        <span className="flex items-center gap-2.5 text-[12.5px] text-[#6B7280] truncate">
+          <Search size={15} className="text-[#8C93A3] shrink-0" aria-hidden="true" />
+          <span>Search orders, products, pages & exports...</span>
+        </span>
+        <kbd className="ml-2 px-1.5 py-0.5 text-[10.5px] font-semibold text-[#6B7280] bg-white border border-[#E2E5EE] rounded-md shrink-0">
+          ⌘K
+        </kbd>
+      </button>
 
       {/* ========== Right: Live Tickers, Notifications & User Capsule ========== */}
       <div className="flex items-center gap-3.5 shrink-0">
@@ -305,6 +292,16 @@ export default function Navbar({
             </p>
           </div>
         </div>
+
+        {/* Mobile Command Palette Trigger */}
+        <button
+          type="button"
+          onClick={() => setCommandOpen(true)}
+          aria-label="Search commands, orders, and products"
+          className="md:hidden p-2 rounded-[11px] bg-[#F6F7FA] hover:bg-[#ECEEF4] border border-[#EEEFF4] transition-colors cursor-pointer"
+        >
+          <Search size={17} className="text-[#374151]" aria-hidden="true" />
+        </button>
 
         {/* Notifications Popover Dropdown */}
         <div className="relative" ref={dropdownRef}>
@@ -432,5 +429,10 @@ export default function Navbar({
         </Link>
       </div>
     </header>
+    <AdminCommandPalette
+      open={commandOpen}
+      onClose={() => setCommandOpen(false)}
+    />
+    </>
   );
 }

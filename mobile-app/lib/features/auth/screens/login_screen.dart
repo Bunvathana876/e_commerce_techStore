@@ -1,8 +1,11 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/routes.dart';
+import '../../../core/theme/app_motion.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/page_transitions.dart';
 import '../../../core/utils/validators.dart';
 import '../../../shared/widgets/app_logo.dart';
@@ -36,6 +39,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   // Validate and submit login credentials
   Future<void> _handleLogin() async {
+    HapticFeedback.selectionClick();
     if (!_formKey.currentState!.validate()) return;
 
     final authProvider = context.read<AuthProvider>();
@@ -47,6 +51,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!mounted) return;
 
     if (success) {
+      HapticFeedback.mediumImpact();
       Navigator.pushNamedAndRemoveUntil(
         context,
         AppRoutes.mainNav,
@@ -64,6 +69,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _navigateToSignUp() {
+    HapticFeedback.selectionClick();
     Navigator.of(
       context,
     ).pushReplacement(SmoothPageRoute(page: const SignUpScreen()));
@@ -76,7 +82,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0B0F19) : Colors.white,
+      backgroundColor: isDark ? AppTheme.darkScaffoldBg : Colors.white,
       body: GestureDetector(
         onTap: () => FocusScope.of(context).unfocus(),
         behavior: HitTestBehavior.opaque,
@@ -106,27 +112,14 @@ class _LoginScreenState extends State<LoginScreen> {
                           }
                         },
                         child: Container(
-                          width: 42,
-                          height: 42,
-                          decoration: BoxDecoration(
-                            color: isDark
-                                ? const Color(0xFF161F30)
-                                : const Color(0xFFF8FAFC),
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: isDark
-                                  ? const Color(0xFF253248)
-                                  : const Color(0xFFE2E8F0),
-                              width: 1.2,
-                            ),
-                          ),
+                          width: 44,
+                          height: 44,
+                          decoration: AppTheme.iconCircleDecoration(isDark),
                           alignment: Alignment.center,
                           child: Icon(
                             Icons.arrow_back_ios_new_rounded,
                             size: 16,
-                            color: isDark
-                                ? Colors.white
-                                : const Color(0xFF0F172A),
+                            color: AppTheme.textPrimary(isDark),
                           ),
                         ),
                       ),
@@ -136,44 +129,62 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 24),
 
                   // Title
-                  Text(
-                    'Sign in',
-                    style: TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w800,
-                      color: isDark ? Colors.white : const Color(0xFF0F172A),
-                      letterSpacing: -0.5,
+                  TweenAnimationBuilder<double>(
+                    tween: Tween<double>(begin: 0.0, end: 1.0),
+                    duration: AppMotion.duration(
+                      context,
+                      const Duration(milliseconds: 260),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-
-                  // Subtitle with clickable sign up link
-                  Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(
-                        'New user? ',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: isDark
-                              ? const Color(0xFF94A3B8)
-                              : const Color(0xFF64748B),
-                          fontWeight: FontWeight.w500,
-                        ),
+                    curve: AppMotion.easeOut,
+                    builder: (context, value, child) => Opacity(
+                      opacity: value,
+                      child: Transform.translate(
+                        offset: Offset(0, (1.0 - value) * 10),
+                        child: child,
                       ),
-                      GestureDetector(
-                        onTap: _navigateToSignUp,
-                        behavior: HitTestBehavior.opaque,
-                        child: Text(
-                          'Create an account',
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Sign in',
                           style: TextStyle(
-                            fontSize: 14,
+                            fontSize: 28,
                             fontWeight: FontWeight.w800,
-                            color: theme.colorScheme.primary,
+                            color: AppTheme.textPrimary(isDark),
+                            letterSpacing: -0.5,
                           ),
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 8),
+
+                        // Subtitle with clickable sign up link
+                        Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(
+                              'New user? ',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppTheme.textSecondary(isDark),
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            GestureDetector(
+                              onTap: _navigateToSignUp,
+                              behavior: HitTestBehavior.opaque,
+                              child: Text(
+                                'Create an account',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w800,
+                                  color: theme.colorScheme.primary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 28),
 
@@ -205,16 +216,29 @@ class _LoginScreenState extends State<LoginScreen> {
                     onFieldSubmitted: (_) => _handleLogin(),
                     validator: Validators.password,
                     suffixIcon: IconButton(
-                      icon: Icon(
-                        _obscurePassword
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
-                        color: isDark
-                            ? const Color(0xFF64748B)
-                            : const Color(0xFF94A3B8),
-                        size: 20,
+                      icon: AnimatedSwitcher(
+                        duration: AppMotion.duration(context, AppMotion.micro),
+                        switchInCurve: AppMotion.easeOut,
+                        switchOutCurve: AppMotion.easeOut,
+                        transitionBuilder: (child, anim) => FadeTransition(
+                          opacity: anim,
+                          child: ScaleTransition(
+                            scale: Tween<double>(begin: 0.82, end: 1.0)
+                                .animate(anim),
+                            child: child,
+                          ),
+                        ),
+                        child: Icon(
+                          _obscurePassword
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
+                          key: ValueKey<bool>(_obscurePassword),
+                          color: AppTheme.textMuted(isDark),
+                          size: 20,
+                        ),
                       ),
                       onPressed: () {
+                        HapticFeedback.selectionClick();
                         setState(() {
                           _obscurePassword = !_obscurePassword;
                         });
@@ -228,68 +252,62 @@ class _LoginScreenState extends State<LoginScreen> {
                     alignment: Alignment.centerLeft,
                     child: GestureDetector(
                       onTap: () {
+                        HapticFeedback.selectionClick();
                         Navigator.pushNamed(context, AppRoutes.forgotPassword);
                       },
                       behavior: HitTestBehavior.opaque,
-                      child: Text(
-                        'Forgot password?',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: isDark
-                              ? const Color(0xFF94A3B8)
-                              : const Color(0xFF334155),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Text(
+                          'Forgot password?',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: AppTheme.textSecondary(isDark),
+                          ),
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 28),
+                  const SizedBox(height: 24),
 
-                  // Main Login Action Button with brand gradient
+                  // Main Login Action Button
                   BouncingButton(
-                    onTap: authProvider.isLoading ? () {} : _handleLogin,
-                    child: Container(
-                      height: 54,
+                    enableHaptics: false,
+                    onTap: authProvider.isLoading ? null : _handleLogin,
+                    child: AnimatedContainer(
+                      duration: AppMotion.duration(context, AppMotion.micro),
+                      curve: AppMotion.easeOut,
+                      height: 52,
                       width: double.infinity,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            theme.colorScheme.primary,
-                            const Color(0xFF1565C0),
-                          ],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: [
-                          BoxShadow(
-                            color: theme.colorScheme.primary.withValues(
-                              alpha: isDark ? 0.35 : 0.25,
-                            ),
-                            blurRadius: 14,
-                            offset: const Offset(0, 5),
-                          ),
-                        ],
+                      decoration: AppTheme.primaryButtonDecoration(
+                        isDark,
+                        disabled: authProvider.isLoading,
                       ),
                       alignment: Alignment.center,
-                      child: authProvider.isLoading
-                          ? const SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.2,
-                                color: Colors.white,
+                      child: AnimatedSwitcher(
+                        duration: AppMotion.duration(context, AppMotion.micro),
+                        child: authProvider.isLoading
+                            ? const SizedBox(
+                                key: ValueKey('login-loading'),
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Text(
+                                'Login',
+                                key: ValueKey('login-label'),
+                                style: TextStyle(
+                                  fontSize: 15.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                  letterSpacing: -0.2,
+                                ),
                               ),
-                            )
-                          : const Text(
-                              'Login',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white,
-                                letterSpacing: -0.2,
-                              ),
-                            ),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 24),

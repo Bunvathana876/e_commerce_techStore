@@ -136,22 +136,23 @@ export default function SellerSidebar({
 
   return (
     <aside
+      aria-label="Seller Center"
       className={cn(
-        "flex flex-col h-full bg-slate-950 text-white border-r border-white/8 transition-all duration-300 ease-in-out shadow-[12px_0_40px_rgba(15,23,42,0.08)]",
+        "flex flex-col h-full bg-slate-950 text-white border-r border-slate-800/90 transition-[width] duration-200",
         isCollapsed ? "w-18" : "w-64"
       )}
     >
       {/* Brand Header */}
-      <div className="flex items-center gap-3 px-4 h-17 border-b border-white/8 shrink-0">
-        <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white text-lg font-black shrink-0 shadow-lg shadow-blue-600/25">
+      <div className="flex items-center gap-3 px-4 h-16 border-b border-slate-800/90 shrink-0">
+        <div className="w-8.5 h-8.5 rounded-lg bg-blue-600 flex items-center justify-center text-white text-sm font-extrabold shrink-0">
           BP
         </div>
         {!isCollapsed && (
           <div className="min-w-0">
-            <span className="font-extrabold text-white text-[15px] truncate tracking-tight block">
+            <span className="font-bold text-white text-sm truncate tracking-tight block">
               Seller Center
             </span>
-            <span className="text-[11px] font-semibold text-blue-400 block tracking-wide">
+            <span className="text-[11px] font-medium text-slate-400 block">
               Blue Panda Partner
             </span>
           </div>
@@ -159,11 +160,11 @@ export default function SellerSidebar({
       </div>
 
       {/* Navigation Groups */}
-      <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-6">
+      <nav aria-label="Seller navigation" className="flex-1 overflow-y-auto py-4 px-2.5 space-y-5">
         {navGroups.map((group) => (
           <div key={group.label}>
             {!isCollapsed && (
-              <p className="px-3 mb-2 text-[10px] font-bold text-slate-500 uppercase tracking-[0.16em]">
+              <p className="px-3 mb-1.5 text-[11px] font-semibold text-slate-500">
                 {group.label}
               </p>
             )}
@@ -173,26 +174,29 @@ export default function SellerSidebar({
                 const isActive =
                   !item.disabled &&
                   !item.external &&
-                  (pathname === item.href || pathname.startsWith(item.href + "/"));
+                  (item.href === "/seller"
+                    ? pathname === "/seller"
+                    : pathname === item.href || pathname.startsWith(item.href + "/"));
 
                 if (item.disabled) {
                   return (
                     <div
                       key={item.href}
                       title={isCollapsed ? `${item.title} (Available in Phase C)` : undefined}
+                      aria-disabled="true"
                       className={cn(
-                        "group relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium opacity-50 cursor-not-allowed select-none text-slate-500",
-                        isCollapsed && "justify-center"
+                        "group relative flex items-center gap-2.5 px-3 h-9 rounded-lg text-[13px] font-medium opacity-50 cursor-not-allowed select-none text-slate-500",
+                        isCollapsed && "justify-center px-0"
                       )}
                     >
-                      <span className="shrink-0 w-5 h-5 flex items-center justify-center">
+                      <span className="shrink-0 w-4.5 h-4.5 flex items-center justify-center">
                         {item.icon}
                       </span>
                       {!isCollapsed && (
                         <>
                           <span className="truncate">{item.title}</span>
                           {item.badge && (
-                            <span className="ml-auto text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700/60">
+                            <span className="ml-auto text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-slate-800/80 text-slate-400 border border-slate-700/60">
                               {item.badge}
                             </span>
                           )}
@@ -210,22 +214,23 @@ export default function SellerSidebar({
                     target={item.external ? "_blank" : undefined}
                     rel={item.external ? "noopener noreferrer" : undefined}
                     title={isCollapsed ? item.title : undefined}
+                    aria-current={isActive ? "page" : undefined}
                     className={cn(
-                      "group relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200",
+                      "group relative flex items-center gap-2.5 px-3 h-9 rounded-lg text-[13px] transition-colors duration-150",
                       isActive
-                        ? "bg-blue-600 text-white shadow-lg shadow-blue-950/40"
-                        : "text-slate-400 hover:bg-white/7 hover:text-white",
-                      isCollapsed && "justify-center"
+                        ? "bg-white/[0.09] text-white font-semibold"
+                        : "text-slate-400 font-medium hover:bg-white/[0.05] hover:text-slate-100",
+                      isCollapsed && "justify-center px-0"
                     )}
                   >
                     {isActive && (
-                      <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-white rounded-r-full" />
+                      <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-4 bg-blue-400 rounded-r-full" />
                     )}
 
                     <span
                       className={cn(
-                        "shrink-0 w-5 h-5 flex items-center justify-center transition-transform",
-                        !isActive && "group-hover:scale-110"
+                        "shrink-0 w-4.5 h-4.5 flex items-center justify-center",
+                        isActive ? "text-blue-400" : "text-slate-400 group-hover:text-slate-200"
                       )}
                     >
                       {item.icon}
@@ -235,7 +240,7 @@ export default function SellerSidebar({
                       <>
                         <span className="truncate">{item.title}</span>
                         {item.badge && (
-                          <span className="ml-auto text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-200">
+                          <span className="ml-auto text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-blue-500/20 text-blue-200">
                             {item.badge}
                           </span>
                         )}
@@ -250,23 +255,23 @@ export default function SellerSidebar({
       </nav>
 
       {/* Footer: User Details & Logout */}
-      <div className="border-t border-white/8 p-3 shrink-0 space-y-1">
+      <div className="border-t border-slate-800/90 p-2.5 shrink-0 space-y-1">
         <div
           className={cn(
-            "flex items-center gap-3 p-2.5 rounded-xl bg-white/4",
+            "flex items-center gap-2.5 p-2 rounded-lg bg-white/[0.03]",
             isCollapsed && "justify-center"
           )}
         >
-          <div className="w-9 h-9 rounded-xl bg-linear-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white text-sm font-bold shrink-0 shadow-sm">
+          <div className="w-8.5 h-8.5 rounded-lg bg-slate-800 border border-white/10 flex items-center justify-center text-white text-xs font-bold shrink-0">
             {(currentUser?.name || "Seller").charAt(0).toUpperCase()}
           </div>
           {!isCollapsed && (
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-white truncate flex items-center gap-1.5">
-                {currentUser?.name || "Verified Seller"}
-                <ShieldCheck size={14} className="text-emerald-400 shrink-0" />
+              <p className="text-xs font-semibold text-white truncate flex items-center gap-1.5">
+                {currentUser?.name || "Seller Partner"}
+                <ShieldCheck size={13} className="text-blue-400 shrink-0" />
               </p>
-              <p className="text-xs text-slate-400 truncate">
+              <p className="text-[11px] text-slate-500 truncate">
                 {currentUser?.email || "seller@bluepanda.com"}
               </p>
             </div>
@@ -274,15 +279,16 @@ export default function SellerSidebar({
         </div>
 
         <button
+          type="button"
           onClick={handleLogout}
           className={cn(
-            "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer",
-            isCollapsed && "justify-center"
+            "w-full flex items-center gap-2.5 px-3 h-9 rounded-lg text-[13px] font-medium text-slate-400 hover:text-rose-300 hover:bg-rose-500/10 transition-colors cursor-pointer",
+            isCollapsed && "justify-center px-0"
           )}
           title="Sign Out"
         >
-          <LogOut size={18} />
-          {!isCollapsed && <span>Sign Out</span>}
+          <LogOut size={16} />
+          {!isCollapsed && <span>Sign out</span>}
         </button>
       </div>
     </aside>

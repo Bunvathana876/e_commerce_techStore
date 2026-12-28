@@ -7,6 +7,7 @@ import {
   Check,
   Cpu,
   Gamepad2,
+  GitCompareArrows,
   Headphones,
   Heart,
   Laptop,
@@ -14,6 +15,8 @@ import {
   ShoppingBag,
   Trash2,
 } from "lucide-react";
+import { MAX_COMPARE_PRODUCTS } from "@/lib/product-compare";
+import { getEffectivePrice } from "@/lib/store-catalog";
 import { useShopStore } from "@/lib/store";
 import ProductCard from "@/components/store/ProductCard";
 
@@ -44,6 +47,9 @@ export default function WishlistPage() {
   const wishlist = useShopStore((s) => s.wishlist);
   const addToCart = useShopStore((s) => s.addToCart);
   const toggleWishlist = useShopStore((s) => s.toggleWishlist);
+  const clearCompare = useShopStore((s) => s.clearCompare);
+  const toggleCompare = useShopStore((s) => s.toggleCompare);
+  const openCompare = useShopStore((s) => s.openCompare);
   const pushToast = useShopStore((s) => s.pushToast);
 
   const [confirmClear, setConfirmClear] = useState(false);
@@ -51,6 +57,16 @@ export default function WishlistPage() {
 
   const inStockItems = wishlist.filter((item) => (item.stock ?? 0) > 0);
   const outOfStockCount = wishlist.length - inStockItems.length;
+  const savedTotalValue = wishlist.reduce((sum, item) => sum + getEffectivePrice(item), 0);
+
+  const handleCompareSaved = () => {
+    const batch = wishlist.slice(0, MAX_COMPARE_PRODUCTS);
+    clearCompare();
+    for (const item of batch) {
+      toggleCompare(item);
+    }
+    openCompare();
+  };
 
   const handleMoveAllToBag = async () => {
     if (inStockItems.length === 0) {
@@ -124,6 +140,10 @@ export default function WishlistPage() {
                   <PackageCheck size={14} className="text-emerald-600" />
                   {inStockItems.length} In Stock
                 </span>
+                <span className="text-slate-300">•</span>
+                <span className="bp-price font-bold text-slate-800">
+                  ${savedTotalValue.toFixed(2)} est.
+                </span>
                 {outOfStockCount > 0 && (
                   <>
                     <span className="text-slate-300">•</span>
@@ -133,6 +153,17 @@ export default function WishlistPage() {
                   </>
                 )}
               </div>
+
+              {wishlist.length >= 2 && (
+                <button
+                  type="button"
+                  onClick={handleCompareSaved}
+                  className="px-4 py-2.5 rounded-2xl bg-white border border-slate-200 hover:border-blue-300 hover:text-blue-700 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer"
+                >
+                  <GitCompareArrows size={15} aria-hidden="true" />
+                  Compare ({Math.min(wishlist.length, MAX_COMPARE_PRODUCTS)})
+                </button>
+              )}
 
               {/* Move to bag button */}
               <button

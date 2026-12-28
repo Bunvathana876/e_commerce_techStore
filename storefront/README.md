@@ -83,7 +83,7 @@
 | **Icons** | [Lucide React](https://lucide.dev/) & [React Icons](https://react-icons.github.io/react-icons/) |
 | **Testing** | Native Node.js Test Runner (`node:test`) with custom ES module resolver |
 | **Linting** | [ESLint 9](https://eslint.org/) (`eslint-config-next`) |
-| **Containerization** | [Docker](https://www.docker.com/) (Node 20 Alpine) |
+| **Containerization** | [Docker](https://www.docker.com/) (Node 24 Alpine) |
 
 ---
 
@@ -151,7 +151,7 @@ storefront/
 ### Prerequisites
 
 Ensure you have the following installed locally:
-- **Node.js**: `v20.x` or higher
+- **Node.js**: `v24.x`
 - **npm**: `v10.x` or higher (or `pnpm` / `yarn`)
 - **Git**
 

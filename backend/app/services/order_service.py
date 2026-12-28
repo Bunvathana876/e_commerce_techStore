@@ -17,9 +17,11 @@ from app.schemas.order import (
     OrderResponse,
     SellerDashboardLowStockProduct,
     SellerDashboardResponse,
+    SellerOrderCustomerSummary,
     SellerOrderPaginationResponse,
     SellerOrderResponse,
 )
+from app.schemas.shipment import OrderShipmentSummary
 from app.services.authorization_service import AuthorizationService
 from app.services.inventory_service import InventoryService
 from app.services.payment_service import PaymentService
@@ -452,7 +454,7 @@ class OrderService:
         order_id: int,
         user_id: int | None = None,
         seller_ids: list[int] | None = None,
-    ) -> OrderResponse:
+    ) -> OrderResponse | SellerOrderResponse:
         query = (
             select(Order)
             .options(
@@ -482,6 +484,12 @@ class OrderService:
                     status_code=status.HTTP_404_NOT_FOUND,
                     detail="Order not found.",
                 )
+            if not buyer_ok and seller_ok:
+                return OrderService._serialize_seller_order(
+                    order,
+                    allowed_seller_ids,
+                    can_fulfill_store=True,
+                )
 
         return OrderResponse.model_validate(order)
 
@@ -504,33 +512,50 @@ class OrderService:
     @staticmethod
     def _serialize_seller_order(
         order: Order,
-        seller_id: int,
+        seller_ids: int | set[int] | list[int],
         *,
         can_fulfill_store: bool,
     ) -> SellerOrderResponse:
+        allowed_ids = {seller_ids} if isinstance(seller_ids, int) else set(seller_ids)
         seller_items = [
             item
             for item in order.items
-            if item.product is not None and item.product.seller_id == seller_id
+            if item.product is not None and item.product.seller_id in allowed_ids
         ]
+        serialized_items = [OrderItemResponse.model_validate(i) for i in seller_items]
         seller_subtotal = sum(
             (Decimal(item.subtotal) for item in seller_items),
             Decimal("0.00"),
         ).quantize(Decimal("0.01"))
-        can_update_status = (
-            can_fulfill_store
-            and bool(order.items)
-            and all(
-                item.product is not None and item.product.seller_id == seller_id
-                for item in order.items
-            )
+        exclusively_owned = bool(order.items) and all(
+            item.product is not None and item.product.seller_id in allowed_ids
+            for item in order.items
         )
-        base = OrderResponse.model_validate(order)
+        can_update_status = can_fulfill_store and exclusively_owned
+        shipment_summary = None
+        if order.shipment is not None:
+            shipment_summary = OrderShipmentSummary.model_validate(order.shipment)
+            if not exclusively_owned:
+                shipment_summary = shipment_summary.model_copy(update={"notes": None})
+        buyer_summary = (
+            SellerOrderCustomerSummary(name=order.user.name)
+            if order.user is not None
+            else None
+        )
         return SellerOrderResponse(
-            **base.model_dump(),
-            seller_items=[OrderItemResponse.model_validate(i) for i in seller_items],
+            id=order.id,
+            user=buyer_summary,
+            status=order.status,
+            payment_method=order.payment_method,
+            payment_status=order.payment_status,
+            shipping_address=order.shipping_address,
+            created_at=order.created_at,
+            updated_at=order.updated_at,
+            items=serialized_items,
+            seller_items=serialized_items,
             seller_subtotal=seller_subtotal,
             can_update_status=can_update_status,
+            shipment=shipment_summary,
         )
 
     @staticmethod
@@ -543,6 +568,12 @@ class OrderService:
         page: int = 1,
         limit: int = 20,
     ) -> SellerOrderPaginationResponse:
+        if not AuthorizationService.is_active_seller_store(seller):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="An active seller account is required.",
+            )
+
         base_query = (
             select(Order.id)
             .join(OrderItem, OrderItem.order_id == Order.id)
@@ -560,7 +591,7 @@ class OrderService:
             filters = [
                 Order.shipping_address.ilike(term),
                 OrderItem.product_name.ilike(term),
-                Order.user.has(or_(User.name.ilike(term), User.email.ilike(term))),
+                Order.user.has(User.name.ilike(term)),
             ]
             if digits.isdigit():
                 filters.append(Order.id == int(digits))
@@ -619,6 +650,12 @@ class OrderService:
         *,
         seller: Seller,
     ) -> SellerDashboardResponse:
+        if not AuthorizationService.is_active_seller_store(seller):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="An active seller account is required.",
+            )
+
         products = list(
             db.scalars(
                 select(Product)
@@ -707,7 +744,7 @@ class OrderService:
         payment_status_val: str | None = None,
         actor: User | None = None,
         reason: str | None = None,
-    ) -> OrderResponse:
+    ) -> OrderResponse | SellerOrderResponse:
         if status_val is None and payment_status_val is None:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
@@ -1017,12 +1054,18 @@ class OrderService:
         loaded_order = db.scalar(
             select(Order)
             .options(
-                selectinload(Order.items),
+                selectinload(Order.items).selectinload(OrderItem.product),
                 selectinload(Order.user),
                 selectinload(Order.shipment),
             )
             .where(Order.id == order.id)
         )
+        if actor is not None and actor.role == "seller" and not AuthorizationService.is_admin(actor):
+            return OrderService._serialize_seller_order(
+                loaded_order,
+                seller_store_ids,
+                can_fulfill_store=True,
+            )
         return OrderResponse.model_validate(loaded_order)
     @staticmethod
     def cancel_or_archive_order(

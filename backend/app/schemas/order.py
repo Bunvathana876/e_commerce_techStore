@@ -82,10 +82,32 @@ class OrderStatusUpdateRequest(BaseModel):
     )
 
 
-class SellerOrderResponse(OrderResponse):
+class OrderBulkStatusUpdateRequest(BaseModel):
+    order_ids: list[int] = Field(min_length=1, max_length=100)
+    status: str = Field(min_length=1, max_length=30)
+    reason: str | None = Field(default=None, max_length=500)
+
+
+class SellerOrderCustomerSummary(BaseModel):
+    name: str
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class SellerOrderResponse(BaseModel):
+    id: int
+    user: SellerOrderCustomerSummary | None = None
+    status: str
+    payment_method: str
+    payment_status: str
+    shipping_address: str
+    created_at: datetime
+    updated_at: datetime
+    items: list[OrderItemResponse] = []
     seller_items: list[OrderItemResponse] = []
     seller_subtotal: Decimal = Decimal("0.00")
     can_update_status: bool = False
+    shipment: OrderShipmentSummary | None = None
 
 
 class SellerOrderPaginationResponse(BaseModel):

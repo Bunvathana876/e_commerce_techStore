@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
+import '../../core/theme/app_motion.dart';
+import '../../core/theme/app_theme.dart';
 import 'bouncing_button.dart';
 
 /// Full-bleed editorial promotional banner card with rich photographic background,
@@ -49,28 +51,28 @@ class PromoBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final titleColor = isDark ? Colors.white : const Color(0xFF0F172A);
-    final subColor = isDark ? const Color(0xFFCBD5E1) : const Color(0xFF475569);
+    final titleColor = AppTheme.textPrimary(isDark);
+    final subColor = AppTheme.textSecondary(isDark);
 
     return Container(
       margin: margin ?? const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
       height: height ?? 185,
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
+        color: AppTheme.surfaceSubtle(isDark),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: isDark
-              ? const Color(0xFF334155).withValues(alpha: 0.5)
-              : const Color(0xFFE2E8F0),
+          color: AppTheme.border(isDark),
           width: 1.0,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.30 : 0.04),
-            blurRadius: 14,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: const Color(0xFF0F172A).withValues(alpha: 0.05),
+                  blurRadius: 14,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
@@ -79,7 +81,7 @@ class PromoBanner extends StatelessWidget {
           children: [
             // 1. Full-bleed background photographic image filling the ENTIRE card
             Positioned.fill(
-              child: _buildBannerImage(isDark),
+              child: _buildBannerImage(context, isDark),
             ),
 
             // 2. Subtle directional gradient overlay (opaque on left, transparent on right)
@@ -89,18 +91,18 @@ class PromoBanner extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.centerLeft,
                     end: Alignment.centerRight,
-                    stops: const [0.0, 0.40, 0.70, 1.0],
+                    stops: const [0.0, 0.44, 0.74, 1.0],
                     colors: isDark
                         ? [
-                            const Color(0xFF0B1120).withValues(alpha: 0.94),
-                            const Color(0xFF0B1120).withValues(alpha: 0.82),
-                            const Color(0xFF0B1120).withValues(alpha: 0.30),
+                            const Color(0xFF0B1120).withValues(alpha: 0.96),
+                            const Color(0xFF0B1120).withValues(alpha: 0.86),
+                            const Color(0xFF0B1120).withValues(alpha: 0.32),
                             Colors.transparent,
                           ]
                         : [
-                            Colors.white.withValues(alpha: 0.95),
-                            Colors.white.withValues(alpha: 0.85),
-                            Colors.white.withValues(alpha: 0.28),
+                            Colors.white.withValues(alpha: 0.96),
+                            Colors.white.withValues(alpha: 0.88),
+                            Colors.white.withValues(alpha: 0.30),
                             Colors.transparent,
                           ],
                   ),
@@ -236,32 +238,17 @@ class PromoBanner extends StatelessWidget {
                             // Bottom Section: Capsule Pill CTA Button
                             BouncingButton(
                               onTap: onTap,
-                              scaleFactor: 0.95,
+                              scaleFactor: 0.96,
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
+                                  horizontal: 15,
                                   vertical: 8,
                                 ),
                                 decoration: BoxDecoration(
                                   color: isDark
                                       ? Colors.white
-                                      : const Color(0xFF0F172A),
+                                      : AppTheme.lightTextPrimary,
                                   borderRadius: BorderRadius.circular(999),
-                                  border: Border.all(
-                                    color: isDark
-                                        ? Colors.white.withValues(alpha: 0.15)
-                                        : Colors.black.withValues(alpha: 0.10),
-                                    width: 0.8,
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withValues(
-                                        alpha: isDark ? 0.30 : 0.08,
-                                      ),
-                                      blurRadius: 6,
-                                      offset: const Offset(0, 2),
-                                    ),
-                                  ],
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
@@ -270,7 +257,7 @@ class PromoBanner extends StatelessWidget {
                                       buttonText,
                                       style: TextStyle(
                                         color: isDark
-                                            ? const Color(0xFF0F172A)
+                                            ? AppTheme.lightTextPrimary
                                             : Colors.white,
                                         fontSize: 12,
                                         fontWeight: FontWeight.w700,
@@ -282,7 +269,7 @@ class PromoBanner extends StatelessWidget {
                                       Icons.arrow_forward_rounded,
                                       size: 13,
                                       color: isDark
-                                          ? const Color(0xFF0F172A)
+                                          ? AppTheme.lightTextPrimary
                                           : Colors.white,
                                     ),
                                   ],
@@ -308,8 +295,11 @@ class PromoBanner extends StatelessWidget {
                   children: List.generate(totalDots, (index) {
                     final isActive = index == activeDotIndex;
                     return AnimatedContainer(
-                      duration: const Duration(milliseconds: 250),
-                      curve: Curves.easeOutCubic,
+                      duration: AppMotion.duration(
+                        context,
+                        AppMotion.standard,
+                      ),
+                      curve: AppMotion.easeOut,
                       margin: const EdgeInsets.symmetric(horizontal: 2),
                       width: isActive ? 14 : 4.5,
                       height: 4.5,
@@ -377,7 +367,7 @@ class PromoBanner extends StatelessWidget {
     );
   }
 
-  Widget _buildBannerImage(bool isDark) {
+  Widget _buildBannerImage(BuildContext context, bool isDark) {
     if (assetPath != null && assetPath!.isNotEmpty) {
       return Image.asset(
         assetPath!,
@@ -388,10 +378,22 @@ class PromoBanner extends StatelessWidget {
     }
 
     if (imageUrl != null && imageUrl!.isNotEmpty) {
+      final fadeDuration = AppMotion.duration(context, AppMotion.imageFade);
       return Image.network(
         imageUrl!,
         fit: BoxFit.cover,
         alignment: Alignment.centerRight,
+        frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+          if (wasSynchronouslyLoaded || fadeDuration == Duration.zero) {
+            return child;
+          }
+          return AnimatedOpacity(
+            opacity: frame == null ? 0.0 : 1.0,
+            duration: fadeDuration,
+            curve: AppMotion.easeOut,
+            child: child,
+          );
+        },
         loadingBuilder: (context, child, progress) {
           if (progress == null) return child;
           return Shimmer.fromColors(
@@ -417,26 +419,21 @@ class PromoBanner extends StatelessWidget {
 
   Widget _fallbackImage(bool isDark) {
     return Container(
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: isDark
-              ? [const Color(0xFF1E293B), const Color(0xFF0F172A)]
-              : [const Color(0xFFF1F5F9), const Color(0xFFE2E8F0)],
-        ),
-      ),
+      color: AppTheme.surfaceSubtle(isDark),
       alignment: Alignment.centerRight,
       padding: const EdgeInsets.only(right: 32),
       child: Container(
         width: 56,
         height: 56,
         decoration: BoxDecoration(
-          color: accentColor.withValues(alpha: 0.12),
+          color: accentColor.withValues(alpha: isDark ? 0.16 : 0.10),
           shape: BoxShape.circle,
+          border: Border.all(
+            color: accentColor.withValues(alpha: 0.2),
+            width: 1.0,
+          ),
         ),
-        child: Icon(Icons.shopping_bag_outlined, size: 28, color: accentColor),
+        child: Icon(Icons.shopping_bag_outlined, size: 26, color: accentColor),
       ),
     );
   }

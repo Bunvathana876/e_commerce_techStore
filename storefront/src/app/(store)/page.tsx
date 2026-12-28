@@ -31,6 +31,7 @@ import FilterToolbar from "@/components/store/FilterToolbar";
 import { PrimaryButton } from "@/components/store/PrimaryButton";
 import ProductGrid from "@/components/store/ProductGrid";
 import PromoHero from "@/components/store/PromoHero";
+import { useShopStore } from "@/lib/store";
 
 const BACKEND_ORIGIN = API_BASE_URL.replace(/\/api\/?$/, "");
 
@@ -137,6 +138,7 @@ type HomepageLoadOptions = {
 };
 
 export default function StoreHomePage() {
+  const recentlyViewed = useShopStore((state) => state.recentlyViewed);
   const [products, setProducts] = useState<ApiProduct[]>([]);
   const [categories, setCategories] = useState<ApiCategory[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -550,13 +552,30 @@ export default function StoreHomePage() {
           <div className="bp-container">
             <SectionHeader
               id="home-deals"
-              eyebrow="🔥 Selected Hot Deals"
+              eyebrow="Selected Hot Deals"
               title="Verified discounts & offers"
               href="/deals"
               action="All deals & coupons"
             />
             <ProductGrid products={discountedProducts} />
           </div>
+        </section>
+      )}
+
+      {/* Recently Viewed rail for returning shoppers */}
+      {!isFiltered && recentlyViewed.length > 0 && (
+        <section
+          aria-labelledby="home-recently-viewed"
+          className="bp-container mt-(--section-gap)"
+        >
+          <SectionHeader
+            id="home-recently-viewed"
+            eyebrow="Continue browsing"
+            title="Recently viewed"
+            href="/shop"
+            action="Browse catalog"
+          />
+          <ProductGrid products={recentlyViewed.slice(0, 4)} />
         </section>
       )}
     </div>

@@ -32,7 +32,7 @@ import { getCartTotals, useShopStore } from "@/lib/store";
 const NAV_LINKS = [
   { href: "/shop", label: "Shop" },
   { href: "/categories", label: "Categories" },
-  { href: "/deals", label: "Deals", badge: "SALE" },
+  { href: "/deals", label: "Deals" },
   { href: "/stores", label: "Stores" },
 ];
 
@@ -184,37 +184,33 @@ export default function StoreNavbar() {
         </div>
       </div>
 
-      {/* Main Sticky Glass Header */}
-      <header className="sticky top-0 z-40 bg-white/92 backdrop-blur-xl border-b border-slate-200/70 shadow-[0_1px_0_rgba(15,23,42,0.02)]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-17 flex items-center justify-between gap-2 sm:gap-3">
+      {/* Main Sticky Header */}
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-3">
           {/* Brand Logo */}
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label="Toggle navigation menu"
-              className="lg:hidden w-10 h-10 rounded-xl border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-50 cursor-pointer"
+              aria-expanded={mobileMenuOpen}
+              className="lg:hidden w-10 h-10 rounded-xl border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-50 active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer"
             >
-              {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+              {mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}
             </button>
 
             <Link href="/" className="flex items-center gap-2.5 group">
               <Image
                 src="/images/logo_panda_blue.png"
                 alt="Blue Panda Logo"
-                width={42}
-                height={42}
+                width={38}
+                height={38}
                 priority
-                className="w-10.5 h-10.5 rounded-2xl object-cover shadow-md shadow-blue-600/20 group-hover:scale-105 transition-transform"
+                className="w-9.5 h-9.5 rounded-xl object-cover border border-slate-200/70"
               />
-              <div className="hidden sm:block">
-                <span className="text-lg font-extrabold tracking-tight text-slate-900 block leading-none">
-                  Blue<span className="text-blue-600">Panda</span>
-                </span>
-                <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block mt-0.5">
-                  Official Store
-                </span>
-              </div>
+              <span className="hidden sm:block text-[17px] font-bold tracking-tight text-slate-950">
+                Blue Panda
+              </span>
             </Link>
           </div>
 
@@ -226,18 +222,13 @@ export default function StoreNavbar() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`px-3.5 py-2 rounded-xl text-sm font-bold transition-all inline-flex items-center gap-1.5 ${
+                  className={`px-3.5 py-2 rounded-xl text-sm font-semibold transition-colors duration-150 inline-flex items-center ${
                     active
-                      ? "bg-slate-950 text-white shadow-sm"
-                      : "text-slate-600 hover:text-slate-950 hover:bg-slate-100"
+                      ? "bg-slate-900 text-white"
+                      : "text-slate-600 hover:text-slate-950 hover:bg-slate-100/80"
                   }`}
                 >
                   {link.label}
-                  {link.badge && (
-                    <span className="px-1.5 py-0.5 rounded-md bg-rose-500 text-white text-[9px] font-extrabold leading-none">
-                      {link.badge}
-                    </span>
-                  )}
                 </Link>
               );
             })}
@@ -249,13 +240,13 @@ export default function StoreNavbar() {
             <button
               type="button"
               onClick={openSearch}
-              className="hidden md:flex items-center gap-2.5 pl-3.5 pr-2.5 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200/70 text-slate-500 text-xs font-medium transition w-48 xl:w-60 justify-between cursor-pointer"
+              className="hidden md:flex items-center gap-2.5 pl-3.5 pr-2.5 py-2 rounded-xl bg-slate-100/90 hover:bg-slate-200/70 border border-slate-200/60 text-slate-500 text-xs font-medium transition-colors duration-150 w-48 xl:w-60 justify-between cursor-pointer"
             >
               <span className="inline-flex items-center gap-2 truncate">
-                <Search size={15} className="text-slate-400 shrink-0" />
-                Search products
+                <Search size={14} className="text-slate-400 shrink-0" />
+                Search
               </span>
-              <kbd className="px-1.5 py-0.5 text-[10px] font-bold bg-white text-slate-500 rounded-md border border-slate-200">
+              <kbd className="px-1.5 py-0.5 text-[10px] font-semibold bg-white text-slate-500 rounded-md border border-slate-200">
                 ⌘K
               </kbd>
             </button>
@@ -264,20 +255,20 @@ export default function StoreNavbar() {
               type="button"
               onClick={openSearch}
               aria-label="Search store"
-              className="md:hidden w-10 h-10 rounded-xl hover:bg-slate-100 flex items-center justify-center text-slate-700 cursor-pointer"
+              className="md:hidden w-10 h-10 rounded-xl hover:bg-slate-100 flex items-center justify-center text-slate-700 transition-colors duration-150 cursor-pointer"
             >
-              <Search size={19} />
+              <Search size={18} />
             </button>
 
             {/* Wishlist */}
             <Link
               href="/wishlist"
               aria-label="Wishlist"
-              className="relative w-10 h-10 rounded-xl hover:bg-slate-100 hidden sm:flex items-center justify-center text-slate-700 transition"
+              className="relative w-10 h-10 rounded-xl hover:bg-slate-100 hidden sm:flex items-center justify-center text-slate-700 transition-colors duration-150"
             >
-              <Heart size={19} />
+              <Heart size={18} />
               {wishlistCount > 0 && (
-                <span className="absolute top-1 right-1 min-w-4.5 h-4.5 px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center">
+                <span className="absolute top-1 right-1 min-w-4.5 h-4.5 px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold tabular-nums flex items-center justify-center">
                   {wishlistCount}
                 </span>
               )}
@@ -346,15 +337,15 @@ export default function StoreNavbar() {
             <button
               type="button"
               onClick={openCart}
-              className="h-10 px-3.5 rounded-2xl bg-slate-900 hover:bg-blue-600 text-white text-xs font-bold inline-flex items-center gap-2 shadow-sm transition-colors cursor-pointer"
+              className="h-10 px-3.5 rounded-xl bg-slate-900 hover:bg-blue-600 active:scale-[0.98] text-white text-xs font-semibold inline-flex items-center gap-2 transition-[background-color,transform] duration-150 cursor-pointer"
             >
-              <ShoppingBag size={16} />
+              <ShoppingBag size={15} />
               {mounted && cartCount > 0 ? (
                 <>
-                  <span className="hidden sm:inline">
+                  <span className="hidden sm:inline tabular-nums">
                     ${totals.subtotal.toFixed(2)}
                   </span>
-                  <span className="px-1.5 py-0.5 rounded-full bg-blue-500 text-white text-[10px] font-extrabold">
+                  <span className="px-1.5 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold tabular-nums">
                     {cartCount}
                   </span>
                 </>
@@ -419,7 +410,7 @@ export default function StoreNavbar() {
                         <Link
                           href="/admin/dashboard"
                           onClick={() => setUserMenuOpen(false)}
-                          className="flex items-center gap-2.5 px-4 py-2 text-xs font-bold text-indigo-700 bg-indigo-50/60 hover:bg-indigo-50"
+                          className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-blue-700 bg-blue-50/70 hover:bg-blue-50"
                         >
                           <LayoutDashboard size={15} />
                           Switch to Admin Portal
@@ -454,20 +445,15 @@ export default function StoreNavbar() {
 
         {/* Mobile Slide-Down Navigation */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-slate-100 bg-white px-4 py-4 space-y-1.5">
+          <div className="lg:hidden border-t border-slate-100 bg-white px-4 py-4 space-y-1.5 animate-fade-rise">
             {NAV_LINKS.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-blue-50 hover:text-blue-600"
+                className="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-950 transition-colors"
               >
                 <span>{link.label}</span>
-                {link.badge && (
-                  <span className="px-2 py-0.5 rounded-md bg-rose-500 text-white text-[10px] font-extrabold">
-                    {link.badge}
-                  </span>
-                )}
               </Link>
             ))}
             <div className="pt-2 mt-2 border-t border-slate-100 flex items-center gap-2">

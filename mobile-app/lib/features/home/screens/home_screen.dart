@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../../../core/constants/api_endpoints.dart';
+import '../../../core/theme/app_motion.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/page_transitions.dart';
 import '../../../shared/widgets/app_logo.dart';
 import '../../../shared/widgets/app_search_bar.dart';
@@ -53,19 +56,19 @@ class _HomeScreenState extends State<HomeScreen>
     super.initState();
     _entranceController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 350),
+      duration: const Duration(milliseconds: 260),
     );
     _fadeAnimation = CurvedAnimation(
       parent: _entranceController,
-      curve: Curves.easeOut,
+      curve: AppMotion.easeOut,
     );
     _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.02),
+      begin: const Offset(0, 0.015),
       end: Offset.zero,
     ).animate(
       CurvedAnimation(
         parent: _entranceController,
-        curve: Curves.easeOutCubic,
+        curve: AppMotion.easeOut,
       ),
     );
     _entranceController.forward();
@@ -74,7 +77,7 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.of(context).disableAnimations) {
+    if (AppMotion.reduceMotion(context)) {
       _entranceController.value = 1.0;
     }
   }
@@ -337,7 +340,7 @@ class _HomeScreenState extends State<HomeScreen>
   ) {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: isDark ? const Color(0xFF151D2C) : Colors.white,
+      backgroundColor: AppTheme.cardBg(isDark),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -367,24 +370,11 @@ class _HomeScreenState extends State<HomeScreen>
 
         return SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Center(
-                  child: Container(
-                    width: 38,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? Colors.grey.shade700
-                          : Colors.grey.shade300,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -393,21 +383,31 @@ class _HomeScreenState extends State<HomeScreen>
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
-                        color: isDark ? Colors.white : const Color(0xFF0F172A),
+                        letterSpacing: -0.3,
+                        color: AppTheme.textPrimary(isDark),
                       ),
                     ),
                     if (provider.sortBy != 'default')
-                      GestureDetector(
-                        onTap: () {
+                      TextButton(
+                        onPressed: () {
+                          HapticFeedback.selectionClick();
                           provider.setSortBy('default');
                           Navigator.of(context).pop();
                         },
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppTheme.primaryBlue,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
                         child: const Text(
                           'Reset',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF2563EB),
                           ),
                         ),
                       ),
@@ -423,20 +423,16 @@ class _HomeScreenState extends State<HomeScreen>
                       height: 38,
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? const Color(0xFF2563EB).withValues(alpha: 0.15)
-                            : (isDark
-                                ? const Color(0xFF1E293B)
-                                : const Color(0xFFF1F5F9)),
+                            ? AppTheme.primaryBlue.withValues(alpha: 0.14)
+                            : AppTheme.surfaceSubtle(isDark),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Icon(
                         sort['icon'] as IconData,
                         size: 18,
                         color: isSelected
-                            ? const Color(0xFF2563EB)
-                            : (isDark
-                                ? Colors.grey.shade400
-                                : const Color(0xFF64748B)),
+                            ? AppTheme.primaryBlue
+                            : AppTheme.textSecondary(isDark),
                       ),
                     ),
                     title: Text(
@@ -447,18 +443,19 @@ class _HomeScreenState extends State<HomeScreen>
                             ? FontWeight.w700
                             : FontWeight.w500,
                         color: isSelected
-                            ? const Color(0xFF2563EB)
-                            : (isDark ? Colors.white : const Color(0xFF0F172A)),
+                            ? AppTheme.primaryBlue
+                            : AppTheme.textPrimary(isDark),
                       ),
                     ),
                     trailing: isSelected
                         ? const Icon(
                             Icons.check_circle_rounded,
-                            color: Color(0xFF2563EB),
+                            color: AppTheme.primaryBlue,
                             size: 20,
                           )
                         : null,
                     onTap: () {
+                      HapticFeedback.selectionClick();
                       provider.setSortBy(sort['id'] as String);
                       Navigator.of(context).pop();
                     },
@@ -530,19 +527,13 @@ class _HomeSearchBarHeaderState extends State<_HomeSearchBarHeader> {
       user = context.watch<AuthProvider>().currentUser;
     } catch (_) {}
 
-    final buttonBg = widget.isDark
-        ? const Color(0xFF1E293B)
-        : const Color(0xFFF1F5F9);
-    final buttonBorder = widget.isDark
-        ? const Color(0xFF334155).withValues(alpha: 0.5)
-        : const Color(0xFFE2E8F0);
-    final iconColor = widget.isDark
-        ? Colors.white
-        : const Color(0xFF0F172A);
+    final buttonBg = AppTheme.cardBg(widget.isDark);
+    final buttonBorder = AppTheme.border(widget.isDark);
+    final iconColor = AppTheme.textPrimary(widget.isDark);
 
     return SliverToBoxAdapter(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
+        padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
         child: Column(
           children: [
             // Top navigation row
@@ -553,17 +544,15 @@ class _HomeSearchBarHeaderState extends State<_HomeSearchBarHeader> {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const AppLogo(size: 34, borderRadius: 9),
-                    const SizedBox(width: 8),
+                    const AppLogo(size: 34, borderRadius: 10),
+                    const SizedBox(width: 9),
                     Text(
                       'Blue Panda',
                       style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -0.4,
-                        color: widget.isDark
-                            ? Colors.white
-                            : const Color(0xFF0F172A),
+                        fontSize: 19,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.5,
+                        color: AppTheme.textPrimary(widget.isDark),
                       ),
                     ),
                   ],
@@ -573,60 +562,97 @@ class _HomeSearchBarHeaderState extends State<_HomeSearchBarHeader> {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Circular, light-gray notification button
-                    BouncingButton(
-                      onTap: widget.onNotificationTap,
-                      child: Container(
-                        width: 46,
-                        height: 46,
-                        decoration: BoxDecoration(
-                          color: buttonBg,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: buttonBorder, width: 1.0),
-                        ),
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            Icon(
-                              Icons.notifications_none_rounded,
-                              size: 22,
-                              color: iconColor,
-                            ),
-                            if (unreadCount > 0)
+                    Semantics(
+                      button: true,
+                      label: unreadCount > 0
+                          ? 'Notifications, $unreadCount unread'
+                          : 'Notifications',
+                      child: BouncingButton(
+                        onTap: widget.onNotificationTap,
+                        child: Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: buttonBg,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: buttonBorder, width: 1.0),
+                          ),
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              Icon(
+                                Icons.notifications_none_rounded,
+                                size: 21,
+                                color: iconColor,
+                              ),
                               Positioned(
                                 top: 10,
                                 right: 10,
-                                child: Container(
-                                  width: 8.5,
-                                  height: 8.5,
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFEF4444),
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: buttonBg,
-                                      width: 1.5,
-                                    ),
+                                child: AnimatedSwitcher(
+                                  duration: AppMotion.duration(
+                                    context,
+                                    AppMotion.micro,
                                   ),
+                                  switchInCurve: AppMotion.easeOut,
+                                  switchOutCurve: AppMotion.easeOut,
+                                  transitionBuilder: (child, anim) =>
+                                      FadeTransition(
+                                        opacity: anim,
+                                        child: ScaleTransition(
+                                          scale: Tween<double>(
+                                            begin: 0.78,
+                                            end: 1.0,
+                                          ).animate(anim),
+                                          child: child,
+                                        ),
+                                      ),
+                                  child: unreadCount > 0
+                                      ? Container(
+                                          key: const ValueKey('unread-dot'),
+                                          width: 8,
+                                          height: 8,
+                                          decoration: BoxDecoration(
+                                            color: AppTheme.dangerRed,
+                                            shape: BoxShape.circle,
+                                            border: Border.all(
+                                              color: buttonBg,
+                                              width: 1.5,
+                                            ),
+                                          ),
+                                        )
+                                      : const SizedBox.shrink(
+                                          key: ValueKey('no-unread'),
+                                        ),
                                 ),
                               ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 10),
 
                     // Circular user profile avatar
-                    BouncingButton(
-                      onTap: widget.onProfileTap,
-                      child: _buildAvatar(user, buttonBg, buttonBorder, iconColor),
+                    Semantics(
+                      button: true,
+                      label: 'Profile',
+                      child: BouncingButton(
+                        onTap: widget.onProfileTap,
+                        child: _buildAvatar(
+                          user,
+                          buttonBg,
+                          buttonBorder,
+                          iconColor,
+                        ),
+                      ),
                     ),
                   ],
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
 
-            // Search row: Wide, soft-gray rounded search field + Separate circular black filter button
+            // Search row: Crisp pill search field + Circular filter button
             Row(
               children: [
                 Expanded(
@@ -640,36 +666,30 @@ class _HomeSearchBarHeaderState extends State<_HomeSearchBarHeader> {
                     hintText: "What's on your list?",
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
 
-                // Separate circular black filter button on the right
-                BouncingButton(
-                  onTap: widget.onFilterTap ?? () {},
-                  child: Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: widget.isDark
-                          ? Colors.white
-                          : const Color(0xFF0F172A),
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(
-                            alpha: widget.isDark ? 0.25 : 0.08,
-                          ),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Center(
-                      child: Icon(
-                        Icons.tune_rounded,
-                        size: 20,
+                Semantics(
+                  button: true,
+                  label: 'Sort and filter products',
+                  child: BouncingButton(
+                    onTap: widget.onFilterTap ?? () {},
+                    child: Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
                         color: widget.isDark
-                            ? const Color(0xFF0F172A)
-                            : Colors.white,
+                            ? Colors.white
+                            : AppTheme.lightTextPrimary,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Icon(
+                          Icons.tune_rounded,
+                          size: 20,
+                          color: widget.isDark
+                              ? AppTheme.lightTextPrimary
+                              : Colors.white,
+                        ),
                       ),
                     ),
                   ),
@@ -695,8 +715,8 @@ class _HomeSearchBarHeaderState extends State<_HomeSearchBarHeader> {
 
     if (normalizedUrl != null && normalizedUrl.isNotEmpty) {
       return Container(
-        width: 46,
-        height: 46,
+        width: 44,
+        height: 44,
         decoration: BoxDecoration(
           color: bg,
           shape: BoxShape.circle,
@@ -705,8 +725,8 @@ class _HomeSearchBarHeaderState extends State<_HomeSearchBarHeader> {
         child: ClipOval(
           child: Image.network(
             normalizedUrl,
-            width: 46,
-            height: 46,
+            width: 44,
+            height: 44,
             fit: BoxFit.cover,
             errorBuilder: (context, error, stackTrace) =>
                 _buildFallbackContent(user, iconColor),
@@ -716,8 +736,8 @@ class _HomeSearchBarHeaderState extends State<_HomeSearchBarHeader> {
     }
 
     return Container(
-      width: 46,
-      height: 46,
+      width: 44,
+      height: 44,
       decoration: BoxDecoration(
         color: bg,
         shape: BoxShape.circle,
@@ -1064,58 +1084,72 @@ class _CategoryCircleItem extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             // Circular Category Avatar
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              width: 54,
-              height: 54,
-              padding: const EdgeInsets.all(2),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: isDark ? const Color(0xFF151D2C) : Colors.white,
-                border: Border.all(
-                  color: isSelected
-                      ? const Color(0xFF2563EB)
-                      : (isDark
-                          ? const Color(0xFF1E293B)
-                          : const Color(0xFFEDF2F7)),
-                  width: isSelected ? 2.0 : 0.8,
-                ),
-                boxShadow: [
-                  BoxShadow(
+            AnimatedScale(
+              scale: isSelected ? 1.04 : 1.0,
+              duration: AppMotion.duration(context, AppMotion.micro),
+              curve: AppMotion.easeOut,
+              child: AnimatedContainer(
+                duration: AppMotion.duration(context, AppMotion.micro),
+                curve: AppMotion.easeOut,
+                width: 56,
+                height: 56,
+                padding: const EdgeInsets.all(2.5),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppTheme.cardBg(isDark),
+                  border: Border.all(
                     color: isSelected
-                        ? const Color(0xFF2563EB).withValues(alpha: 0.28)
-                        : Colors.black.withValues(
-                            alpha: isDark ? 0.18 : 0.035,
-                          ),
-                    blurRadius: isSelected ? 7 : 4,
-                    offset: const Offset(0, 2),
+                        ? AppTheme.primaryBlue
+                        : AppTheme.border(isDark),
+                    width: isSelected ? 2.0 : 1.0,
                   ),
-                ],
-              ),
-              child: ClipOval(
-                child: category.imageUrl.isNotEmpty
-                    ? Image.network(
-                        category.imageUrl,
-                        fit: BoxFit.cover,
-                        loadingBuilder: (context, child, progress) {
-                          if (progress == null) return child;
-                          return Shimmer.fromColors(
-                            baseColor: isDark
-                                ? const Color(0xFF1E293B)
-                                : const Color(0xFFF1F5F9),
-                            highlightColor: isDark
-                                ? const Color(0xFF334155)
-                                : const Color(0xFFFFFFFF),
-                            child: Container(
-                              color: isDark
+                ),
+                child: ClipOval(
+                  child: category.imageUrl.isNotEmpty
+                      ? Image.network(
+                          category.imageUrl,
+                          fit: BoxFit.cover,
+                          frameBuilder: (
+                            context,
+                            child,
+                            frame,
+                            wasSynchronouslyLoaded,
+                          ) {
+                            final fadeDuration = AppMotion.duration(
+                              context,
+                              AppMotion.imageFade,
+                            );
+                            if (wasSynchronouslyLoaded ||
+                                fadeDuration == Duration.zero) {
+                              return child;
+                            }
+                            return AnimatedOpacity(
+                              opacity: frame == null ? 0.0 : 1.0,
+                              duration: fadeDuration,
+                              curve: AppMotion.easeOut,
+                              child: child,
+                            );
+                          },
+                          loadingBuilder: (context, child, progress) {
+                            if (progress == null) return child;
+                            return Shimmer.fromColors(
+                              baseColor: isDark
                                   ? const Color(0xFF1E293B)
                                   : const Color(0xFFF1F5F9),
-                            ),
-                          );
-                        },
-                        errorBuilder: (_, _, _) => _fallbackIcon(),
-                      )
-                    : _fallbackIcon(),
+                              highlightColor: isDark
+                                  ? const Color(0xFF334155)
+                                  : const Color(0xFFFFFFFF),
+                              child: Container(
+                                color: isDark
+                                    ? const Color(0xFF1E293B)
+                                    : const Color(0xFFF1F5F9),
+                              ),
+                            );
+                          },
+                          errorBuilder: (_, _, _) => _fallbackIcon(),
+                        )
+                      : _fallbackIcon(),
+                ),
               ),
             ),
             const SizedBox(height: 5),
@@ -1186,94 +1220,74 @@ class _HomeSectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return SliverToBoxAdapter(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 10, 20, 8),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 10),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              title,
-              style: TextStyle(
-                fontSize: 17.5,
-                fontWeight: FontWeight.w800,
-                color: isDark ? Colors.white : const Color(0xFF0F172A),
-                letterSpacing: -0.4,
-              ),
-            ),
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 7.5,
-                    vertical: 2.5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? const Color(0xFF1E3A8A).withValues(alpha: 0.3)
-                        : const Color(0xFFEFF6FF),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: isDark
-                          ? const Color(0xFF2563EB).withValues(alpha: 0.5)
-                          : const Color(0xFFDBEAFE),
+            Expanded(
+              child: Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: AppTheme.textPrimary(isDark),
+                        letterSpacing: -0.4,
+                      ),
                     ),
                   ),
-                  child: Text(
+                  const SizedBox(width: 8),
+                  Text(
                     subtitle,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF2563EB),
-                    ),
-                  ),
-                ),
-                if (onSortTap != null) ...[
-                  const SizedBox(width: 7),
-                  BouncingButton(
-                    onTap: onSortTap,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 7.5,
-                        vertical: 2.5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? const Color(0xFF1E293B)
-                            : const Color(0xFFF1F5F9),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: isDark
-                              ? const Color(0xFF334155)
-                              : const Color(0xFFCBD5E1),
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.sort_rounded,
-                            size: 13,
-                            color: isDark
-                                ? Colors.grey.shade300
-                                : const Color(0xFF475569),
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            activeSort ?? 'Sort',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: isDark
-                                  ? Colors.grey.shade300
-                                  : const Color(0xFF475569),
-                            ),
-                          ),
-                        ],
-                      ),
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.textMuted(isDark),
                     ),
                   ),
                 ],
-              ],
+              ),
             ),
+            if (onSortTap != null) ...[
+              const SizedBox(width: 8),
+              BouncingButton(
+                onTap: onSortTap,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppTheme.cardBg(isDark),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: AppTheme.border(isDark)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.sort_rounded,
+                        size: 14,
+                        color: AppTheme.textSecondary(isDark),
+                      ),
+                      const SizedBox(width: 5),
+                      Text(
+                        activeSort ?? 'Sort',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.textPrimary(isDark),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -1417,15 +1431,10 @@ class _HomeShimmerGrid extends StatelessWidget {
                   ? const Color(0xFF334155)
                   : const Color(0xFFFFFFFF),
               child: Container(
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF161F30) : Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: isDark
-                        ? const Color(0xFF253248)
-                        : const Color(0xFFE2E8F0),
-                    width: 1.0,
-                  ),
+                decoration: AppTheme.cardDecoration(
+                  isDark,
+                  radius: 16,
+                  elevated: false,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1568,17 +1577,8 @@ class _HomeErrorState extends StatelessWidget {
                   vertical: 12,
                 ),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF2563EB), Color(0xFF1565C0)],
-                  ),
+                  color: AppTheme.primaryBlue,
                   borderRadius: BorderRadius.circular(14),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF2563EB).withValues(alpha: 0.3),
-                      blurRadius: 10,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
                 ),
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
@@ -1680,20 +1680,11 @@ class _HomeProductGrid extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 20,
-                        vertical: 10,
+                        vertical: 11,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF2563EB),
+                        color: AppTheme.primaryBlue,
                         borderRadius: BorderRadius.circular(12),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFF2563EB).withValues(
-                              alpha: 0.3,
-                            ),
-                            blurRadius: 8,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
                       ),
                       child: const Row(
                         mainAxisSize: MainAxisSize.min,

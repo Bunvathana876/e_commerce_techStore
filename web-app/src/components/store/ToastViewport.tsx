@@ -27,11 +27,11 @@ export default function ToastViewport() {
         return (
           <div
             key={toast.id}
-            className="pointer-events-auto flex items-start gap-3 p-3.5 rounded-2xl bg-slate-950/95 text-white shadow-2xl border border-white/10 backdrop-blur-md transition-all"
+            className="pointer-events-auto flex items-start gap-3 p-3.5 rounded-xl bg-slate-950/95 text-white shadow-xl border border-white/10 backdrop-blur-md animate-fade-rise"
           >
             <div className="mt-0.5">{icon}</div>
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-extrabold tracking-wide">
+              <p className="text-xs font-semibold">
                 {toast.title}
               </p>
               {toast.description && (

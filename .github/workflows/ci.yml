@@ -1,0 +1,217 @@
+name: Blue Panda CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  backend:
+    name: Backend (Python 3.12, PostgreSQL & Redis)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      redis:
+        image: redis:7.4-alpine
+        ports:
+          - 127.0.0.1:6389:6379
+        options: >-
+          --health-cmd "redis-cli ping | grep -q PONG"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Set up Node.js 24.x for cross-stack integration test
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.x"
+          cache: "npm"
+          cache-dependency-path: storefront/package-lock.json
+
+      - name: Ensure PostgreSQL server binaries (initdb, pg_ctl) are on PATH
+        run: |
+          if [ ! -d /usr/lib/postgresql ] || [ -z "$(find /usr/lib/postgresql -mindepth 3 -maxdepth 3 -name initdb -print -quit)" ]; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends postgresql postgresql-client
+          fi
+          INITDB_PATH="$(find /usr/lib/postgresql -mindepth 3 -maxdepth 3 -name initdb | sort -V | tail -n 1)"
+          PG_BIN_DIR="$(dirname "${INITDB_PATH}")"
+          echo "${PG_BIN_DIR}" >> "$GITHUB_PATH"
+          "${PG_BIN_DIR}/initdb" --version
+          "${PG_BIN_DIR}/pg_ctl" --version
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Install storefront dependencies for cross-stack cart test
+        working-directory: storefront
+        run: npm ci
+
+      - name: Run full pytest suite (SQLite, PostgreSQL migrations/concurrency, Redis)
+        working-directory: backend
+        env:
+          TEST_REDIS_URL: redis://127.0.0.1:6389/0
+        run: |
+          pytest -q -rs --junitxml=pytest-results.xml
+          python - <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+
+          root = ET.parse("pytest-results.xml").getroot()
+          suites = list(root.findall("testsuite")) if root.tag == "testsuites" else [root]
+          tests = sum(int(s.attrib.get("tests", 0)) for s in suites)
+          failures = sum(int(s.attrib.get("failures", 0)) for s in suites)
+          errors = sum(int(s.attrib.get("errors", 0)) for s in suites)
+          skipped = sum(int(s.attrib.get("skipped", 0)) for s in suites)
+          print(f"Verified pytest JUnit summary: {tests} tests, {failures} failures, {errors} errors, {skipped} skipped")
+          if tests == 0 or failures > 0 or errors > 0 or skipped > 0:
+              sys.exit(
+                  f"CI gate failed: expected >0 tests and 0 skipped/failed/errored, "
+                  f"got tests={tests}, failures={failures}, errors={errors}, skipped={skipped}"
+              )
+          PY
+
+  storefront:
+    name: Storefront (Node 24)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: storefront
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.x"
+          cache: "npm"
+          cache-dependency-path: storefront/package-lock.json
+
+      - name: Cache Next.js build output
+        uses: actions/cache@v4
+        with:
+          path: storefront/.next/cache
+          key: nextjs-storefront-${{ runner.os }}-${{ hashFiles('storefront/package-lock.json') }}-${{ hashFiles('storefront/src/**', 'storefront/next.config.ts') }}
+          restore-keys: |
+            nextjs-storefront-${{ runner.os }}-${{ hashFiles('storefront/package-lock.json') }}-
+            nextjs-storefront-${{ runner.os }}-
+
+      - name: Verify required launcher script exists
+        run: test -f ./scripts/run-next.mjs
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit and integration tests
+        run: npm test
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Build production bundle
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+          STRICT_PRODUCTION_URLS: "true"
+          NEXT_PUBLIC_API_URL: https://api.example.com/api
+          NEXT_PUBLIC_MANAGEMENT_URL: https://manage.example.com
+        run: npm run build
+
+  management:
+    name: Management (Node 24)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: management
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.x"
+          cache: "npm"
+          cache-dependency-path: management/package-lock.json
+
+      - name: Cache Next.js build output
+        uses: actions/cache@v4
+        with:
+          path: management/.next/cache
+          key: nextjs-management-${{ runner.os }}-${{ hashFiles('management/package-lock.json') }}-${{ hashFiles('management/src/**', 'management/next.config.ts') }}
+          restore-keys: |
+            nextjs-management-${{ runner.os }}-${{ hashFiles('management/package-lock.json') }}-
+            nextjs-management-${{ runner.os }}-
+
+      - name: Verify required launcher script exists
+        run: test -f ./scripts/run-next.mjs
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit and security tests
+        run: npm test
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Build production bundle
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+          STRICT_PRODUCTION_URLS: "true"
+          NEXT_PUBLIC_API_URL: https://api.example.com/api
+          NEXT_PUBLIC_STOREFRONT_URL: https://shop.example.com
+        run: npm run build
+
+  flutter:
+    name: Flutter Mobile (Analyze & Test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: mobile-app
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter SDK
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.9"
+          channel: stable
+          cache: true
+
+      - name: Install Dart and Flutter packages
+        run: flutter pub get
+
+      - name: Run static analysis
+        run: flutter analyze
+
+      - name: Run unit and widget tests
+        run: flutter test

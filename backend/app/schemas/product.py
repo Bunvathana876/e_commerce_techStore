@@ -85,3 +85,20 @@ class ProductPaginationResponse(BaseModel):
     page: int
     limit: int
     total_pages: int
+
+
+class ProductBulkUpdateRequest(BaseModel):
+    product_ids: list[int] = Field(min_length=1, max_length=100)
+    is_active: bool | None = None
+    stock_delta: int | None = Field(default=None, ge=-10000, le=10000)
+
+    @model_validator(mode="after")
+    def validate_action(self) -> "ProductBulkUpdateRequest":
+        if self.is_active is None and self.stock_delta is None:
+            raise ValueError("Provide at least one field to update: is_active or stock_delta.")
+        return self
+
+
+class ProductCsvImportRequest(BaseModel):
+    csv_content: str = Field(min_length=1, max_length=512_000)
+    dry_run: bool = True

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_motion.dart';
+import '../../../core/theme/app_theme.dart';
 import '../models/review_model.dart';
 
 /// Clean, modern review card displaying verified rating and feedback
@@ -14,12 +16,9 @@ class ReviewCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
+        color: AppTheme.scaffoldBg(isDark),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isDark ? const Color(0xFF253248) : const Color(0xFFE2E8F0),
-          width: 1,
-        ),
+        border: Border.all(color: AppTheme.subtleBorder(isDark), width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -28,16 +27,12 @@ class ReviewCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              // User Avatar or Initials
+              // User Avatar or Initials (flat brand badge, zero gradient slop)
               Container(
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF2563EB), Color(0xFF1D4ED8)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
+                  color: AppTheme.primaryBlue,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 alignment: Alignment.center,
@@ -50,12 +45,33 @@ class ReviewCard extends StatelessWidget {
                           width: 36,
                           height: 36,
                           fit: BoxFit.cover,
+                          frameBuilder: (
+                            context,
+                            child,
+                            frame,
+                            wasSynchronouslyLoaded,
+                          ) {
+                            final fadeDuration = AppMotion.duration(
+                              context,
+                              AppMotion.imageFade,
+                            );
+                            if (wasSynchronouslyLoaded ||
+                                fadeDuration == Duration.zero) {
+                              return child;
+                            }
+                            return AnimatedOpacity(
+                              opacity: frame == null ? 0.0 : 1.0,
+                              duration: fadeDuration,
+                              curve: AppMotion.easeOut,
+                              child: child,
+                            );
+                          },
                           errorBuilder: (_, _, _) => Text(
                             review.userInitials,
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 13,
-                              fontWeight: FontWeight.bold,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ),
@@ -65,7 +81,7 @@ class ReviewCard extends StatelessWidget {
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 13,
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
               ),

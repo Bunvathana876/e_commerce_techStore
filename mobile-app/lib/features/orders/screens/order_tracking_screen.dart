@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/network/api_exceptions.dart';
+import '../../../core/theme/app_motion.dart';
+import '../../../core/theme/app_theme.dart';
 import '../models/order_model.dart';
 import '../models/order_tracking_model.dart';
 import '../services/order_api_service.dart';
@@ -113,15 +115,11 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC);
-    final cardBg = isDark ? const Color(0xFF161F30) : Colors.white;
-    final borderColor = isDark
-        ? const Color(0xFF253248)
-        : const Color(0xFFE2E8F0);
-    final titleColor = isDark ? Colors.white : const Color(0xFF0F172A);
-    final mutedColor = isDark
-        ? const Color(0xFF94A3B8)
-        : const Color(0xFF64748B);
+    final bgColor = AppTheme.scaffoldBg(isDark);
+    final cardBg = AppTheme.cardBg(isDark);
+    final borderColor = AppTheme.subtleBorder(isDark);
+    final titleColor = AppTheme.textPrimary(isDark);
+    final mutedColor = AppTheme.textMuted(isDark);
 
     final effectiveStatus =
         _tracking?.shipment?.status ??
@@ -229,10 +227,11 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
 
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
+      decoration: AppTheme.cardDecoration(
+        isDark,
+        radius: 16,
         color: cardBg,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: borderColor, width: 1.2),
+        borderColor: borderColor,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -273,13 +272,25 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
           const SizedBox(height: 14),
           ClipRRect(
             borderRadius: BorderRadius.circular(6),
-            child: LinearProgressIndicator(
-              value: _statusProgress(effectiveStatus),
-              minHeight: 7,
-              backgroundColor: isDark
-                  ? const Color(0xFF1E293B)
-                  : const Color(0xFFE2E8F0),
-              valueColor: AlwaysStoppedAnimation<Color>(accent),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween<double>(
+                end: _statusProgress(effectiveStatus).clamp(0.0, 1.0),
+              ),
+              duration: AppMotion.duration(
+                context,
+                const Duration(milliseconds: 320),
+              ),
+              curve: AppMotion.easeOut,
+              builder: (context, animatedValue, _) {
+                return LinearProgressIndicator(
+                  value: animatedValue,
+                  minHeight: 7,
+                  backgroundColor: isDark
+                      ? const Color(0xFF1E293B)
+                      : const Color(0xFFE2E8F0),
+                  valueColor: AlwaysStoppedAnimation<Color>(accent),
+                );
+              },
             ),
           ),
         ],
@@ -329,10 +340,11 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
 
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
+      decoration: AppTheme.cardDecoration(
+        isDark,
+        radius: 16,
         color: cardBg,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: borderColor, width: 1.2),
+        borderColor: borderColor,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -402,6 +414,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                   IconButton(
                     tooltip: 'Copy tracking number',
                     onPressed: () {
+                      HapticFeedback.lightImpact();
                       Clipboard.setData(
                         ClipboardData(text: shipment.trackingNumber!),
                       );
@@ -461,10 +474,11 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
 
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
+      decoration: AppTheme.cardDecoration(
+        isDark,
+        radius: 16,
         color: cardBg,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: borderColor, width: 1.2),
+        borderColor: borderColor,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -509,12 +523,20 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                     Column(
                       children: [
                         Container(
-                          width: 12,
-                          height: 12,
-                          margin: const EdgeInsets.only(top: 4),
+                          width: isFirst ? 14 : 10,
+                          height: isFirst ? 14 : 10,
+                          margin: const EdgeInsets.only(top: 3),
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: dotColor,
+                            border: isFirst
+                                ? Border.all(
+                                    color: AppTheme.primaryBlue.withValues(
+                                      alpha: 0.28,
+                                    ),
+                                    width: 3,
+                                  )
+                                : null,
                           ),
                         ),
                         if (!isLast)
@@ -586,10 +608,11 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
   }) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
+      decoration: AppTheme.cardDecoration(
+        isDark,
+        radius: 16,
         color: cardBg,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: borderColor, width: 1.2),
+        borderColor: borderColor,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

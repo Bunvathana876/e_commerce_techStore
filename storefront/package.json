@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev -H 0.0.0.0 -p 3000",
+    "dev": "node ./scripts/run-next.mjs dev --app-name \"Blue Panda Storefront\" --default-port 3000 --skip-ports 3001",
     "build": "next build --webpack",
-    "start": "next start -H 0.0.0.0 -p 3000",
+    "start": "node ./scripts/run-next.mjs start --app-name \"Blue Panda Storefront\" --default-port 3000 --skip-ports 3001",
     "lint": "eslint",
     "test": "node --import ./src/lib/__tests__/ts-resolver.mjs --test 'src/lib/__tests__/*.test.ts' 'src/lib/__tests__/*.test.mjs'"
   },

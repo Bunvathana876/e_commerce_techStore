@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../core/theme/app_motion.dart';
 import 'promo_banner.dart';
 
 // Data model for an individual promotional banner slide.
@@ -98,8 +99,8 @@ class _PromoBannerCarouselState extends State<PromoBannerCarousel> {
       final nextPage = (_currentPage + 1) % widget.items.length;
       _pageController.animateToPage(
         nextPage,
-        duration: const Duration(milliseconds: 650),
-        curve: Curves.easeInOutCubic,
+        duration: const Duration(milliseconds: 520),
+        curve: AppMotion.easeDrawer,
       );
     });
   }
@@ -146,8 +147,8 @@ class _PromoBannerCarouselState extends State<PromoBannerCarousel> {
           onPageChanged: _onPageChanged,
           itemBuilder: (context, index) {
             final item = widget.items[index];
-
-            return PromoBanner(
+            final isActive = index == _currentPage;
+            final banner = PromoBanner(
               title: item.title,
               titlePrefix: item.titlePrefix,
               highlightText: item.highlightText,
@@ -165,6 +166,17 @@ class _PromoBannerCarouselState extends State<PromoBannerCarousel> {
               tagIcon: item.tagIcon,
               badgeText: item.badgeText,
               height: widget.height,
+            );
+
+            if (AppMotion.reduceMotion(context)) {
+              return banner;
+            }
+
+            return AnimatedScale(
+              scale: isActive ? 1.0 : 0.97,
+              duration: AppMotion.standard,
+              curve: AppMotion.easeOut,
+              child: banner,
             );
           },
         ),

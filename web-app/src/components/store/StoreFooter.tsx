@@ -31,57 +31,57 @@ export default function StoreFooter() {
       <div className="border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-2 lg:grid-cols-4 gap-6">
           <div className="flex items-start gap-3.5">
-            <div className="w-11 h-11 rounded-2xl bg-blue-600/20 text-blue-400 flex items-center justify-center shrink-0">
-              <Truck size={20} />
+            <div className="w-10 h-10 rounded-xl bg-white/[0.06] border border-white/10 text-slate-200 flex items-center justify-center shrink-0">
+              <Truck size={18} />
             </div>
             <div>
-              <h3 className="text-sm font-extrabold text-white">
-                Express Delivery
+              <h3 className="text-sm font-semibold text-white">
+                Free standard delivery
               </h3>
               <p className="text-xs text-slate-400 mt-0.5">
-                Free shipping on orders $100+
+                On orders over $100
               </p>
             </div>
           </div>
 
           <div className="flex items-start gap-3.5">
-            <div className="w-11 h-11 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
-              <ShieldCheck size={20} />
+            <div className="w-10 h-10 rounded-xl bg-white/[0.06] border border-white/10 text-slate-200 flex items-center justify-center shrink-0">
+              <ShieldCheck size={18} />
             </div>
             <div>
-              <h3 className="text-sm font-extrabold text-white">
-                100% Authentic
+              <h3 className="text-sm font-semibold text-white">
+                Verified store catalog
               </h3>
               <p className="text-xs text-slate-400 mt-0.5">
-                Verified official merchant stores
+                Direct from listed merchants
               </p>
             </div>
           </div>
 
           <div className="flex items-start gap-3.5">
-            <div className="w-11 h-11 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
-              <RotateCcw size={20} />
+            <div className="w-10 h-10 rounded-xl bg-white/[0.06] border border-white/10 text-slate-200 flex items-center justify-center shrink-0">
+              <RotateCcw size={18} />
             </div>
             <div>
-              <h3 className="text-sm font-extrabold text-white">
-                30-Day Easy Returns
+              <h3 className="text-sm font-semibold text-white">
+                30-day return policy
               </h3>
               <p className="text-xs text-slate-400 mt-0.5">
-                Instant exchange or full refund
+                Simple exchange or refund
               </p>
             </div>
           </div>
 
           <div className="flex items-start gap-3.5">
-            <div className="w-11 h-11 rounded-2xl bg-purple-500/20 text-purple-400 flex items-center justify-center shrink-0">
-              <Headphones size={20} />
+            <div className="w-10 h-10 rounded-xl bg-white/[0.06] border border-white/10 text-slate-200 flex items-center justify-center shrink-0">
+              <Headphones size={18} />
             </div>
             <div>
-              <h3 className="text-sm font-extrabold text-white">
-                24/7 Live Support
+              <h3 className="text-sm font-semibold text-white">
+                Order & account help
               </h3>
               <p className="text-xs text-slate-400 mt-0.5">
-                Dedicated customer concierge
+                Track orders in one place
               </p>
             </div>
           </div>
@@ -97,36 +97,35 @@ export default function StoreFooter() {
               src="/images/logo_panda_blue.png"
               alt="Blue Panda Logo"
               loading="lazy"
-              width={44}
-              height={44}
-              className="w-11 h-11 rounded-2xl object-cover"
+              width={40}
+              height={40}
+              className="w-10 h-10 rounded-xl object-cover border border-white/10"
             />
             <div>
-              <span className="text-xl font-extrabold text-white block leading-none">
-                Blue<span className="text-blue-400">Panda</span>
+              <span className="text-lg font-bold text-white block leading-none">
+                Blue Panda
               </span>
-              <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
+              <span className="text-xs text-slate-400 block mt-1">
                 Web & Mobile Marketplace
               </span>
             </div>
           </Link>
 
           <p className="text-sm text-slate-400 max-w-sm leading-relaxed">
-            Your unified destination for flagship electronics, iconic sneakers,
-            elevated streetwear, and clean botanicals — synced seamlessly across
-            Web and our iOS & Android Flutter App.
+            Shop everyday electronics, footwear, apparel, and essentials across
+            the web storefront and the iOS & Android app.
           </p>
 
-          <div className="inline-flex items-center gap-3 p-3 rounded-2xl bg-white/5 border border-white/10">
-            <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center">
-              <Smartphone size={18} />
+          <div className="inline-flex items-center gap-3 p-3 rounded-xl bg-white/[0.04] border border-white/10">
+            <div className="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center">
+              <Smartphone size={17} />
             </div>
             <div>
-              <p className="text-xs font-extrabold text-white">
-                Synced with Blue Panda Mobile App
+              <p className="text-xs font-semibold text-white">
+                Synced with Blue Panda Mobile
               </p>
               <p className="text-[11px] text-slate-400">
-                One account for cart, wishlist & live order tracking
+                One account for bag, wishlist & order history
               </p>
             </div>
           </div>
@@ -134,8 +133,8 @@ export default function StoreFooter() {
 
         {/* Shop Links */}
         <div>
-          <h4 className="text-xs font-extrabold uppercase tracking-wider text-white mb-4">
-            Shop Catalog
+          <h4 className="text-sm font-semibold text-white mb-4">
+            Shop catalog
           </h4>
           <ul className="space-y-2.5 text-sm text-slate-400">
             <li>
@@ -163,8 +162,8 @@ export default function StoreFooter() {
 
         {/* Customer Care */}
         <div>
-          <h4 className="text-xs font-extrabold uppercase tracking-wider text-white mb-4">
-            Customer Hub
+          <h4 className="text-sm font-semibold text-white mb-4">
+            Customer hub
           </h4>
           <ul className="space-y-2.5 text-sm text-slate-400">
             <li>
@@ -200,16 +199,16 @@ export default function StoreFooter() {
 
         {/* Newsletter */}
         <div>
-          <h4 className="text-xs font-extrabold uppercase tracking-wider text-white mb-4">
-            VIP Drop Alerts
+          <h4 className="text-sm font-semibold text-white mb-4">
+            New arrival updates
           </h4>
           <p className="text-xs text-slate-400 leading-relaxed mb-3">
-            Get early access to limited sneaker drops and private promo codes.
+            Receive occasional updates when new collections and seasonal offers arrive.
           </p>
           {subscribed ? (
-            <div className="p-3 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold flex items-center gap-2">
-              <CheckCircle2 size={16} />
-              Welcome to the VIP list!
+            <div className="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold flex items-center gap-2">
+              <CheckCircle2 size={15} />
+              Saved for this session
             </div>
           ) : (
             <form onSubmit={handleSubscribe} className="space-y-2">
@@ -225,9 +224,9 @@ export default function StoreFooter() {
               />
               <button
                 type="submit"
-                className="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition cursor-pointer"
+                className="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-[background-color,transform] duration-150 cursor-pointer"
               >
-                Join Free <Send size={13} />
+                Subscribe <Send size={13} />
               </button>
             </form>
           )}

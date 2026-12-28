@@ -52,6 +52,7 @@ Production infrastructure guides, Docker deployment specifications, security pol
 | [**Production Progress Tracker**](deployment/PRODUCTION_PROGRESS.md) | Milestone tracker covering pre-production audits, runbooks, and staging readiness. | Ongoing |
 | [**Staging Verification Report**](deployment/STAGING_VERIFICATION_REPORT.md) | Test results and smoke testing verification for staging container environments. | Staging |
 | [**Render Deployment Guide**](deployment/RENDER_DEPLOYMENT_GUIDE.md) | Deployment instructions for Render web services and managed PostgreSQL databases. | PaaS / Render |
+| [**GitHub CI & Branch Protection**](deployment/GITHUB_CI_AND_BRANCH_PROTECTION.md) | GitHub Actions CI workflow architecture, required status checks, and `main` branch protection ruleset. | CI / GitHub |
 
 ---
 

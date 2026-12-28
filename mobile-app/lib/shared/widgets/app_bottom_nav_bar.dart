@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../../core/theme/app_motion.dart';
+import '../../core/theme/app_theme.dart';
 
 /// Navigation item model for [AppBottomNavBar].
 class AppNavItem {
@@ -40,12 +43,12 @@ class AppBottomNavBar extends StatelessWidget {
     required this.items,
     this.borderRadius = 28.0,
     this.horizontalMargin = 16.0,
-    this.height = 58.0,
+    this.height = 62.0,
     this.backgroundColor,
     this.borderColor,
-    this.activeColor = const Color(0xFF2563EB),
+    this.activeColor = AppTheme.primaryBlue,
     this.inactiveColor,
-    this.animationDuration = const Duration(milliseconds: 200),
+    this.animationDuration = const Duration(milliseconds: 180),
   });
 
   @override
@@ -56,14 +59,9 @@ class AppBottomNavBar extends StatelessWidget {
     final animDuration =
         disableAnimations ? Duration.zero : animationDuration;
 
-    final bg = backgroundColor ??
-        (isDark ? const Color(0xFF1E293B) : Colors.white);
-    final border = borderColor ??
-        (isDark
-            ? const Color(0xFF334155).withValues(alpha: 0.6)
-            : const Color(0xFFE2E8F0));
-    final inactive = inactiveColor ??
-        (isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B));
+    final bg = backgroundColor ?? AppTheme.cardBg(isDark);
+    final border = borderColor ?? AppTheme.border(isDark);
+    final inactive = inactiveColor ?? AppTheme.textMuted(isDark);
 
     return SafeArea(
       top: false,
@@ -73,17 +71,25 @@ class AppBottomNavBar extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: horizontalMargin),
         child: Container(
           height: height,
+          padding: const EdgeInsets.symmetric(horizontal: 6),
           decoration: BoxDecoration(
             color: bg,
             borderRadius: BorderRadius.circular(borderRadius),
             border: Border.all(color: border, width: 1.0),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.30 : 0.06),
-                blurRadius: 16,
-                offset: const Offset(0, 4),
-              ),
-            ],
+            boxShadow: isDark
+                ? null
+                : [
+                    BoxShadow(
+                      color: const Color(0xFF0F172A).withValues(alpha: 0.06),
+                      blurRadius: 16,
+                      offset: const Offset(0, 4),
+                    ),
+                    BoxShadow(
+                      color: const Color(0xFF0F172A).withValues(alpha: 0.02),
+                      blurRadius: 2,
+                      offset: const Offset(0, 1),
+                    ),
+                  ],
           ),
           child: Row(
             children: List.generate(items.length, (index) {
@@ -119,50 +125,68 @@ class AppBottomNavBar extends StatelessWidget {
     required Color inactiveColor,
     required Duration animDuration,
   }) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => onTap(index),
-      child: Center(
-        child: AnimatedContainer(
-          duration: animDuration,
-          curve: Curves.easeInOutCubic,
-          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4.0),
-          decoration: BoxDecoration(
-            color: isSelected
-                ? activeColor.withValues(alpha: isDark ? 0.20 : 0.09)
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _buildIconWithBadge(
-                item,
-                isSelected,
-                activeColor,
-                inactiveColor,
-                isDark,
-              ),
-              const SizedBox(height: 2.5),
-              AnimatedDefaultTextStyle(
-                duration: animDuration,
-                curve: Curves.easeInOutCubic,
-                style: TextStyle(
-                  fontSize: 10.0,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: isSelected ? activeColor : inactiveColor,
-                  letterSpacing: -0.3,
-                ),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    item.label,
-                    maxLines: 1,
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: item.badgeCount > 0
+          ? '${item.label}, ${item.badgeCount} items'
+          : item.label,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          if (!isSelected) {
+            HapticFeedback.selectionClick();
+          }
+          onTap(index);
+        },
+        child: Center(
+          child: AnimatedContainer(
+            duration: animDuration,
+            curve: AppMotion.easeOut,
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6.0),
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? activeColor.withValues(alpha: isDark ? 0.18 : 0.10)
+                  : Colors.transparent,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                AnimatedScale(
+                  scale: isSelected ? 1.05 : 0.96,
+                  duration: animDuration,
+                  curve: AppMotion.easeOut,
+                  child: _buildIconWithBadge(
+                    item,
+                    isSelected,
+                    activeColor,
+                    inactiveColor,
+                    isDark,
+                    animDuration,
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 3),
+                AnimatedDefaultTextStyle(
+                  duration: animDuration,
+                  curve: AppMotion.easeOut,
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                    color: isSelected ? activeColor : inactiveColor,
+                    letterSpacing: -0.2,
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      item.label,
+                      maxLines: 1,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -175,6 +199,7 @@ class AppBottomNavBar extends StatelessWidget {
     Color activeColor,
     Color inactiveColor,
     bool isDark,
+    Duration animDuration,
   ) {
     final iconWidget = Icon(
       isSelected ? item.activeIcon : item.inactiveIcon,
@@ -186,6 +211,8 @@ class AppBottomNavBar extends StatelessWidget {
       return iconWidget;
     }
 
+    final badgeText = item.badgeCount > 99 ? '99+' : '${item.badgeCount}';
+
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -193,25 +220,38 @@ class AppBottomNavBar extends StatelessWidget {
         Positioned(
           top: -3,
           right: -7,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 3.5, vertical: 1),
-            constraints: const BoxConstraints(minWidth: 14, minHeight: 14),
-            decoration: BoxDecoration(
-              color: const Color(0xFFEF4444),
-              borderRadius: BorderRadius.circular(7),
-              border: Border.all(
-                color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                width: 1.5,
+          child: AnimatedSwitcher(
+            duration: animDuration,
+            switchInCurve: AppMotion.easeOut,
+            transitionBuilder: (child, animation) => FadeTransition(
+              opacity: animation,
+              child: ScaleTransition(
+                scale: Tween<double>(begin: 0.85, end: 1.0).animate(animation),
+                child: child,
               ),
             ),
-            child: Text(
-              item.badgeCount > 99 ? '99+' : '${item.badgeCount}',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 8.5,
-                fontWeight: FontWeight.w800,
-                color: Colors.white,
-                height: 1,
+            child: Container(
+              key: ValueKey<String>(badgeText),
+              padding: const EdgeInsets.symmetric(horizontal: 3.5, vertical: 1),
+              constraints: const BoxConstraints(minWidth: 14, minHeight: 14),
+              decoration: BoxDecoration(
+                color: AppTheme.dangerRed,
+                borderRadius: BorderRadius.circular(7),
+                border: Border.all(
+                  color: AppTheme.cardBg(isDark),
+                  width: 1.5,
+                ),
+              ),
+              child: Text(
+                badgeText,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 8.5,
+                  fontWeight: FontWeight.w700,
+                  fontFeatures: AppTheme.tabularFigures,
+                  color: Colors.white,
+                  height: 1,
+                ),
               ),
             ),
           ),

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../app/routes.dart';
+import '../../../core/theme/app_motion.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/page_transitions.dart';
 import '../../../shared/widgets/bouncing_button.dart';
 import '../../orders/models/order_model.dart';
@@ -42,15 +45,24 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen>
     super.initState();
     _animController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 700),
+      duration: const Duration(milliseconds: 300),
     );
 
     _scaleAnimation = CurvedAnimation(
       parent: _animController,
-      curve: Curves.elasticOut,
+      curve: AppMotion.easeOut,
     );
 
+    HapticFeedback.mediumImpact();
     _animController.forward();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (AppMotion.reduceMotion(context)) {
+      _animController.value = 1.0;
+    }
   }
 
   bool get _resolvedIsPaid {
@@ -92,43 +104,28 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen>
               children: [
                 const SizedBox(height: 10),
 
-                // Animated checkmark badge with soft green glow
-                ScaleTransition(
-                  scale: _scaleAnimation,
-                  child: Container(
-                    width: 100,
-                    height: 100,
-                    decoration: BoxDecoration(
-                      color: const Color(
-                        0xFF10B981,
-                      ).withValues(alpha: isDark ? 0.2 : 0.12),
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(
-                            0xFF10B981,
-                          ).withValues(alpha: 0.25),
-                          blurRadius: 24,
-                          offset: const Offset(0, 8),
+                // Crisp animated confirmation emblem
+                FadeTransition(
+                  opacity: _scaleAnimation,
+                  child: ScaleTransition(
+                    scale: Tween<double>(begin: 0.88, end: 1.0)
+                        .animate(_scaleAnimation),
+                    child: Container(
+                      width: 84,
+                      height: 84,
+                      decoration: BoxDecoration(
+                        color: AppTheme.successSoft(isDark),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: AppTheme.successGreen.withValues(alpha: 0.28),
+                          width: 1.5,
                         ),
-                      ],
-                    ),
-                    child: Center(
-                      child: Container(
-                        width: 72,
-                        height: 72,
-                        decoration: const BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [Color(0xFF34D399), Color(0xFF059669)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
+                      ),
+                      child: const Center(
+                        child: Icon(
                           Icons.check_rounded,
-                          color: Colors.white,
-                          size: 42,
+                          color: AppTheme.successGreen,
+                          size: 40,
                         ),
                       ),
                     ),
@@ -142,8 +139,8 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen>
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 22,
-                    fontWeight: FontWeight.w900,
-                    color: isDark ? Colors.white : const Color(0xFF0F172A),
+                    fontWeight: FontWeight.w800,
+                    color: AppTheme.textPrimary(isDark),
                     letterSpacing: -0.4,
                   ),
                 ),
@@ -152,44 +149,52 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen>
                   'Thank you for your purchase. We are preparing your items for delivery.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 13.5,
+                    fontSize: 14,
                     height: 1.45,
-                    color: isDark
-                        ? const Color(0xFF94A3B8)
-                        : const Color(0xFF64748B),
+                    color: AppTheme.textMuted(isDark),
                   ),
                 ),
                 const SizedBox(height: 24),
 
                 // Real order receipt summary card
-                Container(
-                  padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF161F30) : Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: isDark
-                          ? const Color(0xFF253248)
-                          : const Color(0xFFE2E8F0),
-                      width: 1.2,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(
-                          alpha: isDark ? 0.25 : 0.04,
-                        ),
-                        blurRadius: 16,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
+                TweenAnimationBuilder<double>(
+                  tween: Tween<double>(begin: 0.0, end: 1.0),
+                  duration: AppMotion.duration(
+                    context,
+                    const Duration(milliseconds: 280),
                   ),
-                  child: Column(
-                    children: [
-                      if (widget.orderId != null &&
-                          widget.orderId!.isNotEmpty) ...[
+                  curve: AppMotion.easeOut,
+                  builder: (context, value, child) => Opacity(
+                    opacity: value,
+                    child: Transform.translate(
+                      offset: Offset(0, (1.0 - value) * 12),
+                      child: child,
+                    ),
+                  ),
+                  child: Container(
+                    padding: const EdgeInsets.all(18),
+                    decoration: AppTheme.cardDecoration(isDark, radius: 18),
+                    child: Column(
+                      children: [
+                        if (widget.orderId != null &&
+                            widget.orderId!.isNotEmpty) ...[
+                          _infoRow(
+                            'Order ID',
+                            widget.orderId!,
+                            isBold: true,
+                            isDark: isDark,
+                          ),
+                          Divider(
+                            height: 20,
+                            color: isDark
+                                ? const Color(0xFF253248)
+                                : const Color(0xFFF1F5F9),
+                          ),
+                        ],
                         _infoRow(
-                          'Order ID',
-                          widget.orderId!,
+                          'Order Status',
+                          widget.order?.displayStatus ?? 'Pending',
+                          valueColor: const Color(0xFF10B981),
                           isBold: true,
                           isDark: isDark,
                         ),
@@ -199,74 +204,61 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen>
                               ? const Color(0xFF253248)
                               : const Color(0xFFF1F5F9),
                         ),
+                        _infoRow(
+                          'Payment Status',
+                          _resolvedIsPaid
+                              ? 'Paid'
+                              : _isCodMethod
+                              ? 'Unpaid (Cash on Delivery)'
+                              : 'Pending Verification',
+                          valueColor: _resolvedIsPaid
+                              ? const Color(0xFF10B981)
+                              : const Color(0xFFD97706),
+                          isBold: true,
+                          isDark: isDark,
+                        ),
+                        Divider(
+                          height: 20,
+                          color: isDark
+                              ? const Color(0xFF253248)
+                              : const Color(0xFFF1F5F9),
+                        ),
+                        _infoRow(
+                          _resolvedIsPaid ? 'Total Paid' : 'Order Total',
+                          '\$${widget.grandTotal.toStringAsFixed(2)}',
+                          valueColor: const Color(0xFF2563EB),
+                          isBold: true,
+                          isDark: isDark,
+                        ),
+                        Divider(
+                          height: 20,
+                          color: isDark
+                              ? const Color(0xFF253248)
+                              : const Color(0xFFF1F5F9),
+                        ),
+                        _infoRow(
+                          'Payment Method',
+                          widget.paymentMethod,
+                          isDark: isDark,
+                        ),
+                        Divider(
+                          height: 20,
+                          color: isDark
+                              ? const Color(0xFF253248)
+                              : const Color(0xFFF1F5F9),
+                        ),
+                        _infoRow(
+                          'Delivering To',
+                          widget.addressCity,
+                          isDark: isDark,
+                        ),
                       ],
-                      _infoRow(
-                        'Order Status',
-                        widget.order?.displayStatus ?? 'Pending',
-                        valueColor: const Color(0xFF10B981),
-                        isBold: true,
-                        isDark: isDark,
-                      ),
-                      Divider(
-                        height: 20,
-                        color: isDark
-                            ? const Color(0xFF253248)
-                            : const Color(0xFFF1F5F9),
-                      ),
-                      _infoRow(
-                        'Payment Status',
-                        _resolvedIsPaid
-                            ? 'Paid'
-                            : _isCodMethod
-                            ? 'Unpaid (Cash on Delivery)'
-                            : 'Pending Verification',
-                        valueColor: _resolvedIsPaid
-                            ? const Color(0xFF10B981)
-                            : const Color(0xFFD97706),
-                        isBold: true,
-                        isDark: isDark,
-                      ),
-                      Divider(
-                        height: 20,
-                        color: isDark
-                            ? const Color(0xFF253248)
-                            : const Color(0xFFF1F5F9),
-                      ),
-                      _infoRow(
-                        _resolvedIsPaid ? 'Total Paid' : 'Order Total',
-                        '\$${widget.grandTotal.toStringAsFixed(2)}',
-                        valueColor: const Color(0xFF2563EB),
-                        isBold: true,
-                        isDark: isDark,
-                      ),
-                      Divider(
-                        height: 20,
-                        color: isDark
-                            ? const Color(0xFF253248)
-                            : const Color(0xFFF1F5F9),
-                      ),
-                      _infoRow(
-                        'Payment Method',
-                        widget.paymentMethod,
-                        isDark: isDark,
-                      ),
-                      Divider(
-                        height: 20,
-                        color: isDark
-                            ? const Color(0xFF253248)
-                            : const Color(0xFFF1F5F9),
-                      ),
-                      _infoRow(
-                        'Delivering To',
-                        widget.addressCity,
-                        isDark: isDark,
-                      ),
-                    ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 24),
 
-                // Live Track Delivery button (when genuine order record is present)
+                // Live Track Delivery button (Primary CTA when order is present)
                 if (widget.order != null) ...[
                   BouncingButton(
                     key: const Key('track_delivery_button'),
@@ -278,32 +270,16 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen>
                       );
                     },
                     child: Container(
-                      height: 50,
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF2563EB), Color(0xFF1565C0)],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(
-                              0xFF2563EB,
-                            ).withValues(alpha: 0.35),
-                            blurRadius: 10,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
-                      ),
+                      height: 52,
+                      decoration: AppTheme.primaryButtonDecoration(isDark),
                       alignment: Alignment.center,
                       child: const Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Icon(
-                            Icons.electric_moped_rounded,
+                            Icons.local_shipping_outlined,
                             color: Colors.white,
-                            size: 20,
+                            size: 19,
                           ),
                           SizedBox(width: 8),
                           Text(
@@ -311,7 +287,7 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen>
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 15,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ],
@@ -331,44 +307,39 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen>
                     },
                     child: Container(
                       height: 50,
-                      decoration: BoxDecoration(
-                        color: isDark ? const Color(0xFF161F30) : Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: const Color(0xFF2563EB),
-                          width: 1.5,
-                        ),
+                      decoration: AppTheme.secondaryButtonDecoration(
+                        isDark,
+                        borderColor: AppTheme.border(isDark),
                       ),
                       alignment: Alignment.center,
-                      child: const Row(
+                      child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Icon(
                             Icons.receipt_long_outlined,
-                            color: Color(0xFF2563EB),
+                            color: AppTheme.textPrimary(isDark),
                             size: 18,
                           ),
-                          SizedBox(width: 8),
+                          const SizedBox(width: 8),
                           Text(
                             'View Order Details',
                             style: TextStyle(
-                              color: Color(0xFF2563EB),
+                              color: AppTheme.textPrimary(isDark),
                               fontSize: 15,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ],
                       ),
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
                 ],
 
-                // Continue Shopping action button
+                // Continue Shopping action button (Primary if no order object, subtle secondary otherwise)
                 BouncingButton(
                   key: const Key('continue_shopping_button'),
                   onTap: () {
-                    // Navigate back to the main navigation shell
                     Navigator.pushNamedAndRemoveUntil(
                       context,
                       AppRoutes.mainNav,
@@ -376,27 +347,18 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen>
                     );
                   },
                   child: Container(
-                    height: 52,
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF2563EB), Color(0xFF1565C0)],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(
-                            0xFF2563EB,
-                          ).withValues(alpha: 0.38),
-                          blurRadius: 14,
-                          offset: const Offset(0, 5),
-                        ),
-                      ],
-                    ),
+                    height: 50,
+                    decoration: widget.order == null
+                        ? AppTheme.primaryButtonDecoration(isDark)
+                        : BoxDecoration(
+                            color: AppTheme.surfaceSubtle(isDark),
+                            borderRadius: BorderRadius.circular(
+                              AppTheme.radiusMd,
+                            ),
+                          ),
                     alignment: Alignment.center,
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Row(
@@ -404,16 +366,20 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen>
                           children: [
                             Icon(
                               Icons.storefront_outlined,
-                              color: Colors.white,
-                              size: 19,
+                              color: widget.order == null
+                                  ? Colors.white
+                                  : AppTheme.textPrimary(isDark),
+                              size: 18,
                             ),
-                            SizedBox(width: 8),
+                            const SizedBox(width: 8),
                             Text(
                               'Continue Shopping',
                               style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w800,
+                                color: widget.order == null
+                                    ? Colors.white
+                                    : AppTheme.textPrimary(isDark),
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ],
@@ -459,10 +425,9 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen>
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: 13.5,
-              fontWeight: isBold ? FontWeight.w800 : FontWeight.w600,
-              color:
-                  valueColor ??
-                  (isDark ? Colors.white : const Color(0xFF0F172A)),
+              fontWeight: isBold ? FontWeight.w700 : FontWeight.w600,
+              fontFeatures: AppTheme.tabularFigures,
+              color: valueColor ?? AppTheme.textPrimary(isDark),
             ),
           ),
         ),

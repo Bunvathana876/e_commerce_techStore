@@ -12,8 +12,12 @@ import {
   Trash2,
   DollarSign,
   AlertCircle,
+  Download,
+  Tag,
+  X,
 } from "lucide-react";
-import { ordersApi, ApiOrder } from "@/lib/api";
+import { ordersApi, reportsApi, ApiOrder } from "@/lib/api";
+import { triggerFileDownload, type ExportFormat } from "@/lib/export-download";
 import { sumPaidRevenue } from "@/lib/analytics-utils";
 
 const statusFilters = ["All", "pending", "processing", "shipped", "delivered", "cancelled"];
@@ -25,6 +29,9 @@ export default function OrdersPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [updatingId, setUpdatingId] = useState<number | null>(null);
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [bulkUpdating, setBulkUpdating] = useState(false);
+  const [exportingFormat, setExportingFormat] = useState<ExportFormat | null>(null);
   const [deleteModalId, setDeleteModalId] = useState<number | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -51,6 +58,56 @@ export default function OrdersPage() {
   useEffect(() => {
     loadOrders();
   }, [loadOrders]);
+
+  const handleExportOrders = async (format: ExportFormat) => {
+    setExportingFormat(format);
+    try {
+      const file = await reportsApi.exportOrders({
+        format,
+        status: statusFilter !== "All" ? statusFilter : undefined,
+        search: search.trim() || undefined,
+      });
+      triggerFileDownload(file);
+      showToast(`Exported ${file.filename}`);
+    } catch (err: unknown) {
+      showToast(err instanceof Error ? err.message : "Failed to export orders");
+    } finally {
+      setExportingFormat(null);
+    }
+  };
+
+  const toggleSelectOrder = (orderId: number) => {
+    setSelectedIds((prev) =>
+      prev.includes(orderId) ? prev.filter((id) => id !== orderId) : [...prev, orderId]
+    );
+  };
+
+  const handleBulkStatus = async (targetStatus: "processing" | "shipped" | "delivered") => {
+    if (selectedIds.length === 0) return;
+    setBulkUpdating(true);
+    try {
+      const res = await ordersApi.bulkUpdateStatus({
+        order_ids: selectedIds,
+        status: targetStatus,
+        reason: "Admin bulk status update",
+      });
+      const updatedCount = res.data?.updated_count ?? 0;
+      const failedCount = res.data?.failed?.length ?? 0;
+      await loadOrders();
+      setSelectedIds([]);
+      if (failedCount > 0) {
+        showToast(
+          `Updated ${updatedCount} order(s) to ${targetStatus}. ${failedCount} skipped by status rules.`
+        );
+      } else {
+        showToast(`Updated ${updatedCount} order(s) to ${targetStatus}.`);
+      }
+    } catch (err: unknown) {
+      showToast(err instanceof Error ? err.message : "Bulk status update failed");
+    } finally {
+      setBulkUpdating(false);
+    }
+  };
 
   const handleStatusChange = async (orderId: number, newStatus: string) => {
     setUpdatingId(orderId);
@@ -145,17 +202,38 @@ export default function OrdersPage() {
         <div>
           <h1 className="text-2xl font-bold text-[#14171F]">Orders Management</h1>
           <p className="text-sm text-[#8C93A3] mt-1">
-            Orders from the latest refresh
+            Monitor, fulfill, bulk-update, and export customer orders
           </p>
         </div>
-        <button
-          onClick={loadOrders}
-          disabled={loading}
-          className="p-2.5 rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 transition self-start sm:self-auto flex items-center gap-2 text-sm font-medium shadow-sm"
-        >
-          <RefreshCw size={16} className={loading ? "animate-spin text-[#5B4FE9]" : ""} />
-          Refresh
-        </button>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <button
+            type="button"
+            onClick={() => void handleExportOrders("csv")}
+            disabled={exportingFormat !== null}
+            className="min-h-10 px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 transition flex items-center gap-2 text-xs font-semibold shadow-sm disabled:opacity-50 cursor-pointer"
+          >
+            <Download size={14} aria-hidden="true" />
+            {exportingFormat === "csv" ? "Exporting..." : "Export CSV"}
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleExportOrders("json")}
+            disabled={exportingFormat !== null}
+            className="min-h-10 px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 transition flex items-center gap-2 text-xs font-semibold shadow-sm disabled:opacity-50 cursor-pointer"
+          >
+            <Download size={14} aria-hidden="true" />
+            {exportingFormat === "json" ? "Exporting..." : "Export JSON"}
+          </button>
+          <button
+            type="button"
+            onClick={loadOrders}
+            disabled={loading}
+            className="min-h-10 px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 transition flex items-center gap-2 text-xs font-semibold shadow-sm cursor-pointer"
+          >
+            <RefreshCw size={15} className={loading ? "animate-spin text-[#5B4FE9]" : ""} />
+            Refresh
+          </button>
+        </div>
       </div>
 
       {/* Stats Cards */}
@@ -239,18 +317,91 @@ export default function OrdersPage() {
         </div>
       </div>
 
+      {/* Bulk Selection Bar */}
+      {selectedIds.length > 0 && (
+        <div
+          role="region"
+          aria-label="Bulk order actions"
+          className="bg-[#14171F] text-white rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-md"
+        >
+          <div className="flex items-center gap-2.5 text-sm font-semibold">
+            <span className="inline-flex items-center justify-center min-w-6 h-6 px-2 rounded-full bg-[#5B4FE9] text-xs font-bold tabular-nums">
+              {selectedIds.length}
+            </span>
+            <span>order{selectedIds.length === 1 ? "" : "s"} selected</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={bulkUpdating}
+              onClick={() => void handleBulkStatus("processing")}
+              className="min-h-9 px-3 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition disabled:opacity-50 cursor-pointer"
+            >
+              Mark Processing
+            </button>
+            <button
+              type="button"
+              disabled={bulkUpdating}
+              onClick={() => void handleBulkStatus("shipped")}
+              className="min-h-9 px-3 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition disabled:opacity-50 cursor-pointer"
+            >
+              Mark Shipped
+            </button>
+            <button
+              type="button"
+              disabled={bulkUpdating}
+              onClick={() => void handleBulkStatus("delivered")}
+              className="min-h-9 px-3 rounded-lg bg-[#5B4FE9] hover:bg-[#4E43DC] text-xs font-semibold transition disabled:opacity-50 cursor-pointer"
+            >
+              Mark Delivered
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelectedIds([])}
+              aria-label="Clear selected orders"
+              className="min-h-9 px-2.5 rounded-lg text-white/75 hover:text-white hover:bg-white/10 transition cursor-pointer"
+            >
+              <X size={15} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Orders Table */}
       <div className="bg-white rounded-[20px] border border-[#ECEDF2] shadow-[0_1px_3px_rgba(16,24,40,0.02)] overflow-hidden">
         {loading ? (
           <div className="py-20 text-center">
             <div className="w-8 h-8 border-3 border-[#5B4FE9] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-            <p className="text-sm text-[#8C93A3]">Loading orders from PostgreSQL...</p>
+            <p className="text-sm text-[#8C93A3]">Loading orders...</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="Orders data table"
+            className="overflow-x-auto"
+          >
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-[#8C93A3] bg-[#F8F9FB] border-b border-[#ECEDF2]">
+                  <th className="pl-5 pr-2 py-4 w-10">
+                    <input
+                      type="checkbox"
+                      aria-label="Select all visible orders"
+                      checked={
+                        filtered.length > 0 &&
+                        filtered.every((o) => selectedIds.includes(o.id))
+                      }
+                      onChange={(e) => {
+                        if (e.target.checked) {
+                          setSelectedIds(filtered.map((o) => o.id));
+                        } else {
+                          setSelectedIds([]);
+                        }
+                      }}
+                      className="w-4 h-4 rounded border-gray-300 text-[#5B4FE9] focus:ring-[#5B4FE9] cursor-pointer"
+                    />
+                  </th>
                   <th className="font-medium px-6 py-4">Order ID</th>
                   <th className="font-medium px-6 py-4">Customer</th>
                   <th className="font-medium px-6 py-4">Items / Products</th>
@@ -262,6 +413,7 @@ export default function OrdersPage() {
               </thead>
               <tbody className="divide-y divide-[#F0F1F5]">
                 {filtered.map((order) => {
+                  const isRowSelected = selectedIds.includes(order.id);
                   const totalNum =
                     typeof order.total === "number"
                       ? order.total
@@ -279,8 +431,19 @@ export default function OrdersPage() {
                   return (
                     <tr
                       key={order.id}
-                      className="hover:bg-gray-50/60 transition-colors group"
+                      className={`transition-colors group ${
+                        isRowSelected ? "bg-[#F7F6FF]" : "hover:bg-gray-50/60"
+                      }`}
                     >
+                      <td className="pl-5 pr-2 py-4">
+                        <input
+                          type="checkbox"
+                          aria-label={`Select order #ORD-${order.id}`}
+                          checked={isRowSelected}
+                          onChange={() => toggleSelectOrder(order.id)}
+                          className="w-4 h-4 rounded border-gray-300 text-[#5B4FE9] focus:ring-[#5B4FE9] cursor-pointer"
+                        />
+                      </td>
                       <td className="px-6 py-4">
                         <Link
                           href={`/admin/orders/${order.id}`}
@@ -318,8 +481,9 @@ export default function OrdersPage() {
                       <td className="px-6 py-4">
                         <p className="font-bold text-[#14171F]">${totalNum.toFixed(2)}</p>
                         {order.coupon_code && (
-                          <span className="inline-block text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200 mt-0.5">
-                            🏷️ {order.coupon_code}
+                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200 mt-0.5">
+                            <Tag size={10} aria-hidden="true" />
+                            {order.coupon_code}
                           </span>
                         )}
                       </td>
@@ -341,6 +505,7 @@ export default function OrdersPage() {
                       </td>
                       <td className="px-6 py-4">
                         <select
+                          aria-label={`Order #ORD-${order.id} status`}
                           value={order.status}
                           disabled={updatingId === order.id}
                           onChange={(e) => handleStatusChange(order.id, e.target.value)}

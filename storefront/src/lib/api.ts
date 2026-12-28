@@ -543,6 +543,43 @@ export const ordersApi = {
     return request<ApiResponse<ApiOrderTracking>>(`/orders/${id}/tracking`);
   },
 
+  exportOrders: async (params?: {
+    format?: "csv" | "json";
+    status?: string;
+  }): Promise<{ content: string; filename: string; contentType: string }> => {
+    const format = params?.format ?? "csv";
+    const query = new URLSearchParams();
+    query.set("format", format);
+    if (params?.status && params.status !== "all") {
+      query.set("status", params.status);
+    }
+    const token = getAccessToken();
+    const res = await fetch(`${API_BASE_URL}/orders/export?${query.toString()}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    if (!res.ok) {
+      let msg = `Order export failed (${res.status}).`;
+      try {
+        const body = await res.json();
+        if (typeof body?.detail === "string") msg = body.detail;
+      } catch {
+        // Ignore non-JSON body
+      }
+      throw new Error(msg);
+    }
+    const content = await res.text();
+    const contentDisposition = res.headers.get("content-disposition") || "";
+    const match = /filename\*?=(?:UTF-8''|")?([^";\r\n]+)"?/i.exec(contentDisposition);
+    const filename =
+      match?.[1]?.trim().replace(/[\\/]/g, "") || `my-orders.${format}`;
+    const contentType =
+      res.headers.get("content-type") ||
+      (format === "json"
+        ? "application/json; charset=utf-8"
+        : "text/csv; charset=utf-8");
+    return { content, filename, contentType };
+  },
+
   updateStatus: async (
     id: number,
     data: { status?: string; payment_status?: string }

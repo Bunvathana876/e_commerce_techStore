@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import '../../../core/theme/app_motion.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/page_transitions.dart';
 import '../../../shared/widgets/bouncing_button.dart';
 import '../../orders/screens/order_history_screen.dart';
@@ -17,13 +20,11 @@ class NotificationsScreen extends StatelessWidget {
     final items = provider.filteredNotifications;
 
     return Scaffold(
-      backgroundColor: isDark
-          ? const Color(0xFF0B0F19)
-          : const Color(0xFFF8FAFC),
+      backgroundColor: AppTheme.scaffoldBg(isDark),
       appBar: AppBar(
-        backgroundColor: isDark ? const Color(0xFF161F30) : Colors.white,
+        backgroundColor: AppTheme.cardBg(isDark),
         elevation: 0,
-        scrolledUnderElevation: 1,
+        scrolledUnderElevation: 0,
         leading: IconButton(
           icon: Icon(
             Icons.arrow_back_ios_new_rounded,
@@ -45,27 +46,43 @@ class NotificationsScreen extends StatelessWidget {
                   color: isDark ? Colors.white : const Color(0xFF0F172A),
                 ),
               ),
-              if (provider.unreadCount > 0) ...[
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 7,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF2563EB),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    '${provider.unreadCount}',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                    ),
+              AnimatedSwitcher(
+                duration: AppMotion.duration(context, AppMotion.micro),
+                switchInCurve: AppMotion.easeOut,
+                switchOutCurve: AppMotion.easeOut,
+                transitionBuilder: (child, anim) => FadeTransition(
+                  opacity: anim,
+                  child: ScaleTransition(
+                    scale: Tween<double>(begin: 0.8, end: 1.0).animate(anim),
+                    child: child,
                   ),
                 ),
-              ],
+                child: provider.unreadCount > 0
+                    ? Padding(
+                        key: ValueKey<int>(provider.unreadCount),
+                        padding: const EdgeInsets.only(left: 8),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppTheme.primaryBlue,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            '${provider.unreadCount}',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                              fontFeatures: AppTheme.tabularFigures,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      )
+                    : const SizedBox.shrink(key: ValueKey('zero-unread')),
+              ),
             ],
           ),
         ),
@@ -230,7 +247,7 @@ class NotificationsScreen extends StatelessWidget {
                             ),
                             itemBuilder: (context, index) {
                               final notif = items[index];
-                              return NotificationItemCard(
+                              final card = NotificationItemCard(
                                 notification: notif,
                                 isDark: isDark,
                                 onTap: () => _handleNotificationTap(
@@ -248,6 +265,24 @@ class NotificationsScreen extends StatelessWidget {
                                     ),
                                   );
                                 },
+                              );
+                              if (AppMotion.reduceMotion(context)) {
+                                return card;
+                              }
+                              return TweenAnimationBuilder<double>(
+                                tween: Tween<double>(begin: 0.0, end: 1.0),
+                                duration: Duration(
+                                  milliseconds: 170 + ((index % 6) * 26),
+                                ),
+                                curve: AppMotion.easeOut,
+                                child: card,
+                                builder: (context, value, child) => Opacity(
+                                  opacity: value,
+                                  child: Transform.translate(
+                                    offset: Offset(0, (1.0 - value) * 8),
+                                    child: child,
+                                  ),
+                                ),
                               );
                             },
                           ),
@@ -274,10 +309,10 @@ class NotificationsScreen extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF161F30) : Colors.white,
+        color: AppTheme.cardBg(isDark),
         border: Border(
           bottom: BorderSide(
-            color: isDark ? const Color(0xFF253248) : const Color(0xFFE2E8F0),
+            color: AppTheme.subtleBorder(isDark),
             width: 1,
           ),
         ),
@@ -293,27 +328,27 @@ class NotificationsScreen extends StatelessWidget {
             return Padding(
               padding: const EdgeInsets.only(right: 8),
               child: InkWell(
-                onTap: () => provider.setFilter(f['id']!),
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  provider.setFilter(f['id']!);
+                },
                 borderRadius: BorderRadius.circular(10),
                 child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 180),
+                  duration: AppMotion.duration(context, AppMotion.micro),
+                  curve: AppMotion.easeOut,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,
                     vertical: 7,
                   ),
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? const Color(0xFF2563EB)
-                        : (isDark
-                              ? const Color(0xFF1E293B)
-                              : const Color(0xFFF1F5F9)),
+                        ? AppTheme.primaryBlue
+                        : AppTheme.surfaceSubtle(isDark),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
                       color: isSelected
-                          ? const Color(0xFF2563EB)
-                          : (isDark
-                                ? const Color(0xFF334155)
-                                : const Color(0xFFE2E8F0)),
+                          ? AppTheme.primaryBlue
+                          : AppTheme.border(isDark),
                       width: 1,
                     ),
                   ),
@@ -321,14 +356,13 @@ class NotificationsScreen extends StatelessWidget {
                     f['label']!,
                     style: TextStyle(
                       fontSize: 12,
+                      fontFeatures: AppTheme.tabularFigures,
                       fontWeight: isSelected
                           ? FontWeight.w700
                           : FontWeight.w600,
                       color: isSelected
                           ? Colors.white
-                          : (isDark
-                                ? const Color(0xFFCBD5E1)
-                                : const Color(0xFF475569)),
+                          : AppTheme.textSecondary(isDark),
                     ),
                   ),
                 ),
@@ -491,7 +525,7 @@ class NotificationsScreen extends StatelessWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'Flash sale offer applied! ⚡ Check out trending products.',
+            'Flash sale offer applied. Check out trending products.',
           ),
           duration: Duration(seconds: 2),
           behavior: SnackBarBehavior.floating,

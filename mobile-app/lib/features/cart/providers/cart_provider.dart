@@ -20,6 +20,7 @@ class CartProvider extends ChangeNotifier {
   String? _couponErrorMessage;
   String? _couponSuccessMessage;
   bool _isApplyingCoupon = false;
+  List<String> _availableCoupons = const [];
 
   bool get isLoading => _isLoading;
   bool get isApplyingCoupon => _isApplyingCoupon;
@@ -28,6 +29,7 @@ class CartProvider extends ChangeNotifier {
   String? get couponErrorMessage => _couponErrorMessage;
   String? get couponSuccessMessage => _couponSuccessMessage;
   bool get hasCoupon => _appliedCouponCode != null && _discountAmount > 0;
+  List<String> get availableCoupons => List.unmodifiable(_availableCoupons);
   int get sessionEpoch => _sessionEpoch;
 
   CartProvider({
@@ -89,6 +91,35 @@ class CartProvider extends ChangeNotifier {
         );
       }
     } catch (_) {}
+  }
+
+  // Fetch currently active public promo codes from the backend
+  Future<void> loadAvailableCoupons() async {
+    if (!useRemoteBackend) {
+      _availableCoupons = _demoVouchers.keys.toList();
+      notifyListeners();
+      return;
+    }
+    try {
+      final response = await _cartApiService.client.get<List<dynamic>>(
+        ApiEndpoints.couponsAvailable,
+        parser: (data) => data is List ? data : <dynamic>[],
+      );
+      final items = response.data ?? const <dynamic>[];
+      final codes = <String>[];
+      for (final raw in items) {
+        if (raw is Map && raw['code'] != null) {
+          final code = raw['code'].toString().trim().toUpperCase();
+          if (code.isNotEmpty && !codes.contains(code)) {
+            codes.add(code);
+          }
+        }
+      }
+      _availableCoupons = codes;
+      notifyListeners();
+    } catch (_) {
+      // Keep existing list on transient offline failure
+    }
   }
 
   // Match persisted store settings (defaults to free at $100+, otherwise $2)

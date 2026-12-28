@@ -9,6 +9,7 @@ import {
   Search,
   Filter,
   RefreshCw,
+  Download,
   ExternalLink,
   Clock,
   ShieldAlert,
@@ -27,6 +28,7 @@ import {
   type ApiSeller,
 } from "@/lib/api";
 import { getAccessToken, isTokenExpired, logout } from "@/lib/auth";
+import { triggerFileDownload } from "@/lib/export-download";
 
 const STATUS_FILTERS = [
   { label: "All Products", value: "all" },
@@ -44,6 +46,7 @@ export default function SellerProductsPage() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
 
   // Filters & Pagination
   const [searchInput, setSearchInput] = useState("");
@@ -54,6 +57,24 @@ export default function SellerProductsPage() {
   const [limit] = useState(10);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
+
+  const handleExportSellerProducts = async () => {
+    setExporting(true);
+    setError(null);
+    try {
+      const file = await sellerProductsApi.exportProducts({
+        format: "csv",
+        category_id: selectedCategory !== "all" ? Number(selectedCategory) : undefined,
+        status: selectedStatus !== "all" ? selectedStatus : undefined,
+        search: searchQuery.trim() || undefined,
+      });
+      triggerFileDownload(file);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to export catalog CSV.");
+    } finally {
+      setExporting(false);
+    }
+  };
 
   // Session verification
   const checkSession = useCallback((): boolean => {
@@ -183,17 +204,25 @@ export default function SellerProductsPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => void handleExportSellerProducts()}
+            disabled={exporting}
+            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition shadow-2xs disabled:opacity-50 cursor-pointer"
+          >
+            <Download size={14} aria-hidden="true" />
+            {exporting ? "Exporting..." : "Export CSV"}
+          </button>
           <button
             type="button"
             onClick={loadProducts}
             disabled={loading}
-            className="p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition shadow-2xs disabled:opacity-50"
+            className="p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition shadow-2xs disabled:opacity-50 cursor-pointer"
             title="Refresh Catalog"
           >
             <RefreshCw size={15} className={loading ? "animate-spin" : ""} />
           </button>
-
         </div>
       </div>
 

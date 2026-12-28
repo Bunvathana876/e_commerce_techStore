@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import '../../../core/theme/app_motion.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../../shared/widgets/bouncing_button.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../providers/review_provider.dart';
@@ -99,6 +102,7 @@ class _WriteReviewBottomSheetState extends State<WriteReviewBottomSheet> {
     if (!mounted) return;
 
     if (success) {
+      HapticFeedback.mediumImpact();
       Navigator.pop(context, true);
     } else {
       setState(() {
@@ -119,7 +123,7 @@ class _WriteReviewBottomSheetState extends State<WriteReviewBottomSheet> {
     return Container(
       padding: EdgeInsets.only(bottom: bottomInset),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF161F30) : Colors.white,
+        color: AppTheme.cardBg(isDark),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: SafeArea(
@@ -218,7 +222,7 @@ class _WriteReviewBottomSheetState extends State<WriteReviewBottomSheet> {
               Center(
                 child: Column(
                   children: [
-                    Text(
+                    AnimatedValueText(
                       _ratingLabels[_selectedRating - 1],
                       style: const TextStyle(
                         fontSize: 15,
@@ -232,19 +236,29 @@ class _WriteReviewBottomSheetState extends State<WriteReviewBottomSheet> {
                       children: List.generate(5, (index) {
                         final star = index + 1;
                         final isSelected = star <= _selectedRating;
+                        final isExact = star == _selectedRating;
                         return GestureDetector(
                           onTap: () {
+                            HapticFeedback.selectionClick();
                             setState(() => _selectedRating = star);
                           },
                           behavior: HitTestBehavior.opaque,
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 5),
-                            child: Icon(
-                              isSelected
-                                  ? Icons.star_rounded
-                                  : Icons.star_outline_rounded,
-                              size: 38,
-                              color: const Color(0xFFF59E0B),
+                            child: AnimatedScale(
+                              scale: isExact ? 1.12 : 1.0,
+                              duration: AppMotion.duration(
+                                context,
+                                AppMotion.micro,
+                              ),
+                              curve: AppMotion.easeOut,
+                              child: Icon(
+                                isSelected
+                                    ? Icons.star_rounded
+                                    : Icons.star_outline_rounded,
+                                size: 38,
+                                color: const Color(0xFFF59E0B),
+                              ),
                             ),
                           ),
                         );
@@ -418,20 +432,9 @@ class _WriteReviewBottomSheetState extends State<WriteReviewBottomSheet> {
                 child: Container(
                   height: 48,
                   width: double.infinity,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF2563EB), Color(0xFF1565C0)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(14),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF2563EB).withValues(alpha: 0.3),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
+                  decoration: AppTheme.primaryButtonDecoration(
+                    isDark,
+                    disabled: reviewProvider.isSubmitting,
                   ),
                   alignment: Alignment.center,
                   child: reviewProvider.isSubmitting

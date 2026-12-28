@@ -203,46 +203,46 @@ export default function CheckoutPage() {
     const paymentMeta = getOrderPaymentPresentation(placedOrder);
     return (
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-14">
-        <div className="bg-white rounded-[2.25rem] border border-slate-200/80 p-8 sm:p-12 shadow-xl text-center space-y-6">
-          <div className="w-20 h-20 rounded-3xl bg-emerald-500 text-white flex items-center justify-center mx-auto shadow-lg shadow-emerald-500/30">
-            <PackageCheck size={40} />
+        <div className="bg-white rounded-2xl border border-slate-200/85 p-8 sm:p-12 shadow-sm text-center space-y-6">
+          <div className="w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center mx-auto">
+            <PackageCheck size={32} />
           </div>
 
           <div>
-            <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold uppercase tracking-wider">
-              Order Confirmed
+            <span className="px-3 py-1 rounded-md bg-emerald-50 text-emerald-700 text-xs font-bold">
+              Order confirmed
             </span>
-            <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-3">
-              Thank You for Your Order!
+            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 mt-3">
+              Thank You for Your Order
             </h1>
-            <p className="text-sm text-slate-500 mt-2 max-w-md mx-auto">
+            <p className="text-sm text-slate-500 mt-2 max-w-md mx-auto tabular-nums">
               Order{" "}
               <strong className="text-slate-900">#{placedOrder.id}</strong> has
               been confirmed by the server and is queued for processing.
             </p>
           </div>
 
-          <div className="text-left p-5 rounded-3xl bg-slate-50 border border-slate-100 space-y-3">
+          <div className="text-left p-5 rounded-xl bg-slate-50 border border-slate-200/70 space-y-3 tabular-nums">
             <div className="flex flex-wrap justify-between gap-2 text-xs">
-              <span className="text-slate-500 font-semibold">Order Status</span>
-              <span className="font-extrabold text-blue-700">
+              <span className="text-slate-500 font-semibold">Order status</span>
+              <span className="font-bold text-blue-700">
                 {paymentMeta.orderStatusLabel}
               </span>
             </div>
             <div className="flex flex-wrap justify-between gap-2 text-xs">
               <span className="text-slate-500 font-semibold">
-                Payment Method
+                Payment method
               </span>
-              <span className="font-extrabold text-slate-900">
+              <span className="font-bold text-slate-900">
                 {placedOrder.payment_method}
               </span>
             </div>
             <div className="flex flex-wrap justify-between gap-2 text-xs">
               <span className="text-slate-500 font-semibold">
-                Payment Status
+                Payment status
               </span>
               <span
-                className={`font-extrabold ${
+                className={`font-bold ${
                   paymentMeta.isPaid ? "text-emerald-700" : "text-amber-700"
                 }`}
               >
@@ -250,8 +250,8 @@ export default function CheckoutPage() {
               </span>
             </div>
             <div className="flex flex-wrap justify-between gap-2 text-xs">
-              <span className="text-slate-500 font-semibold">Delivering To</span>
-              <span className="font-bold text-slate-800 text-right max-w-md">
+              <span className="text-slate-500 font-semibold">Delivering to</span>
+              <span className="font-semibold text-slate-800 text-right max-w-md">
                 {placedOrder.shipping_address}
               </span>
             </div>
@@ -272,7 +272,7 @@ export default function CheckoutPage() {
             </div>
             <div className="pt-3 border-t border-slate-200 flex justify-between text-base font-extrabold text-slate-900">
               <span>{paymentMeta.totalLabel}</span>
-              <span className="text-blue-600">
+              <span className="text-slate-900">
                 ${Number(placedOrder.total).toFixed(2)}
               </span>
             </div>
@@ -281,15 +281,15 @@ export default function CheckoutPage() {
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             <Link
               href="/orders"
-              className="px-7 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold inline-flex items-center gap-2 shadow-lg shadow-blue-600/20 transition"
+              className="px-6 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-sm font-bold inline-flex items-center gap-2 transition-[background-color,transform] duration-150"
             >
-              Track Order Live <ArrowRight size={16} />
+              View Order Status <ArrowRight size={16} />
             </Link>
             <Link
               href="/shop"
-              className="px-6 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold transition"
+              className="px-5 py-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-800 text-sm font-semibold transition-[background-color,transform] duration-150"
             >
-              Continue Shopping
+              Continue shopping
             </Link>
           </div>
         </div>
@@ -364,16 +364,16 @@ export default function CheckoutPage() {
         {/* Left: Shipping & Payment */}
         <div className="lg:col-span-7 space-y-6">
           {/* Step 1: Delivery Address */}
-          <section className="bg-white rounded-[2rem] border border-slate-200/80 p-6 sm:p-8 shadow-xs space-y-5">
+          <section className="bg-white rounded-2xl border border-slate-200/85 p-6 sm:p-8 space-y-5">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+              <h2 className="text-lg font-extrabold tracking-tight text-slate-900 flex items-center gap-2">
                 <MapPin size={19} className="text-blue-600" />
                 1. Delivery Address
               </h2>
               {!isLoggedIn() && (
                 <Link
                   href="/login?redirect=/checkout"
-                  className="text-xs font-extrabold text-blue-600 hover:underline"
+                  className="text-xs font-bold text-blue-600 hover:underline"
                 >
                   Have an account? Sign in
                 </Link>
@@ -464,6 +464,7 @@ export default function CheckoutPage() {
                     id="checkout-email"
                     name="email"
                     type="email"
+                    spellCheck={false}
                     autoComplete="email"
                     required
                     value={email}
@@ -568,8 +569,8 @@ export default function CheckoutPage() {
           </section>
 
           {/* Step 2: Payment Method */}
-          <section className="bg-white rounded-[2rem] border border-slate-200/80 p-6 sm:p-8 shadow-xs space-y-4">
-            <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+          <section className="bg-white rounded-2xl border border-slate-200/85 p-6 sm:p-8 space-y-4">
+            <h2 className="text-lg font-extrabold tracking-tight text-slate-900 flex items-center gap-2">
               <CreditCard size={19} className="text-blue-600" />
               2. Payment Method
             </h2>
@@ -581,9 +582,9 @@ export default function CheckoutPage() {
                 return (
                   <label
                     key={pm.id}
-                    className={`flex items-start gap-3 p-4 rounded-2xl border cursor-pointer transition ${
+                    className={`flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition-colors ${
                       active
-                        ? "border-blue-600 bg-blue-50/50 ring-2 ring-blue-600/15"
+                        ? "border-blue-600 bg-blue-50/40 ring-2 ring-blue-600/15"
                         : "border-slate-200 hover:border-slate-300"
                     }`}
                   >
@@ -592,16 +593,16 @@ export default function CheckoutPage() {
                       name="payment-method"
                       checked={active}
                       onChange={() => setPaymentMethod(pm.id)}
-                      className="mt-1 text-blue-600 focus:ring-blue-600"
+                      className="mt-1 accent-blue-600"
                     />
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <Icon size={16} className="text-blue-600 shrink-0" />
-                        <span className="text-xs font-extrabold text-slate-900">
+                        <span className="text-xs font-bold text-slate-900">
                           {pm.title}
                         </span>
                         {pm.badge && (
-                          <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase tracking-wider">
+                          <span className="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold">
                             {pm.badge}
                           </span>
                         )}
@@ -618,8 +619,8 @@ export default function CheckoutPage() {
         </div>
 
         {/* Right: Order Review & Descriptive CTA */}
-        <aside className="lg:col-span-5 bg-white rounded-[2rem] border border-slate-200/80 p-6 sm:p-8 shadow-xs space-y-5 sticky top-24">
-          <h2 className="text-lg font-extrabold text-slate-900">
+        <aside className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/85 p-6 sm:p-8 space-y-5 sticky top-24">
+          <h2 className="text-lg font-extrabold tracking-tight text-slate-900 tabular-nums">
             Order Review ({totals.totalItems} items)
           </h2>
 
@@ -640,12 +641,12 @@ export default function CheckoutPage() {
                     <p className="text-xs font-bold text-slate-900 truncate">
                       {item.product.name}
                     </p>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-[11px] text-slate-400 tabular-nums">
                       Qty {item.quantity}
                       {item.variant ? ` • ${item.variant}` : ""}
                     </p>
                   </div>
-                  <span className="text-xs font-extrabold text-slate-900">
+                  <span className="text-xs font-bold text-slate-900 tabular-nums">
                     ${(unit * item.quantity).toFixed(2)}
                   </span>
                 </div>
@@ -656,27 +657,32 @@ export default function CheckoutPage() {
           {/* Promo Voucher */}
           <div className="pt-3 border-t border-slate-100">
             {appliedCoupon ? (
-              <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">
-                <span className="font-extrabold flex items-center gap-1.5">
+              <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 tabular-nums">
+                <span className="font-bold flex items-center gap-1.5">
                   <Tag size={14} /> {appliedCoupon.code} (-$
                   {totals.discount.toFixed(2)})
                 </span>
                 <button
                   type="button"
                   onClick={removeCoupon}
-                  className="font-extrabold hover:underline cursor-pointer"
+                  className="font-bold hover:underline cursor-pointer"
                 >
                   Remove
                 </button>
               </div>
             ) : (
               <div className="flex gap-2">
+                <label htmlFor="checkout-promo-input" className="sr-only">
+                  Promo code
+                </label>
                 <input
+                  id="checkout-promo-input"
                   type="text"
+                  spellCheck={false}
                   value={promoInput}
                   onChange={(e) => setPromoInput(e.target.value)}
                   placeholder="Promo code (e.g. WELCOME10)"
-                  className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white"
                 />
                 <button
                   type="button"
@@ -689,7 +695,7 @@ export default function CheckoutPage() {
                       setErrorMessage(err?.message || "Invalid promo code.");
                     }
                   }}
-                  className="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-blue-600 active:scale-[0.98] text-white text-xs font-bold transition-[background-color,transform] duration-150 cursor-pointer"
                 >
                   Apply
                 </button>
@@ -698,7 +704,7 @@ export default function CheckoutPage() {
           </div>
 
           {/* Totals */}
-          <div className="space-y-2 text-xs sm:text-sm text-slate-600 pt-3 border-t border-slate-100">
+          <div className="space-y-2 text-xs sm:text-sm text-slate-600 pt-3 border-t border-slate-100 tabular-nums">
             <div className="flex justify-between">
               <span>Subtotal</span>
               <span className="font-bold text-slate-900">
@@ -706,8 +712,8 @@ export default function CheckoutPage() {
               </span>
             </div>
             {totals.discount > 0 && (
-              <div className="flex justify-between text-emerald-600 font-bold">
-                <span>Promo Savings</span>
+              <div className="flex justify-between text-emerald-700 font-bold">
+                <span>Promo savings</span>
                 <span>-${totals.discount.toFixed(2)}</span>
               </div>
             )}
@@ -715,30 +721,30 @@ export default function CheckoutPage() {
               <span>Shipping</span>
               <span className="font-bold text-slate-900">
                 {totals.shipping === 0
-                  ? "FREE"
+                  ? "Free"
                   : `$${totals.shipping.toFixed(2)}`}
               </span>
             </div>
             <div className="flex justify-between text-lg font-extrabold text-slate-900 pt-3 border-t border-slate-200">
               <span>Order Total</span>
-              <span className="text-blue-600">${totals.total.toFixed(2)}</span>
+              <span className="text-slate-900">${totals.total.toFixed(2)}</span>
             </div>
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-4 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 disabled:opacity-55 text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow-xl shadow-blue-600/25 transition cursor-pointer"
+            className="w-full py-3.5 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] disabled:opacity-55 text-white text-sm font-bold tabular-nums flex items-center justify-center gap-2 transition-[background-color,transform] duration-150 cursor-pointer"
           >
-            <Lock size={16} />
+            <Lock size={15} />
             {submitting
-              ? "Placing Your Order..."
+              ? "Placing Order..."
               : `Place Order • $${totals.total.toFixed(2)}`}
           </button>
 
-          <div className="flex items-center justify-center gap-2 text-[11px] text-slate-400">
-            <ShieldCheck size={14} className="text-emerald-600" />
-            Protected by Blue Panda Buyer Guarantee
+          <div className="flex items-center justify-center gap-2 text-[11px] text-slate-500">
+            <ShieldCheck size={14} className="text-slate-400" />
+            Server-validated order totals & stock check
           </div>
         </aside>
       </form>

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../app/routes.dart';
+import '../../../core/theme/app_motion.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/page_transitions.dart';
 import '../../../shared/widgets/bouncing_button.dart';
 import '../models/order_model.dart';
@@ -17,17 +19,13 @@ class OrderDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final cardBg = isDark ? const Color(0xFF161F30) : Colors.white;
-    final borderColor = isDark
-        ? const Color(0xFF253248)
-        : const Color(0xFFE2E8F0);
-    final titleColor = isDark ? Colors.white : const Color(0xFF0F172A);
-    final subColor = isDark ? Colors.grey.shade400 : const Color(0xFF64748B);
+    final cardBg = AppTheme.cardBg(isDark);
+    final borderColor = AppTheme.subtleBorder(isDark);
+    final titleColor = AppTheme.textPrimary(isDark);
+    final subColor = AppTheme.textMuted(isDark);
 
     return Scaffold(
-      backgroundColor: isDark
-          ? const Color(0xFF0B0F19)
-          : const Color(0xFFF8FAFC),
+      backgroundColor: AppTheme.scaffoldBg(isDark),
       appBar: AppBar(
         title: Text(
           'Order ${order.formattedOrderId}',
@@ -105,22 +103,8 @@ class OrderDetailScreen extends StatelessWidget {
               );
             },
             child: Container(
-              height: 50,
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF2563EB), Color(0xFF1565C0)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF2563EB).withValues(alpha: 0.35),
-                    blurRadius: 14,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
+              height: 52,
+              decoration: AppTheme.primaryButtonDecoration(isDark),
               alignment: Alignment.center,
               child: const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -136,7 +120,7 @@ class OrderDetailScreen extends StatelessWidget {
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 15,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ],
@@ -213,17 +197,11 @@ class OrderDetailScreen extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
+      decoration: AppTheme.cardDecoration(
+        isDark,
+        radius: 16,
         color: cardBg,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: borderColor, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        borderColor: borderColor,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -288,13 +266,30 @@ class OrderDetailScreen extends StatelessWidget {
                   final stepIdx = index ~/ 2;
                   final isDone = stepIdx < activeStep;
                   return Expanded(
-                    child: Container(
-                      height: 3,
-                      color: isDone
-                          ? const Color(0xFF2563EB)
-                          : (isDark
-                                ? const Color(0xFF253248)
-                                : const Color(0xFFE2E8F0)),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(2),
+                      child: TweenAnimationBuilder<double>(
+                        tween: Tween<double>(
+                          begin: 0.0,
+                          end: isDone ? 1.0 : 0.0,
+                        ),
+                        duration: AppMotion.duration(
+                          context,
+                          const Duration(milliseconds: 300),
+                        ),
+                        curve: AppMotion.easeOut,
+                        builder: (context, progress, _) =>
+                            LinearProgressIndicator(
+                              value: progress,
+                              minHeight: 3,
+                              backgroundColor: isDark
+                                  ? const Color(0xFF253248)
+                                  : const Color(0xFFE2E8F0),
+                              valueColor: const AlwaysStoppedAnimation<Color>(
+                                AppTheme.primaryBlue,
+                              ),
+                            ),
+                      ),
                     ),
                   );
                 } else {
@@ -456,17 +451,11 @@ class OrderDetailScreen extends StatelessWidget {
   }) {
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
+      decoration: AppTheme.cardDecoration(
+        isDark,
+        radius: 16,
         color: cardBg,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: borderColor, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        borderColor: borderColor,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -501,6 +490,27 @@ class OrderDetailScreen extends StatelessWidget {
                           ? Image.network(
                               item.imageUrl!,
                               fit: BoxFit.contain,
+                              frameBuilder: (
+                                context,
+                                child,
+                                frame,
+                                wasSynchronouslyLoaded,
+                              ) {
+                                final fadeDuration = AppMotion.duration(
+                                  context,
+                                  AppMotion.imageFade,
+                                );
+                                if (wasSynchronouslyLoaded ||
+                                    fadeDuration == Duration.zero) {
+                                  return child;
+                                }
+                                return AnimatedOpacity(
+                                  opacity: frame == null ? 0.0 : 1.0,
+                                  duration: fadeDuration,
+                                  curve: AppMotion.easeOut,
+                                  child: child,
+                                );
+                              },
                               errorBuilder: (_, _, _) => Icon(
                                 Icons.inventory_2_outlined,
                                 size: 20,
@@ -549,7 +559,8 @@ class OrderDetailScreen extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w800,
-                      color: Color(0xFF2563EB),
+                      fontFeatures: AppTheme.tabularFigures,
+                      color: AppTheme.primaryBlue,
                     ),
                   ),
                 ],
@@ -571,17 +582,11 @@ class OrderDetailScreen extends StatelessWidget {
   }) {
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
+      decoration: AppTheme.cardDecoration(
+        isDark,
+        radius: 16,
         color: cardBg,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: borderColor, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        borderColor: borderColor,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -633,17 +638,11 @@ class OrderDetailScreen extends StatelessWidget {
   }) {
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
+      decoration: AppTheme.cardDecoration(
+        isDark,
+        radius: 16,
         color: cardBg,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: borderColor, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        borderColor: borderColor,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -706,17 +705,11 @@ class OrderDetailScreen extends StatelessWidget {
   }) {
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
+      decoration: AppTheme.cardDecoration(
+        isDark,
+        radius: 16,
         color: cardBg,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: borderColor, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        borderColor: borderColor,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -808,6 +801,7 @@ class OrderDetailScreen extends StatelessWidget {
             style: TextStyle(
               fontSize: fontSize ?? (isBold ? 15 : 13),
               fontWeight: isBold ? FontWeight.w900 : FontWeight.w700,
+              fontFeatures: AppTheme.tabularFigures,
               color: valueColor ?? titleColor,
             ),
           ),

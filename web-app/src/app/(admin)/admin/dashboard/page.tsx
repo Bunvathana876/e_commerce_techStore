@@ -43,10 +43,9 @@ export default function AdminDashboardPage() {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
 
   // Dynamic Greeting based on time of day
-  const [greeting, setGreeting] = useState<{ text: string; subtext: string; icon: string }>({
+  const [greeting, setGreeting] = useState<{ text: string; subtext: string }>({
     text: "Good day",
-    subtext: "Here’s what’s happening in your store today.",
-    icon: "✨",
+    subtext: "Here is what is happening across your store today.",
   });
 
   useEffect(() => {
@@ -54,26 +53,22 @@ export default function AdminDashboardPage() {
     if (hour >= 5 && hour < 12) {
       setGreeting({
         text: "Good morning",
-        subtext: "Start your day with an overview of your store's live performance.",
-        icon: "☀️",
+        subtext: "Review your store's current metrics, recent orders, and stock levels.",
       });
     } else if (hour >= 12 && hour < 17) {
       setGreeting({
         text: "Good afternoon",
-        subtext: "Track your real-time store activity and fulfill incoming customer orders.",
-        icon: "🌤️",
+        subtext: "Track incoming customer orders and catalog inventory across channels.",
       });
     } else if (hour >= 17 && hour < 22) {
       setGreeting({
         text: "Good evening",
-        subtext: "Review today's total revenue, completed orders, and stock updates.",
-        icon: "🌆",
+        subtext: "Review today's revenue, order statuses, and stock updates.",
       });
     } else {
       setGreeting({
         text: "Good night",
-        subtext: "Your store is online—here’s the latest activity at a glance.",
-        icon: "🌙",
+        subtext: "Your store is online—here is the latest operational summary.",
       });
     }
   }, []);
@@ -191,7 +186,7 @@ export default function AdminDashboardPage() {
       case "processing":
         return "bg-blue-50 text-blue-700 border-blue-200";
       case "shipped":
-        return "bg-indigo-50 text-indigo-700 border-indigo-200";
+        return "bg-sky-50 text-sky-700 border-sky-200";
       case "cancelled":
         return "bg-rose-50 text-rose-700 border-rose-200";
       default:
@@ -200,87 +195,84 @@ export default function AdminDashboardPage() {
   };
 
   return (
-    <div className="space-y-8 pb-10">
-      {/* ========== Dynamic Time-of-Day Greeting Banner ========== */}
-      <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-slate-950 via-blue-950 to-indigo-950 p-6 md:p-8 text-white shadow-[0_24px_70px_rgba(15,23,42,0.18)]">
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+    <div className="space-y-6 pb-10">
+      {/* ========== Operational Greeting Header ========== */}
+      <div className="rounded-2xl bg-slate-950 border border-slate-800 p-6 md:p-7 text-white">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-5">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 text-xs font-semibold backdrop-blur-md mb-3 border border-white/20 shadow-sm">
-              <span className="text-sm">{greeting.icon}</span>
-              <span>Live operations</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse ml-0.5" />
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/[0.08] border border-white/12 text-xs font-semibold text-slate-200 mb-2.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+              <span>Store operations</span>
             </div>
 
-            <h1 className="text-2xl md:text-3xl lg:text-4xl font-extrabold tracking-tight flex items-center gap-2.5">
-              <span>{greeting.text}</span>, {user?.name || "Admin"} 👋
+            <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight">
+              {greeting.text}, {user?.name || "Admin"}
             </h1>
 
-            <p className="mt-2 text-blue-100 max-w-xl text-sm leading-relaxed font-normal">
+            <p className="mt-1.5 text-slate-400 max-w-xl text-xs sm:text-sm leading-relaxed">
               {greeting.subtext}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             <button
+              type="button"
               onClick={fetchDashboardData}
               disabled={loading}
-              className="px-4 py-2.5 bg-white/20 hover:bg-white/30 text-white rounded-xl text-sm font-medium transition flex items-center gap-2 backdrop-blur-sm shadow-sm cursor-pointer"
+              className="px-4 py-2.5 bg-white/[0.08] hover:bg-white/[0.14] active:scale-[0.98] border border-white/12 text-white rounded-xl text-xs font-bold transition-[background-color,transform] duration-150 flex items-center gap-2 cursor-pointer"
             >
-              <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
+              <RefreshCw size={15} className={loading ? "animate-spin" : ""} />
               Refresh
             </button>
             <Link
               href="/admin/products/create"
-              className="px-5 py-2.5 bg-white text-[#2563EB] text-sm font-bold rounded-xl hover:bg-blue-50 transition shadow-md flex items-center gap-1.5"
+              className="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white text-xs font-bold rounded-xl transition-[background-color,transform] duration-150 flex items-center gap-1.5"
             >
-              <Plus size={16} /> Add Product
+              <Plus size={15} /> Add Product
             </Link>
           </div>
         </div>
-
-        {/* Ambient background blur elements */}
-        <div className="absolute -right-10 -top-10 w-56 h-56 rounded-full bg-white/10 blur-2xl pointer-events-none" />
-        <div className="absolute right-32 -bottom-20 w-72 h-72 rounded-full bg-white/10 blur-3xl pointer-events-none" />
       </div>
 
       {/* ========== 5-Card Stats Overview Grid ========== */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
         {/* Total Revenue */}
-        <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm hover:shadow-md transition-all">
+        <div className="bg-white rounded-2xl p-5 border border-slate-200/85">
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Revenue</p>
-              <h3 className="text-2xl font-bold text-slate-900 mt-1.5 tracking-tight">
-                ${loading ? "..." : (stats?.total_revenue ?? 0).toFixed(2)}
-              </h3>
+              <p className="text-xs font-semibold text-slate-500">Total revenue</p>
+              <h2 className="text-2xl font-extrabold text-slate-900 mt-1.5 tracking-tight tabular-nums">
+                ${loading ? "—" : (stats?.total_revenue ?? 0).toFixed(2)}
+              </h2>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
-              <DollarSign size={20} />
+            <div className="w-9 h-9 rounded-lg bg-slate-100 border border-slate-200/70 text-slate-700 flex items-center justify-center">
+              <DollarSign size={18} />
             </div>
           </div>
-          <p className="text-xs text-emerald-600 font-medium mt-4 flex items-center gap-1">
-            <span>●</span> Live Sales Total
+          <p className="text-xs text-emerald-700 font-semibold mt-4 flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+            Confirmed sales total
           </p>
         </div>
 
         {/* Total Orders */}
         <Link
           href="/admin/orders"
-          className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm hover:shadow-md hover:border-[#2563EB]/40 transition-all block group"
+          className="bg-white rounded-2xl p-5 border border-slate-200/85 hover:border-slate-300 transition-colors block group"
         >
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Orders</p>
-              <h3 className="text-2xl font-bold text-slate-900 mt-1.5 tracking-tight group-hover:text-[#2563EB] transition">
-                {loading ? "..." : stats?.total_orders ?? 0}
-              </h3>
+              <p className="text-xs font-semibold text-slate-500">Total orders</p>
+              <h2 className="text-2xl font-extrabold text-slate-900 mt-1.5 tracking-tight tabular-nums group-hover:text-blue-600 transition-colors">
+                {loading ? "—" : stats?.total_orders ?? 0}
+              </h2>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-orange-50 text-orange-500 flex items-center justify-center">
-              <ShoppingCart size={20} />
+            <div className="w-9 h-9 rounded-lg bg-slate-100 border border-slate-200/70 text-slate-700 flex items-center justify-center">
+              <ShoppingCart size={18} />
             </div>
           </div>
-          <div className="flex items-center gap-2 mt-4 text-xs">
-            <span className="font-semibold text-amber-600 bg-amber-50 px-2 py-0.5 rounded">
+          <div className="flex items-center gap-2 mt-4 text-xs tabular-nums">
+            <span className="font-bold text-amber-700 bg-amber-50 border border-amber-200/70 px-2 py-0.5 rounded-md">
               {stats?.pending_orders_count ?? 0} pending
             </span>
             <span className="text-slate-400">orders</span>
@@ -290,20 +282,20 @@ export default function AdminDashboardPage() {
         {/* Products in Catalog */}
         <Link
           href="/admin/products"
-          className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm hover:shadow-md hover:border-[#2563EB]/40 transition-all block group"
+          className="bg-white rounded-2xl p-5 border border-slate-200/85 hover:border-slate-300 transition-colors block group"
         >
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Products</p>
-              <h3 className="text-2xl font-bold text-slate-900 mt-1.5 tracking-tight group-hover:text-[#2563EB] transition">
-                {loading ? "..." : stats?.total_products ?? 0}
-              </h3>
+              <p className="text-xs font-semibold text-slate-500">Products</p>
+              <h2 className="text-2xl font-extrabold text-slate-900 mt-1.5 tracking-tight tabular-nums group-hover:text-blue-600 transition-colors">
+                {loading ? "—" : stats?.total_products ?? 0}
+              </h2>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-violet-50 text-violet-500 flex items-center justify-center">
-              <Package size={20} />
+            <div className="w-9 h-9 rounded-lg bg-slate-100 border border-slate-200/70 text-slate-700 flex items-center justify-center">
+              <Package size={18} />
             </div>
           </div>
-          <p className="text-xs text-slate-400 mt-4">
+          <p className="text-xs text-slate-500 mt-4 tabular-nums">
             {stats?.low_stock_count ?? 0} low stock items
           </p>
         </Link>
@@ -311,42 +303,42 @@ export default function AdminDashboardPage() {
         {/* Categories */}
         <Link
           href="/admin/categories"
-          className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm hover:shadow-md hover:border-[#2563EB]/40 transition-all block group"
+          className="bg-white rounded-2xl p-5 border border-slate-200/85 hover:border-slate-300 transition-colors block group"
         >
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Categories</p>
-              <h3 className="text-2xl font-bold text-slate-900 mt-1.5 tracking-tight group-hover:text-[#2563EB] transition">
-                {loading ? "..." : stats?.total_categories ?? 0}
-              </h3>
+              <p className="text-xs font-semibold text-slate-500">Categories</p>
+              <h2 className="text-2xl font-extrabold text-slate-900 mt-1.5 tracking-tight tabular-nums group-hover:text-blue-600 transition-colors">
+                {loading ? "—" : stats?.total_categories ?? 0}
+              </h2>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center">
-              <FolderOpen size={20} />
+            <div className="w-9 h-9 rounded-lg bg-slate-100 border border-slate-200/70 text-slate-700 flex items-center justify-center">
+              <FolderOpen size={18} />
             </div>
           </div>
-          <p className="text-xs text-[#2563EB] font-medium mt-4 flex items-center gap-1">
-            Manage Categories <ArrowUpRight size={12} />
+          <p className="text-xs text-blue-600 font-semibold mt-4 flex items-center gap-1">
+            Manage categories <ArrowUpRight size={12} />
           </p>
         </Link>
 
         {/* Users */}
         <Link
           href="/admin/customers"
-          className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm hover:shadow-md hover:border-[#2563EB]/40 transition-all block group"
+          className="bg-white rounded-2xl p-5 border border-slate-200/85 hover:border-slate-300 transition-colors block group"
         >
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Users</p>
-              <h3 className="text-2xl font-bold text-slate-900 mt-1.5 tracking-tight group-hover:text-[#2563EB] transition">
-                {loading ? "..." : stats?.total_users ?? 0}
-              </h3>
+              <p className="text-xs font-semibold text-slate-500">Accounts</p>
+              <h2 className="text-2xl font-extrabold text-slate-900 mt-1.5 tracking-tight tabular-nums group-hover:text-blue-600 transition-colors">
+                {loading ? "—" : stats?.total_users ?? 0}
+              </h2>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-500 flex items-center justify-center">
-              <Users size={20} />
+            <div className="w-9 h-9 rounded-lg bg-slate-100 border border-slate-200/70 text-slate-700 flex items-center justify-center">
+              <Users size={18} />
             </div>
           </div>
-          <p className="text-xs text-slate-400 mt-4">
-            Customers & Admins
+          <p className="text-xs text-slate-500 mt-4">
+            Customers, sellers & admins
           </p>
         </Link>
       </div>
@@ -356,36 +348,45 @@ export default function AdminDashboardPage() {
         {/* Left Column (2 Cols): Recent Orders & Products Catalog */}
         <div className="xl:col-span-2 space-y-6">
           {/* Recent Orders Card */}
-          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4.5 border-b border-slate-100">
+          <div className="bg-white rounded-2xl border border-slate-200/85 overflow-hidden">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
               <div>
-                <h2 className="font-bold text-slate-900">Recent Customer Orders</h2>
-                <p className="text-xs text-slate-500 mt-0.5">Live orders submitted via Mobile App or Web</p>
+                <h2 id="recent-orders-heading" className="font-bold text-slate-900 text-sm">
+                  Recent Customer Orders
+                </h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Latest server-confirmed orders from web and mobile
+                </p>
               </div>
               <Link
                 href="/admin/orders"
-                className="text-xs font-semibold text-[#2563EB] hover:text-blue-700 flex items-center gap-1"
+                className="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1"
               >
-                View all orders <ArrowRight size={14} />
+                View all <ArrowRight size={14} />
               </Link>
             </div>
 
             {loading ? (
               <div className="py-16 text-center text-slate-400 text-sm">
-                <div className="w-6 h-6 border-2 border-[#2563EB] border-t-transparent rounded-full animate-spin mx-auto mb-2" />
+                <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
                 Loading orders...
               </div>
             ) : recentOrders.length > 0 ? (
-              <div className="overflow-x-auto">
+              <div
+                tabIndex={0}
+                role="region"
+                aria-labelledby="recent-orders-heading"
+                className="overflow-x-auto"
+              >
                 <table className="w-full text-sm">
-                  <thead>
-                    <tr className="text-left text-slate-400 text-xs bg-slate-50/70 border-b border-slate-100">
-                      <th className="font-medium px-6 py-3">Order ID</th>
-                      <th className="font-medium px-6 py-3">Customer</th>
-                      <th className="font-medium px-6 py-3">Items</th>
-                      <th className="font-medium px-6 py-3">Total</th>
-                      <th className="font-medium px-6 py-3">Status</th>
-                      <th className="font-medium px-6 py-3 text-right">Action</th>
+                  <thead className="sticky top-0 z-10 bg-slate-50">
+                    <tr className="text-left text-slate-500 text-xs border-b border-slate-200/70">
+                      <th scope="col" className="font-semibold px-6 py-3">Order ID</th>
+                      <th scope="col" className="font-semibold px-6 py-3">Customer</th>
+                      <th scope="col" className="font-semibold px-6 py-3">Items</th>
+                      <th scope="col" className="font-semibold px-6 py-3">Total</th>
+                      <th scope="col" className="font-semibold px-6 py-3">Status</th>
+                      <th scope="col" className="font-semibold px-6 py-3 text-right">Action</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -396,42 +397,43 @@ export default function AdminDashboardPage() {
                           : parseFloat(order.total || "0");
 
                       return (
-                        <tr key={order.id} className="hover:bg-slate-50/60 transition">
-                          <td className="px-6 py-4">
+                        <tr key={order.id} className="hover:bg-slate-50/70 transition-colors">
+                          <td className="px-6 py-3.5 tabular-nums whitespace-nowrap">
                             <Link
                               href={`/admin/orders/${order.id}`}
-                              className="font-bold text-[#2563EB] hover:underline"
+                              className="font-bold text-blue-600 hover:underline"
                             >
                               #ORD-{order.id}
                             </Link>
                           </td>
-                          <td className="px-6 py-4">
-                            <p className="font-medium text-slate-900 truncate max-w-36">
+                          <td className="px-6 py-3.5">
+                            <p className="font-semibold text-slate-900 truncate max-w-36">
                               {order.user?.name || `Customer #${order.user_id}`}
                             </p>
                             <p className="text-[11px] text-slate-400 truncate max-w-36">
                               {order.user?.email || order.shipping_address}
                             </p>
                           </td>
-                          <td className="px-6 py-4 text-xs text-slate-600">
-                            {order.items?.length || 1} item(s)
+                          <td className="px-6 py-3.5 text-xs text-slate-600 tabular-nums whitespace-nowrap">
+                            {order.items?.length || 1} {order.items?.length === 1 ? "item" : "items"}
                           </td>
-                          <td className="px-6 py-4 font-bold text-slate-900">
+                          <td className="px-6 py-3.5 font-bold text-slate-900 tabular-nums whitespace-nowrap">
                             ${totalNum.toFixed(2)}
                           </td>
-                          <td className="px-6 py-4">
+                          <td className="px-6 py-3.5 whitespace-nowrap">
                             <span
-                              className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border capitalize inline-block ${getStatusBadge(
+                              className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-md border capitalize inline-block ${getStatusBadge(
                                 order.status
                               )}`}
                             >
                               {order.status}
                             </span>
                           </td>
-                          <td className="px-6 py-4 text-right">
+                          <td className="px-6 py-3.5 text-right whitespace-nowrap">
                             <Link
                               href={`/admin/orders/${order.id}`}
-                              className="p-1.5 rounded-lg text-slate-400 hover:text-[#2563EB] hover:bg-blue-50 transition inline-flex"
+                              aria-label={`View order ${order.id}`}
+                              className="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition-colors inline-flex"
                               title="View Order"
                             >
                               <Eye size={16} />
@@ -445,27 +447,31 @@ export default function AdminDashboardPage() {
               </div>
             ) : (
               <div className="py-12 text-center">
-                <div className="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center mx-auto mb-3">
-                  <ShoppingBag size={24} className="text-slate-300" />
+                <div className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center mx-auto mb-3">
+                  <ShoppingBag size={22} className="text-slate-400" />
                 </div>
                 <p className="text-sm font-semibold text-slate-700">No orders placed yet</p>
                 <p className="text-xs text-slate-400 mt-1 max-w-xs mx-auto">
-                  When orders are placed on mobile or web, they will immediately stream here live.
+                  When orders are placed on mobile or web, they will appear here.
                 </p>
               </div>
             )}
           </div>
 
           {/* Products in Catalog Preview */}
-          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4.5 border-b border-slate-100">
+          <div className="bg-white rounded-2xl border border-slate-200/85 overflow-hidden">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
               <div>
-                <h2 className="font-bold text-slate-900">Products Catalog Preview</h2>
-                <p className="text-xs text-slate-500 mt-0.5">Live items in PostgreSQL inventory</p>
+                <h2 id="catalog-preview-heading" className="font-bold text-slate-900 text-sm">
+                  Products Catalog Preview
+                </h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Active items in PostgreSQL inventory
+                </p>
               </div>
               <Link
                 href="/admin/products"
-                className="text-xs font-semibold text-[#2563EB] hover:text-blue-700 flex items-center gap-1"
+                className="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1"
               >
                 View all <ArrowRight size={14} />
               </Link>
@@ -473,29 +479,34 @@ export default function AdminDashboardPage() {
 
             {loading ? (
               <div className="py-16 text-center text-slate-400 text-sm">
-                <div className="w-6 h-6 border-2 border-[#2563EB] border-t-transparent rounded-full animate-spin mx-auto mb-2" />
+                <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
                 Loading catalog...
               </div>
             ) : topProducts.length > 0 ? (
-              <div className="overflow-x-auto">
+              <div
+                tabIndex={0}
+                role="region"
+                aria-labelledby="catalog-preview-heading"
+                className="overflow-x-auto"
+              >
                 <table className="w-full text-sm">
-                  <thead>
-                    <tr className="text-left text-slate-400 text-xs bg-slate-50/70 border-b border-slate-100">
-                      <th className="font-medium px-6 py-3">Product</th>
-                      <th className="font-medium px-6 py-3">Category</th>
-                      <th className="font-medium px-6 py-3">Price</th>
-                      <th className="font-medium px-6 py-3">Stock</th>
-                      <th className="font-medium px-6 py-3 text-right">Action</th>
+                  <thead className="sticky top-0 z-10 bg-slate-50">
+                    <tr className="text-left text-slate-500 text-xs border-b border-slate-200/70">
+                      <th scope="col" className="font-semibold px-6 py-3">Product</th>
+                      <th scope="col" className="font-semibold px-6 py-3">Category</th>
+                      <th scope="col" className="font-semibold px-6 py-3">Price</th>
+                      <th scope="col" className="font-semibold px-6 py-3">Stock</th>
+                      <th scope="col" className="font-semibold px-6 py-3 text-right">Action</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {topProducts.map((p) => {
                       const price = typeof p.price === "number" ? p.price : parseFloat(p.price || "0");
                       return (
-                        <tr key={p.id} className="hover:bg-slate-50/60 transition">
+                        <tr key={p.id} className="hover:bg-slate-50/70 transition-colors">
                           <td className="px-6 py-3.5">
                             <div className="flex items-center gap-3">
-                              <div className="w-9 h-9 rounded-lg bg-slate-100 overflow-hidden shrink-0 flex items-center justify-center border border-slate-100">
+                              <div className="w-9 h-9 rounded-lg bg-slate-100 overflow-hidden shrink-0 flex items-center justify-center border border-slate-200/70">
                                 {p.image_url ? (
                                   <Image
                                     src={resolveProductImage(p)}
@@ -510,34 +521,34 @@ export default function AdminDashboardPage() {
                                 )}
                               </div>
                               <div className="min-w-0">
-                                <p className="font-medium text-slate-900 truncate max-w-44">{p.name}</p>
-                                <p className="text-[10px] text-slate-400">ID #{p.id}</p>
+                                <p className="font-semibold text-slate-900 truncate max-w-44">{p.name}</p>
+                                <p className="text-[11px] text-slate-400 tabular-nums">ID #{p.id}</p>
                               </div>
                             </div>
                           </td>
-                          <td className="px-6 py-3.5 text-xs text-slate-600">
+                          <td className="px-6 py-3.5 text-xs text-slate-600 whitespace-nowrap">
                             {p.category?.name || "General"}
                           </td>
-                          <td className="px-6 py-3.5 font-bold text-slate-900">
+                          <td className="px-6 py-3.5 font-bold text-slate-900 tabular-nums whitespace-nowrap">
                             ${price.toFixed(2)}
                           </td>
-                          <td className="px-6 py-3.5">
+                          <td className="px-6 py-3.5 tabular-nums whitespace-nowrap">
                             <span
                               className={`text-xs font-semibold ${
                                 p.stock === 0
-                                  ? "text-red-600"
+                                  ? "text-rose-600"
                                   : p.stock < 10
-                                  ? "text-amber-600"
+                                  ? "text-amber-700"
                                   : "text-slate-700"
                               }`}
                             >
                               {p.stock} units
                             </span>
                           </td>
-                          <td className="px-6 py-3.5 text-right">
+                          <td className="px-6 py-3.5 text-right whitespace-nowrap">
                             <Link
                               href={`/admin/products/${p.id}`}
-                              className="text-xs font-semibold text-[#2563EB] hover:underline"
+                              className="text-xs font-semibold text-blue-600 hover:underline"
                             >
                               Edit
                             </Link>
@@ -553,7 +564,7 @@ export default function AdminDashboardPage() {
                 <p className="text-sm font-semibold text-slate-700">No products in database</p>
                 <Link
                   href="/admin/products/create"
-                  className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-[#2563EB] px-3.5 py-1.5 rounded-lg"
+                  className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 px-3.5 py-2 rounded-lg transition-colors"
                 >
                   <Plus size={14} /> Create First Product
                 </Link>
@@ -565,38 +576,41 @@ export default function AdminDashboardPage() {
         {/* Right Column (1 Col): Calendar Widget & Hub */}
         <div className="space-y-6">
           {/* ========== Clean Mini Calendar Widget ========== */}
-          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 space-y-4">
+          <div className="bg-white rounded-2xl border border-slate-200/85 p-5 space-y-4">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200/70 text-slate-700 flex items-center justify-center">
                   <CalendarIcon size={16} />
                 </div>
                 <div>
-                  <h3 className="font-bold text-slate-900 text-sm">
+                  <h3 className="font-bold text-slate-900 text-sm tabular-nums">
                     {monthNames[currentMonth]} {currentYear}
                   </h3>
-                  <p className="text-[11px] text-slate-400">Store Schedule & Events</p>
+                  <p className="text-[11px] text-slate-400">Store schedule</p>
                 </div>
               </div>
 
               <div className="flex items-center gap-1">
                 <button
+                  type="button"
                   onClick={prevMonth}
-                  className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition cursor-pointer"
-                  title="Previous Month"
+                  aria-label="Previous month"
+                  className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition-colors cursor-pointer"
                 >
                   <ChevronLeft size={16} />
                 </button>
                 <button
+                  type="button"
                   onClick={jumpToToday}
-                  className="px-2 py-1 text-[11px] font-semibold text-[#2563EB] hover:bg-blue-50 rounded-md transition cursor-pointer"
+                  className="px-2 py-1 text-[11px] font-semibold text-blue-600 hover:bg-blue-50 rounded-md transition-colors cursor-pointer"
                 >
                   Today
                 </button>
                 <button
+                  type="button"
                   onClick={nextMonth}
-                  className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition cursor-pointer"
-                  title="Next Month"
+                  aria-label="Next month"
+                  className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition-colors cursor-pointer"
                 >
                   <ChevronRight size={16} />
                 </button>
@@ -613,29 +627,29 @@ export default function AdminDashboardPage() {
             </div>
 
             {/* Dates Grid */}
-            <div className="grid grid-cols-7 gap-1 text-center">
+            <div className="grid grid-cols-7 gap-1 text-center tabular-nums">
               {calendarDays.map((item, idx) => {
                 const isSelectedDay = isSelected(item.date);
                 const isTodayDay = isToday(item.date);
 
                 return (
                   <button
+                    type="button"
                     key={idx}
                     onClick={() => setSelectedDate(item.date)}
-                    className={`h-8 w-8 mx-auto rounded-xl text-xs font-semibold flex items-center justify-center transition-all cursor-pointer relative ${
+                    className={`h-8 w-8 mx-auto rounded-lg text-xs font-semibold flex items-center justify-center transition-colors cursor-pointer relative ${
                       isSelectedDay
-                        ? "bg-[#2563EB] text-white shadow-sm shadow-blue-200"
+                        ? "bg-slate-900 text-white"
                         : isTodayDay
-                        ? "bg-blue-50 text-[#2563EB] font-bold border border-blue-200"
+                        ? "bg-blue-50 text-blue-700 font-bold border border-blue-200"
                         : item.isCurrentMonth
-                        ? "text-slate-700 hover:bg-slate-50"
-                        : "text-slate-300 hover:bg-slate-50/50"
+                        ? "text-slate-700 hover:bg-slate-100"
+                        : "text-slate-300 hover:bg-slate-50"
                     }`}
                   >
                     {item.day}
-                    {/* Tiny dot on today's date */}
                     {isTodayDay && !isSelectedDay && (
-                      <span className="absolute bottom-1 w-1 h-1 rounded-full bg-[#2563EB]" />
+                      <span className="absolute bottom-1 w-1 h-1 rounded-full bg-blue-600" />
                     )}
                   </button>
                 );
@@ -644,7 +658,7 @@ export default function AdminDashboardPage() {
 
             {/* Calendar Footer Info */}
             <div className="pt-3 border-t border-slate-100 text-xs text-slate-500 flex items-center justify-between">
-              <span className="font-medium text-slate-700">
+              <span className="font-semibold text-slate-700 tabular-nums">
                 {selectedDate.toLocaleDateString("en-US", {
                   weekday: "short",
                   month: "short",
@@ -652,88 +666,87 @@ export default function AdminDashboardPage() {
                   year: "numeric",
                 })}
               </span>
-              <span className="text-[11px] text-emerald-600 font-semibold bg-emerald-50 px-2 py-0.5 rounded-full">
-                Active
+              <span className="text-[11px] text-emerald-700 font-semibold bg-emerald-50 border border-emerald-200/70 px-2 py-0.5 rounded-md">
+                Online
               </span>
             </div>
           </div>
 
           {/* Quick Actions Panel */}
-          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 space-y-3">
-            <h2 className="font-bold text-slate-900 text-sm">Quick Management Hub</h2>
+          <div className="bg-white rounded-2xl border border-slate-200/85 p-5 space-y-3">
+            <h2 className="font-bold text-slate-900 text-sm">Quick Actions</h2>
             <div className="grid grid-cols-2 gap-2.5 pt-1">
-              <Link
-                href="/admin/products/create"
-                className="flex flex-col items-center gap-2 p-3.5 rounded-xl bg-slate-50/80 hover:bg-blue-50 border border-slate-100 hover:border-[#2563EB]/40 transition text-center group"
-              >
-                <div className="w-8 h-8 rounded-lg bg-blue-100 text-[#2563EB] flex items-center justify-center group-hover:scale-110 transition">
-                  <Package size={16} />
-                </div>
-                <span className="text-xs font-semibold text-slate-700">New Product</span>
-              </Link>
-
-              <Link
-                href="/admin/categories/create"
-                className="flex flex-col items-center gap-2 p-3.5 rounded-xl bg-slate-50/80 hover:bg-violet-50 border border-slate-100 hover:border-violet-200 transition text-center group"
-              >
-                <div className="w-8 h-8 rounded-lg bg-violet-100 text-violet-600 flex items-center justify-center group-hover:scale-110 transition">
-                  <FolderOpen size={16} />
-                </div>
-                <span className="text-xs font-semibold text-slate-700">New Category</span>
-              </Link>
-
-              <Link
-                href="/admin/orders"
-                className="flex flex-col items-center gap-2 p-3.5 rounded-xl bg-slate-50/80 hover:bg-orange-50 border border-slate-100 hover:border-orange-200 transition text-center group"
-              >
-                <div className="w-8 h-8 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center group-hover:scale-110 transition">
-                  <ShoppingCart size={16} />
-                </div>
-                <span className="text-xs font-semibold text-slate-700">Manage Orders</span>
-              </Link>
-
-              <Link
-                href="/admin/customers"
-                className="flex flex-col items-center gap-2 p-3.5 rounded-xl bg-slate-50/80 hover:bg-emerald-50 border border-slate-100 hover:border-emerald-200 transition text-center group"
-              >
-                <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center group-hover:scale-110 transition">
-                  <Users size={16} />
-                </div>
-                <span className="text-xs font-semibold text-slate-700">Customers</span>
-              </Link>
+              {[
+                {
+                  href: "/admin/products/create",
+                  label: "New Product",
+                  icon: Package,
+                },
+                {
+                  href: "/admin/categories/create",
+                  label: "New Category",
+                  icon: FolderOpen,
+                },
+                {
+                  href: "/admin/orders",
+                  label: "Manage Orders",
+                  icon: ShoppingCart,
+                },
+                {
+                  href: "/admin/customers",
+                  label: "Customers",
+                  icon: Users,
+                },
+              ].map((action) => {
+                const Icon = action.icon;
+                return (
+                  <Link
+                    key={action.href}
+                    href={action.href}
+                    className="flex flex-col items-center gap-2 p-3.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/70 hover:border-slate-300 transition-colors text-center group"
+                  >
+                    <div className="w-8 h-8 rounded-lg bg-white border border-slate-200/80 text-slate-700 group-hover:text-blue-600 flex items-center justify-center transition-colors">
+                      <Icon size={16} />
+                    </div>
+                    <span className="text-xs font-semibold text-slate-700">
+                      {action.label}
+                    </span>
+                  </Link>
+                );
+              })}
             </div>
           </div>
 
           {/* Database & Infrastructure Live Info */}
-          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 space-y-3">
+          <div className="bg-white rounded-2xl border border-slate-200/85 p-5 space-y-3">
             <div className="flex items-center gap-2 text-slate-900 font-bold text-sm">
-              <Database size={16} className="text-[#2563EB]" />
-              <span>PostgreSQL & System Services</span>
+              <Database size={16} className="text-blue-600" />
+              <span>System Services</span>
             </div>
 
             <div className="space-y-2 text-xs">
-              <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+              <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/60">
                 <span className="text-slate-500">Database Engine</span>
-                <span className="font-semibold text-emerald-600">PostgreSQL 16 (:5433)</span>
+                <span className="font-semibold text-slate-800 tabular-nums">PostgreSQL 16 (:5433)</span>
               </div>
-              <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+              <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/60">
                 <span className="text-slate-500">Backend API</span>
                 <a
                   href="http://localhost:8000/docs"
                   target="_blank"
                   rel="noreferrer"
-                  className="font-mono font-semibold text-[#2563EB] hover:underline flex items-center gap-1"
+                  className="font-semibold text-blue-600 hover:underline flex items-center gap-1"
                 >
-                  Swagger Docs ↗
+                  OpenAPI Docs ↗
                 </a>
               </div>
-              <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+              <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/60">
                 <span className="text-slate-500">pgAdmin 4 GUI</span>
                 <a
                   href="http://localhost:5050"
                   target="_blank"
                   rel="noreferrer"
-                  className="font-semibold text-[#2563EB] hover:underline flex items-center gap-1"
+                  className="font-semibold text-blue-600 hover:underline flex items-center gap-1 tabular-nums"
                 >
                   :5050 Web GUI ↗
                 </a>

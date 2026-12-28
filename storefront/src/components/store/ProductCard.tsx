@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Eye, Heart, Plus, Star } from "lucide-react";
+import { Eye, GitCompareArrows, Heart, Plus, Star } from "lucide-react";
 import type { ApiProduct } from "@/lib/api";
 import { canOptimizeHeroImage } from "@/lib/hero-images";
 import {
@@ -49,9 +49,13 @@ export default function ProductCard({
 }: ProductCardProps) {
   const addToCart = useShopStore((state) => state.addToCart);
   const toggleWishlist = useShopStore((state) => state.toggleWishlist);
+  const toggleCompare = useShopStore((state) => state.toggleCompare);
   const openQuickView = useShopStore((state) => state.openQuickView);
   const isWishlisted = useShopStore((state) =>
     state.wishlist.some((item) => item.id === product.id)
+  );
+  const isCompared = useShopStore((state) =>
+    state.compareList.some((item) => item.id === product.id)
   );
 
   const effectivePrice = getEffectivePrice(product);
@@ -79,6 +83,27 @@ export default function ProductCard({
       }`}
     >
       <Heart size={17} aria-hidden="true" className={isWishlisted ? "fill-current" : ""} />
+    </button>
+  );
+
+  const compareButton = (
+    <button
+      type="button"
+      onClick={() => toggleCompare(product)}
+      aria-label={
+        isCompared
+          ? `Remove ${product.name} from compare`
+          : `Compare ${product.name}`
+      }
+      aria-pressed={isCompared}
+      title={isCompared ? "In compare tray" : "Compare product"}
+      className={`bp-press flex h-11 w-11 items-center justify-center rounded-xl border transition-all cursor-pointer ${
+        isCompared
+          ? "border-blue-300 bg-blue-600 text-white shadow-xs"
+          : "border-slate-200 bg-white/95 text-slate-600 hover:border-blue-400 hover:text-blue-600 shadow-xs"
+      }`}
+    >
+      <GitCompareArrows size={16} aria-hidden="true" />
     </button>
   );
 
@@ -169,6 +194,7 @@ export default function ProductCard({
             </div>
 
             <div className="flex items-center gap-2">
+              {compareButton}
               <button
                 type="button"
                 onClick={() => openQuickView(product)}
@@ -227,11 +253,20 @@ export default function ProductCard({
 
         <div className="absolute right-2 top-2 z-10 flex flex-col gap-2">
           {wishlistButton}
+          <div
+            className={
+              isCompared
+                ? "flex"
+                : "hidden md:flex md:translate-y-1 md:opacity-0 md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100 md:group-hover:translate-y-0 md:group-hover:opacity-100 transition-all"
+            }
+          >
+            {compareButton}
+          </div>
           <button
             type="button"
             onClick={() => openQuickView(product)}
             aria-label={`Quick view ${product.name}`}
-            className="bp-press hidden h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white/95 text-slate-700 shadow-xs hover:border-blue-400 hover:text-blue-600 hover:shadow-sm md:flex md:translate-y-1 md:opacity-0 md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100 md:group-hover:translate-y-0 md:group-hover:opacity-100 transition-all"
+            className="bp-press hidden h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white/95 text-slate-700 shadow-xs hover:border-blue-400 hover:text-blue-600 hover:shadow-sm md:flex md:translate-y-1 md:opacity-0 md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100 md:group-hover:translate-y-0 md:group-hover:opacity-100 transition-all cursor-pointer"
           >
             <Eye size={17} aria-hidden="true" />
           </button>
