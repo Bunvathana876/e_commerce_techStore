@@ -129,27 +129,27 @@ function AccountHubContent() {
   if (!user) {
     return (
       <div className="max-w-xl mx-auto px-4 py-20 text-center">
-        <div className="bg-white rounded-[2rem] border border-slate-200/80 p-12 shadow-xs">
-          <div className="w-16 h-16 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-4">
-            <User size={30} />
+        <div className="bg-white rounded-2xl border border-slate-200/85 p-12">
+          <div className="w-14 h-14 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center mx-auto mb-4">
+            <User size={26} />
           </div>
-          <h1 className="text-2xl font-extrabold text-slate-900">
+          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
             Sign in to Your Blue Panda Account
           </h1>
           <p className="text-sm text-slate-500 mt-2">
-            Manage saved addresses, sync your wishlist with the mobile app, and
-            track real-time parcel updates.
+            Manage saved addresses, keep your wishlist synced with the mobile
+            app, and review order updates.
           </p>
           <div className="mt-6 flex justify-center gap-3">
             <Link
               href="/login?redirect=/account"
-              className="px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold transition"
+              className="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-sm font-bold transition-[background-color,transform] duration-150"
             >
               Sign In
             </Link>
             <Link
               href="/register?redirect=/account"
-              className="px-6 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold transition"
+              className="px-6 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-800 text-sm font-semibold transition-[background-color,transform] duration-150"
             >
               Create Account
             </Link>
@@ -254,17 +254,17 @@ function AccountHubContent() {
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Sidebar */}
-        <aside className="lg:col-span-4 bg-white rounded-[2rem] border border-slate-200/80 p-6 shadow-xs space-y-6">
+        <aside className="lg:col-span-4 bg-white rounded-2xl border border-slate-200/85 p-6 space-y-6">
           <div className="flex items-center gap-3.5">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white text-xl font-extrabold flex items-center justify-center">
+            <div className="w-12 h-12 rounded-xl bg-slate-900 text-white text-lg font-bold flex items-center justify-center shrink-0">
               {user.name.charAt(0).toUpperCase()}
             </div>
             <div className="min-w-0">
-              <h1 className="text-lg font-extrabold text-slate-900 truncate">
+              <h1 className="text-base font-extrabold text-slate-900 truncate">
                 {user.name}
               </h1>
               <p className="text-xs text-slate-500 truncate">{user.email}</p>
-              <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[10px] font-extrabold uppercase">
+              <span className="inline-block mt-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold capitalize">
                 {user.role}
               </span>
             </div>
@@ -295,10 +295,10 @@ function AccountHubContent() {
                   key={item.id}
                   type="button"
                   onClick={() => setActiveTab(item.id)}
-                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-extrabold transition cursor-pointer ${
+                  className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                     activeTab === item.id
-                      ? "bg-blue-600 text-white shadow-md shadow-blue-600/20"
-                      : "text-slate-600 hover:bg-slate-50"
+                      ? "bg-slate-900 text-white"
+                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                   }`}
                 >
                   <Icon size={16} />
@@ -311,10 +311,10 @@ function AccountHubContent() {
           {(user.role === "admin" || user.role === "seller") && (
             <Link
               href="/admin/dashboard"
-              className="w-full py-3 px-4 rounded-2xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-extrabold flex items-center justify-center gap-2 transition"
+              className="w-full py-2.5 px-4 rounded-xl bg-slate-100 text-slate-800 hover:bg-slate-200 text-xs font-bold flex items-center justify-center gap-2 transition-colors"
             >
               <LayoutDashboard size={15} />
-              Open Merchant Admin Portal
+              Open Merchant Portal
             </Link>
           )}
 
@@ -324,14 +324,14 @@ function AccountHubContent() {
               logout();
               router.push("/");
             }}
-            className="w-full py-2.5 px-4 rounded-2xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-extrabold flex items-center justify-center gap-2 transition cursor-pointer"
+            className="w-full py-2.5 px-4 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
             <LogOut size={15} /> Sign Out
           </button>
         </aside>
 
         {/* Main Content */}
-        <div className="lg:col-span-8 bg-white rounded-[2rem] border border-slate-200/80 p-6 sm:p-8 shadow-xs">
+        <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200/85 p-6 sm:p-8">
           {activeTab === "profile" && (
             <form onSubmit={handleSaveProfile} className="space-y-5 max-w-lg">
               <h2 className="text-xl font-extrabold text-slate-900">

@@ -152,34 +152,40 @@ function ShopCatalogContent() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Page Header */}
-      <div className="rounded-3xl bg-slate-950 text-white p-7 sm:p-10 mb-8 relative overflow-hidden">
-        <div className="pointer-events-none absolute -right-12 -top-12 w-72 h-72 rounded-full bg-blue-600/25 blur-3xl" />
-        <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <div className="rounded-2xl bg-slate-950 border border-slate-800 text-white p-6 sm:p-9 mb-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
-            <span className="text-xs font-extrabold uppercase tracking-wider text-blue-400">
-              Official Catalog
+            <span className="text-xs font-semibold text-blue-400">
+              Store catalog
             </span>
-            <h1 className="text-3xl sm:text-4xl font-extrabold mt-1">
+            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight mt-1">
               Explore All Products
             </h1>
             <p className="text-sm text-slate-300 mt-1.5 max-w-xl">
-              Filter by category, verified store, rating, and budget to find
-              your next favorite piece.
+              Filter by category, partner store, rating, and budget to find what
+              fits.
             </p>
           </div>
 
           {/* Search Input */}
-          <div className="relative w-full md:w-80">
+          <search className="relative w-full md:w-80">
+            <label htmlFor="shop-search-input" className="sr-only">
+              Search products and brands
+            </label>
             <Search
               size={17}
               className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
             />
             <input
+              id="shop-search-input"
+              name="q"
               type="search"
+              spellCheck={false}
+              enterKeyHint="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search products, brands..."
-              className="w-full pl-10 pr-9 py-3 rounded-2xl bg-white/10 border border-white/15 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-white/[0.08] border border-white/15 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
             {search && (
               <button
@@ -191,7 +197,7 @@ function ShopCatalogContent() {
                 <X size={15} />
               </button>
             )}
-          </div>
+          </search>
         </div>
       </div>
 
@@ -199,12 +205,13 @@ function ShopCatalogContent() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Sidebar Filters */}
         <aside
-          className={`lg:col-span-3 bg-white rounded-3xl border border-slate-200/80 p-5 space-y-6 shadow-xs ${
+          aria-label="Catalog filters"
+          className={`lg:col-span-3 bg-white rounded-2xl border border-slate-200/85 p-5 space-y-6 ${
             mobileFiltersOpen ? "block" : "hidden lg:block"
           }`}
         >
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+            <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
               <SlidersHorizontal size={16} className="text-blue-600" />
               Filters
             </h2>
@@ -212,7 +219,7 @@ function ShopCatalogContent() {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="text-xs font-bold text-blue-600 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                className="text-xs font-semibold text-blue-600 hover:underline inline-flex items-center gap-1 cursor-pointer"
               >
                 <RotateCcw size={12} /> Reset
               </button>
@@ -221,8 +228,8 @@ function ShopCatalogContent() {
 
           {/* Categories */}
           <div>
-            <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2.5">
-              Categories
+            <h3 className="text-xs font-semibold text-slate-500 mb-2.5">
+              Category
             </h3>
             <div className="space-y-1">
               {["All", ...categories.map((c) => c.name)].map((catName) => {
@@ -233,13 +240,13 @@ function ShopCatalogContent() {
                     key={catName}
                     type="button"
                     onClick={() => setSelectedCategory(catName)}
-                    className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold transition flex items-center justify-between cursor-pointer ${
+                    className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold transition-colors flex items-center justify-between cursor-pointer ${
                       active
-                        ? "bg-blue-600 text-white"
-                        : "text-slate-600 hover:bg-slate-50"
+                        ? "bg-slate-900 text-white"
+                        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                     }`}
                   >
-                    <span>{catName === "All" ? "All Categories" : catName}</span>
+                    <span>{catName === "All" ? "All categories" : catName}</span>
                   </button>
                 );
               })}
@@ -249,14 +256,18 @@ function ShopCatalogContent() {
           {/* Price Ceiling */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-400">
-                Max Price
-              </h3>
-              <span className="text-xs font-extrabold text-blue-600">
+              <label
+                htmlFor="shop-max-price"
+                className="text-xs font-semibold text-slate-500"
+              >
+                Max price
+              </label>
+              <span className="text-xs font-bold text-blue-600 tabular-nums">
                 Up to ${maxPrice}
               </span>
             </div>
             <input
+              id="shop-max-price"
               type="range"
               min={25}
               max={highestCatalogPrice}
@@ -265,23 +276,27 @@ function ShopCatalogContent() {
               onChange={(e) => setMaxPrice(Number(e.target.value))}
               className="w-full accent-blue-600 cursor-pointer"
             />
-            <div className="flex justify-between text-[11px] text-slate-400 mt-1">
+            <div className="flex justify-between text-[11px] text-slate-400 mt-1 tabular-nums">
               <span>$25</span>
               <span>${highestCatalogPrice}</span>
             </div>
           </div>
 
-          {/* Official Store Filter */}
+          {/* Partner Store Filter */}
           <div>
-            <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">
-              Official Store
-            </h3>
+            <label
+              htmlFor="shop-seller-select"
+              className="block text-xs font-semibold text-slate-500 mb-2"
+            >
+              Partner store
+            </label>
             <select
+              id="shop-seller-select"
               value={selectedSeller}
               onChange={(e) => setSelectedSeller(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-600"
             >
-              <option value="All">All Verified Stores</option>
+              <option value="All">All partner stores</option>
               {sellers.map((s) => (
                 <option key={s.id} value={String(s.id)}>
                   {s.name}
@@ -292,8 +307,8 @@ function ShopCatalogContent() {
 
           {/* Minimum Rating */}
           <div>
-            <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">
-              Customer Rating
+            <h3 className="text-xs font-semibold text-slate-500 mb-2">
+              Customer rating
             </h3>
             <div className="flex flex-wrap gap-1.5">
               {[0, 4.5, 4.8].map((r) => (
@@ -301,9 +316,9 @@ function ShopCatalogContent() {
                   key={r}
                   type="button"
                   onClick={() => setMinRating(r)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold border inline-flex items-center gap-1 transition cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border inline-flex items-center gap-1 tabular-nums transition-colors cursor-pointer ${
                     minRating === r
-                      ? "bg-amber-50 border-amber-300 text-amber-800"
+                      ? "bg-slate-900 border-slate-900 text-white"
                       : "border-slate-200 text-slate-600 hover:bg-slate-50"
                   }`}
                 >
@@ -324,24 +339,24 @@ function ShopCatalogContent() {
           </div>
 
           {/* Quick Checkboxes */}
-          <div className="space-y-2.5 pt-2 border-t border-slate-100">
-            <label className="flex items-center gap-2.5 text-xs font-bold text-slate-700 cursor-pointer">
+          <div className="space-y-2.5 pt-3 border-t border-slate-100">
+            <label className="flex items-center gap-2.5 text-xs font-semibold text-slate-700 cursor-pointer">
               <input
                 type="checkbox"
                 checked={onlyDiscounted}
                 onChange={(e) => setOnlyDiscounted(e.target.checked)}
-                className="rounded border-slate-300 text-blue-600 focus:ring-blue-600"
+                className="rounded border-slate-300 accent-blue-600"
               />
-              On Sale / Discounted Only
+              On sale only
             </label>
-            <label className="flex items-center gap-2.5 text-xs font-bold text-slate-700 cursor-pointer">
+            <label className="flex items-center gap-2.5 text-xs font-semibold text-slate-700 cursor-pointer">
               <input
                 type="checkbox"
                 checked={onlyInStock}
                 onChange={(e) => setOnlyInStock(e.target.checked)}
-                className="rounded border-slate-300 text-blue-600 focus:ring-blue-600"
+                className="rounded border-slate-300 accent-blue-600"
               />
-              In Stock Ready to Ship
+              In stock ready to ship
             </label>
           </div>
         </aside>
@@ -349,19 +364,22 @@ function ShopCatalogContent() {
         {/* Product Grid Area */}
         <div className="lg:col-span-9 space-y-5">
           {/* Toolbar */}
-          <div className="bg-white rounded-2xl border border-slate-200/80 px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+          <div className="bg-white rounded-2xl border border-slate-200/85 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen((v) => !v)}
-                className="lg:hidden px-3 py-2 rounded-xl bg-slate-100 text-xs font-bold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer"
+                aria-expanded={mobileFiltersOpen}
+                className="lg:hidden px-3 py-2 rounded-lg bg-slate-100 text-xs font-bold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <SlidersHorizontal size={14} />
                 Filters
               </button>
-              <p className="text-xs sm:text-sm font-bold text-slate-700">
+              <p className="text-xs sm:text-sm font-semibold text-slate-700 tabular-nums">
                 Showing{" "}
-                <span className="text-blue-600">{filteredProducts.length}</span>{" "}
+                <span className="font-bold text-slate-900">
+                  {filteredProducts.length}
+                </span>{" "}
                 {filteredProducts.length === 1 ? "product" : "products"}
               </p>
             </div>
@@ -371,7 +389,7 @@ function ShopCatalogContent() {
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
                 aria-label="Sort products"
-                className="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                className="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-600"
               >
                 <option value="popular">Sort: Featured</option>
                 <option value="price_asc">Price: Low to High</option>
@@ -385,9 +403,9 @@ function ShopCatalogContent() {
                   type="button"
                   onClick={() => setViewMode("grid")}
                   aria-label="Grid view"
-                  className={`p-1.5 rounded-lg transition cursor-pointer ${
+                  className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                     viewMode === "grid"
-                      ? "bg-white text-blue-600 shadow-xs"
+                      ? "bg-white text-blue-600 shadow-2xs"
                       : "text-slate-400 hover:text-slate-700"
                   }`}
                 >
@@ -397,9 +415,9 @@ function ShopCatalogContent() {
                   type="button"
                   onClick={() => setViewMode("list")}
                   aria-label="List view"
-                  className={`p-1.5 rounded-lg transition cursor-pointer ${
+                  className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                     viewMode === "list"
-                      ? "bg-white text-blue-600 shadow-xs"
+                      ? "bg-white text-blue-600 shadow-2xs"
                       : "text-slate-400 hover:text-slate-700"
                   }`}
                 >
@@ -411,8 +429,8 @@ function ShopCatalogContent() {
 
           {/* Results */}
           {filteredProducts.length === 0 ? (
-            <div className="bg-white rounded-3xl border border-slate-200/80 p-12 text-center">
-              <p className="text-lg font-extrabold text-slate-900">
+            <div className="bg-white rounded-2xl border border-slate-200/85 p-12 text-center">
+              <p className="text-lg font-bold text-slate-900">
                 No matching products found
               </p>
               <p className="text-sm text-slate-500 mt-1">
@@ -421,9 +439,9 @@ function ShopCatalogContent() {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="mt-5 px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold transition cursor-pointer"
+                className="mt-5 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-xs font-bold transition-[background-color,transform] duration-150 cursor-pointer"
               >
-                Clear All Filters
+                Clear all filters
               </button>
             </div>
           ) : viewMode === "list" ? (
