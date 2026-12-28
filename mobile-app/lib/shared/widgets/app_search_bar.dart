@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_theme.dart';
 
 /// Clean, modern search bar widget with customizable border radius,
@@ -118,6 +120,7 @@ class _AppSearchBarState extends State<AppSearchBar> {
   }
 
   void _handleClear() {
+    HapticFeedback.selectionClick();
     _effectiveController.clear();
     widget.onChanged?.call('');
     widget.onClear?.call();
@@ -129,8 +132,6 @@ class _AppSearchBarState extends State<AppSearchBar> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final disableAnimations =
-        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final bg = widget.backgroundColor ??
         (isDark ? AppTheme.darkSurfaceSubtle : AppTheme.lightCardBg);
     final baseBorder = widget.borderColor ?? AppTheme.border(isDark);
@@ -142,10 +143,8 @@ class _AppSearchBarState extends State<AppSearchBar> {
         : AppTheme.textSecondary(isDark);
 
     return AnimatedContainer(
-      duration: disableAnimations
-          ? Duration.zero
-          : const Duration(milliseconds: 150),
-      curve: Curves.easeOutCubic,
+      duration: AppMotion.duration(context, AppMotion.micro),
+      curve: AppMotion.easeOut,
       margin: widget.margin,
       constraints: BoxConstraints(minHeight: widget.height),
       decoration: BoxDecoration(
@@ -204,24 +203,41 @@ class _AppSearchBarState extends State<AppSearchBar> {
             minHeight: 48,
           ),
           suffixIcon: widget.trailing ??
-              (widget.showClearButton && _hasText
-                  ? Semantics(
-                      button: true,
-                      label: 'Clear search',
-                      child: GestureDetector(
-                        key: const Key('search_clear_button'),
-                        onTap: _handleClear,
-                        child: Padding(
-                          padding: const EdgeInsets.only(right: 14),
-                          child: Icon(
-                            Icons.close_rounded,
-                            size: 18,
-                            color: iconColor,
+              AnimatedSwitcher(
+                duration: AppMotion.duration(context, AppMotion.micro),
+                switchInCurve: AppMotion.easeOut,
+                switchOutCurve: AppMotion.easeOut,
+                transitionBuilder: (child, animation) => FadeTransition(
+                  opacity: animation,
+                  child: ScaleTransition(
+                    scale: Tween<double>(begin: 0.85, end: 1.0).animate(
+                      animation,
+                    ),
+                    child: child,
+                  ),
+                ),
+                child: widget.showClearButton && _hasText
+                    ? Semantics(
+                        key: const ValueKey<String>('clear_visible'),
+                        button: true,
+                        label: 'Clear search',
+                        child: GestureDetector(
+                          key: const Key('search_clear_button'),
+                          onTap: _handleClear,
+                          child: Padding(
+                            padding: const EdgeInsets.only(right: 14),
+                            child: Icon(
+                              Icons.close_rounded,
+                              size: 18,
+                              color: iconColor,
+                            ),
                           ),
                         ),
+                      )
+                    : const SizedBox.shrink(
+                        key: ValueKey<String>('clear_hidden'),
                       ),
-                    )
-                  : null),
+              ),
           suffixIconConstraints: const BoxConstraints(
             minWidth: 44,
             minHeight: 44,

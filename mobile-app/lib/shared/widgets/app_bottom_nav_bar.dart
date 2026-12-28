@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_theme.dart';
 
 /// Navigation item model for [AppBottomNavBar].
@@ -131,11 +133,16 @@ class AppBottomNavBar extends StatelessWidget {
           : item.label,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () => onTap(index),
+        onTap: () {
+          if (!isSelected) {
+            HapticFeedback.selectionClick();
+          }
+          onTap(index);
+        },
         child: Center(
           child: AnimatedContainer(
             duration: animDuration,
-            curve: Curves.easeOutCubic,
+            curve: AppMotion.easeOut,
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6.0),
             decoration: BoxDecoration(
               color: isSelected
@@ -147,17 +154,23 @@ class AppBottomNavBar extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _buildIconWithBadge(
-                  item,
-                  isSelected,
-                  activeColor,
-                  inactiveColor,
-                  isDark,
+                AnimatedScale(
+                  scale: isSelected ? 1.05 : 0.96,
+                  duration: animDuration,
+                  curve: AppMotion.easeOut,
+                  child: _buildIconWithBadge(
+                    item,
+                    isSelected,
+                    activeColor,
+                    inactiveColor,
+                    isDark,
+                    animDuration,
+                  ),
                 ),
                 const SizedBox(height: 3),
                 AnimatedDefaultTextStyle(
                   duration: animDuration,
-                  curve: Curves.easeOutCubic,
+                  curve: AppMotion.easeOut,
                   style: TextStyle(
                     fontSize: 10.5,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
@@ -186,6 +199,7 @@ class AppBottomNavBar extends StatelessWidget {
     Color activeColor,
     Color inactiveColor,
     bool isDark,
+    Duration animDuration,
   ) {
     final iconWidget = Icon(
       isSelected ? item.activeIcon : item.inactiveIcon,
@@ -197,6 +211,8 @@ class AppBottomNavBar extends StatelessWidget {
       return iconWidget;
     }
 
+    final badgeText = item.badgeCount > 99 ? '99+' : '${item.badgeCount}';
+
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -204,26 +220,38 @@ class AppBottomNavBar extends StatelessWidget {
         Positioned(
           top: -3,
           right: -7,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 3.5, vertical: 1),
-            constraints: const BoxConstraints(minWidth: 14, minHeight: 14),
-            decoration: BoxDecoration(
-              color: AppTheme.dangerRed,
-              borderRadius: BorderRadius.circular(7),
-              border: Border.all(
-                color: AppTheme.cardBg(isDark),
-                width: 1.5,
+          child: AnimatedSwitcher(
+            duration: animDuration,
+            switchInCurve: AppMotion.easeOut,
+            transitionBuilder: (child, animation) => FadeTransition(
+              opacity: animation,
+              child: ScaleTransition(
+                scale: Tween<double>(begin: 0.85, end: 1.0).animate(animation),
+                child: child,
               ),
             ),
-            child: Text(
-              item.badgeCount > 99 ? '99+' : '${item.badgeCount}',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 8.5,
-                fontWeight: FontWeight.w700,
-                fontFeatures: AppTheme.tabularFigures,
-                color: Colors.white,
-                height: 1,
+            child: Container(
+              key: ValueKey<String>(badgeText),
+              padding: const EdgeInsets.symmetric(horizontal: 3.5, vertical: 1),
+              constraints: const BoxConstraints(minWidth: 14, minHeight: 14),
+              decoration: BoxDecoration(
+                color: AppTheme.dangerRed,
+                borderRadius: BorderRadius.circular(7),
+                border: Border.all(
+                  color: AppTheme.cardBg(isDark),
+                  width: 1.5,
+                ),
+              ),
+              child: Text(
+                badgeText,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 8.5,
+                  fontWeight: FontWeight.w700,
+                  fontFeatures: AppTheme.tabularFigures,
+                  color: Colors.white,
+                  height: 1,
+                ),
               ),
             ),
           ),
