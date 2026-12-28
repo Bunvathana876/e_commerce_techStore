@@ -102,7 +102,7 @@ export default function QuickViewDialog() {
       ref={dialogRef}
       {...({ closedby: "any" } as any)}
       aria-labelledby={titleId}
-      className="m-auto w-[calc(100%-2rem)] max-w-3xl rounded-3xl bg-white p-0 text-slate-900 shadow-2xl border border-slate-200/80 overflow-hidden"
+      className="m-auto w-[calc(100%-2rem)] max-w-3xl rounded-2xl bg-white p-0 text-slate-900 shadow-2xl border border-slate-200/80 overflow-hidden"
     >
       {product && (
         <div className="grid grid-cols-1 md:grid-cols-2">
@@ -127,14 +127,14 @@ export default function QuickViewDialog() {
           <div className="p-6 sm:p-7 flex flex-col justify-between max-h-[82vh] overflow-y-auto">
             <div>
               <div className="flex items-start justify-between gap-3">
-                <span className="text-xs font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full">
-                  {product.category?.name || "Featured Drop"}
+                <span className="text-xs font-semibold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-md">
+                  {product.category?.name || "Featured"}
                 </span>
                 <button
                   type="button"
                   onClick={() => dialogRef.current?.close()}
                   aria-label="Close quick view"
-                  className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer"
+                  className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <X size={16} />
                 </button>
@@ -164,8 +164,8 @@ export default function QuickViewDialog() {
                 </span>
               </div>
 
-              <div className="flex items-baseline gap-3 mt-4">
-                <span className="text-3xl font-extrabold text-slate-900">
+              <div className="flex items-baseline gap-3 mt-4 tabular-nums">
+                <span className="text-3xl font-bold text-slate-950">
                   ${getEffectivePrice(product).toFixed(2)}
                 </span>
                 {getOriginalPrice(product) && (
@@ -177,13 +177,13 @@ export default function QuickViewDialog() {
 
               <p className="text-sm text-slate-600 leading-relaxed mt-3">
                 {product.description ||
-                  "Crafted with premium materials and backed by Blue Panda's 100% authenticity & satisfaction guarantee."}
+                  "Selected from listed merchant inventory with standard delivery and 30-day return eligibility."}
               </p>
 
               {/* Variant Selector */}
               <div className="mt-5">
-                <p className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                  Select Option:{" "}
+                <p className="text-xs font-semibold text-slate-700 mb-2">
+                  Option:{" "}
                   <span className="text-blue-600">{selectedVariant}</span>
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -215,7 +215,7 @@ export default function QuickViewDialog() {
                   >
                     <Minus size={14} />
                   </button>
-                  <span className="w-9 text-center text-sm font-bold">
+                  <span className="w-9 text-center text-sm font-bold tabular-nums">
                     {quantity}
                   </span>
                   <button
@@ -239,10 +239,10 @@ export default function QuickViewDialog() {
                     addToCart(product, quantity, selectedVariant, true);
                     dialogRef.current?.close();
                   }}
-                  className="flex-1 py-3 px-5 rounded-2xl bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-400 text-white text-sm font-bold inline-flex items-center justify-center gap-2 shadow-lg shadow-blue-600/25 transition cursor-pointer"
+                  className="flex-1 py-3 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] disabled:bg-slate-200 disabled:text-slate-400 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-[background-color,transform] duration-150 cursor-pointer"
                 >
                   <ShoppingBag size={16} />
-                  Add to Bag
+                  Add to bag
                 </button>
 
                 <button

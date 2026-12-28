@@ -4,7 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Flame, Search, Sparkles, X } from "lucide-react";
+import { ArrowRight, Search, TrendingUp, X } from "lucide-react";
 import type { ApiProduct } from "@/lib/api";
 import {
   fetchStoreProducts,
@@ -129,7 +129,7 @@ export default function SearchCommandDialog() {
       ref={dialogRef}
       {...({ closedby: "any" } as any)}
       aria-labelledby={titleId}
-      className="mx-auto mt-12 sm:mt-20 w-[calc(100%-1.5rem)] max-w-2xl rounded-3xl bg-white p-0 text-slate-900 shadow-2xl border border-slate-200 overflow-hidden"
+      className="mx-auto mt-12 sm:mt-20 w-[calc(100%-1.5rem)] max-w-2xl rounded-2xl bg-white p-0 text-slate-900 shadow-2xl border border-slate-200 overflow-hidden"
     >
       <div className="p-4 sm:p-5 border-b border-slate-100">
         <h2 id={titleId} className="sr-only">
@@ -166,8 +166,8 @@ export default function SearchCommandDialog() {
 
         {/* Trending Chips */}
         <div className="flex items-center gap-2 mt-3 overflow-x-auto no-scrollbar">
-          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-400 shrink-0">
-            <Flame size={12} className="text-orange-500" />
+          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400 shrink-0">
+            <TrendingUp size={12} className="text-slate-400" />
             Popular:
           </span>
           {TRENDING_TERMS.map((term) => (
@@ -186,9 +186,8 @@ export default function SearchCommandDialog() {
       {/* Results */}
       <div className="p-4 sm:p-5 max-h-[60vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-3">
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-            <Sparkles size={13} className="text-blue-600" />
-            {query.trim() ? `Results for "${query}"` : "Recommended For You"}
+          <p className="text-xs font-semibold text-slate-500">
+            {query.trim() ? `Results for "${query}"` : "Recommended"}
           </p>
           <Link
             href={
@@ -237,7 +236,7 @@ export default function SearchCommandDialog() {
                   <p className="text-xs text-slate-400 truncate">
                     {item.category?.name || "Store"}
                   </p>
-                  <p className="text-sm font-extrabold text-blue-600 mt-0.5">
+                  <p className="text-sm font-bold text-blue-600 tabular-nums mt-0.5">
                     ${getEffectivePrice(item).toFixed(2)}
                   </p>
                 </div>

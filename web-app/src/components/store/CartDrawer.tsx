@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -9,7 +9,6 @@ import {
   Minus,
   Plus,
   ShoppingBag,
-  Sparkles,
   Tag,
   Trash2,
   Truck,
@@ -40,6 +39,15 @@ export default function CartDrawer() {
 
   const totals = getCartTotals(items, appliedCoupon);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeCart();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, closeCart]);
+
   const handleApplyPromo = async (codeToApply?: string) => {
     const code = (codeToApply ?? promoInput).trim();
     if (!code) return;
@@ -62,13 +70,15 @@ export default function CartDrawer() {
       {/* Backdrop */}
       <div
         onClick={closeCart}
-        className="fixed inset-0 bg-slate-950/55 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-slate-950/48 backdrop-blur-[2px] transition-opacity"
       />
 
       {/* Drawer Panel */}
       <aside
+        role="dialog"
+        aria-modal="true"
         aria-label="Shopping Bag"
-        className="relative z-10 w-full max-w-md bg-white h-full shadow-2xl flex flex-col justify-between overflow-hidden"
+        className="relative z-10 w-full max-w-md bg-white h-full shadow-2xl border-l border-slate-200/80 flex flex-col justify-between overflow-hidden animate-drawer-in"
       >
         {/* Header */}
         <div className="p-5 border-b border-slate-100">
@@ -120,9 +130,9 @@ export default function CartDrawer() {
                   ${FREE_SHIPPING_THRESHOLD} goal
                 </span>
               </div>
-              <div className="h-2 rounded-full bg-slate-200 overflow-hidden">
+              <div className="h-1.5 rounded-full bg-slate-200 overflow-hidden">
                 <div
-                  className={`h-full rounded-full transition-all duration-500 ${
+                  className={`h-full rounded-full transition-[width,background-color] duration-300 ease-[var(--ease-out)] ${
                     totals.amountToFreeShipping === 0
                       ? "bg-emerald-500"
                       : "bg-blue-600"
@@ -151,9 +161,9 @@ export default function CartDrawer() {
               <Link
                 href="/shop"
                 onClick={closeCart}
-                className="mt-6 px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold inline-flex items-center gap-2 shadow-lg shadow-blue-600/20 transition"
+                className="mt-6 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-sm font-semibold inline-flex items-center gap-2 transition-[background-color,transform] duration-150"
               >
-                Explore Products <ArrowRight size={16} />
+                Explore products <ArrowRight size={16} />
               </Link>
             </div>
           ) : (
@@ -218,7 +228,7 @@ export default function CartDrawer() {
                         >
                           <Minus size={12} />
                         </button>
-                        <span className="w-7 text-center text-xs font-bold">
+                        <span className="w-7 text-center text-xs font-bold tabular-nums">
                           {item.quantity}
                         </span>
                         <button
@@ -233,7 +243,7 @@ export default function CartDrawer() {
                         </button>
                       </div>
 
-                      <span className="text-sm font-extrabold text-slate-900">
+                      <span className="text-sm font-bold text-slate-950 tabular-nums">
                         ${(unitPrice * item.quantity).toFixed(2)}
                       </span>
                     </div>
@@ -284,13 +294,13 @@ export default function CartDrawer() {
                     </button>
                   </div>
                   <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                    <Sparkles size={12} className="text-blue-600 shrink-0" />
+                    <Tag size={12} className="text-slate-400 shrink-0" />
                     {QUICK_VOUCHERS.map((code) => (
                       <button
                         key={code}
                         type="button"
                         onClick={() => handleApplyPromo(code)}
-                        className="px-2 py-0.5 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-bold transition shrink-0 cursor-pointer"
+                        className="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-600 text-[11px] font-semibold transition-colors shrink-0 cursor-pointer"
                       >
                         {code}
                       </button>
@@ -306,7 +316,7 @@ export default function CartDrawer() {
             </div>
 
             {/* Totals Breakdown */}
-            <div className="space-y-1.5 text-xs text-slate-600">
+            <div className="space-y-1.5 text-xs text-slate-600 tabular-nums">
               <div className="flex justify-between">
                 <span>Subtotal</span>
                 <span className="font-semibold text-slate-900">
@@ -315,7 +325,7 @@ export default function CartDrawer() {
               </div>
               {totals.discount > 0 && (
                 <div className="flex justify-between text-emerald-600 font-semibold">
-                  <span>Promo Discount</span>
+                  <span>Promo discount</span>
                   <span>-${totals.discount.toFixed(2)}</span>
                 </div>
               )}
@@ -323,11 +333,11 @@ export default function CartDrawer() {
                 <span>Shipping</span>
                 <span className="font-semibold text-slate-900">
                   {totals.shipping === 0
-                    ? "FREE"
+                    ? "Free"
                     : `$${totals.shipping.toFixed(2)}`}
                 </span>
               </div>
-              <div className="flex justify-between text-base font-extrabold text-slate-900 pt-2 border-t border-slate-200">
+              <div className="flex justify-between text-base font-bold text-slate-950 pt-2 border-t border-slate-200">
                 <span>Total</span>
                 <span>${totals.total.toFixed(2)}</span>
               </div>
@@ -338,17 +348,17 @@ export default function CartDrawer() {
               <Link
                 href="/checkout"
                 onClick={closeCart}
-                className="w-full py-3.5 px-5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow-lg shadow-blue-600/25 transition"
+                className="w-full py-3.5 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white text-sm font-semibold tabular-nums flex items-center justify-center gap-2 transition-[background-color,transform] duration-150"
               >
-                Checkout Now • ${totals.total.toFixed(2)}
+                Checkout • ${totals.total.toFixed(2)}
                 <ArrowRight size={16} />
               </Link>
               <Link
                 href="/cart"
                 onClick={closeCart}
-                className="w-full py-2.5 text-center text-xs font-bold text-slate-600 hover:text-blue-600 transition"
+                className="w-full py-2 text-center text-xs font-semibold text-slate-600 hover:text-blue-600 transition-colors"
               >
-                View Full Shopping Bag
+                View full shopping bag
               </Link>
             </div>
           </div>
