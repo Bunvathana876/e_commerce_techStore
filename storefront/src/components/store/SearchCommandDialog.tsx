@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
@@ -13,6 +14,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import type { ApiProduct } from "@/lib/api";
+import { canOptimizeHeroImage } from "@/lib/hero-images";
 import {
   applyProductImageFallback,
   fetchStoreProducts,
@@ -59,11 +61,11 @@ export default function SearchCommandDialog() {
       .finally(() => setIsLoading(false));
   }, []);
 
-  // Load live catalog once when opened
+  // Load live catalog when first opened; avoid refetching on repeat opens if already populated.
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || catalog.length > 0) return;
     loadCatalog();
-  }, [isOpen, loadCatalog]);
+  }, [isOpen, catalog.length, loadCatalog]);
 
   // Manage native top-layer <dialog>
   useEffect(() => {
@@ -273,6 +275,7 @@ export default function SearchCommandDialog() {
             {matches.map((item) => {
               const effective = getEffectivePrice(item);
               const original = getOriginalPrice(item);
+              const imageUrl = resolveProductImage(item);
 
               return (
                 <Link
@@ -282,14 +285,15 @@ export default function SearchCommandDialog() {
                   className="flex items-center gap-3 p-3 rounded-2xl hover:bg-slate-50 border border-slate-100 hover:border-blue-200 transition group"
                 >
                   <div className="w-14 h-14 rounded-xl bg-paper flex items-center justify-center p-1 shrink-0 overflow-hidden">
-                    <img
-                      src={resolveProductImage(item)}
+                    <Image
+                      src={imageUrl}
                       alt={item.name}
                       onError={applyProductImageFallback}
-                      fetchPriority="low"
+                      unoptimized={!canOptimizeHeroImage(imageUrl)}
                       loading="lazy"
                       width={64}
                       height={64}
+                      sizes="64px"
                       className="w-full h-full object-contain transition-transform group-hover:scale-105"
                     />
                   </div>

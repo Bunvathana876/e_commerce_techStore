@@ -195,6 +195,9 @@ export default function AdminDashboardPage() {
   const [catalogProducts, setCatalogProducts] = useState<ApiProduct[]>([]);
   const [allOrders, setAllOrders] = useState<ApiOrder[]>([]);
   const [loading, setLoading] = useState(true);
+  const [statsLoading, setStatsLoading] = useState(true);
+  const [catalogLoading, setCatalogLoading] = useState(true);
+  const [ordersLoading, setOrdersLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const [chartWindow, setChartWindow] = useState<"6M" | "1Y" | "ALL">("1Y");
@@ -208,25 +211,42 @@ export default function AdminDashboardPage() {
 
   const fetchDashboardData = useCallback(async () => {
     setLoading(true);
+    setStatsLoading(true);
+    setCatalogLoading(true);
+    setOrdersLoading(true);
     setLoadError(null);
-    try {
-      const [statsRes, prodRes, ordersRes] = await Promise.all([
-        statsApi.getOverview(),
-        productsApi.list({ limit: 50, sort: "popular" }),
-        ordersApi.listAll(),
-      ]);
-      if (!statsRes.success || !statsRes.data || !prodRes.success || !prodRes.data?.items || !ordersRes.success || !ordersRes.data) {
-        throw new Error("Dashboard data could not be loaded.");
-      }
-      setStats(statsRes.data);
-      setCatalogProducts(prodRes.data.items);
-      setAllOrders(ordersRes.data);
+    const statsRequest = statsApi.getOverview()
+      .then((response) => {
+        if (!response.success || !response.data) throw new Error("Dashboard statistics did not load.");
+        setStats(response.data);
+        return true;
+      })
+      .catch(() => false)
+      .finally(() => setStatsLoading(false));
+    const catalogRequest = productsApi.list({ limit: 50, sort: "popular" })
+      .then((response) => {
+        if (!response.success || !response.data?.items) throw new Error("Dashboard catalog did not load.");
+        setCatalogProducts(response.data.items);
+        return true;
+      })
+      .catch(() => false)
+      .finally(() => setCatalogLoading(false));
+    const ordersRequest = ordersApi.listAll()
+      .then((response) => {
+        if (!response.success || !response.data) throw new Error("Dashboard orders did not load.");
+        setAllOrders(response.data);
+        return true;
+      })
+      .catch(() => false)
+      .finally(() => setOrdersLoading(false));
+
+    const results = await Promise.all([statsRequest, catalogRequest, ordersRequest]);
+    if (results.every(Boolean)) {
       setReferenceNow(Date.now());
-    } catch (err) {
-      setLoadError(err instanceof Error ? err.message : "Dashboard data could not be loaded.");
-    } finally {
-      setLoading(false);
+    } else {
+      setLoadError("Some dashboard data could not be loaded.");
     }
+    setLoading(false);
   }, []);
 
   useEffect(() => {
@@ -391,7 +411,7 @@ export default function AdminDashboardPage() {
     date.getMonth() === selectedDate.getMonth() &&
     date.getFullYear() === selectedDate.getFullYear();
 
-  const totalRevenueFormatted = loading
+  const totalRevenueFormatted = statsLoading
     ? "..."
     : `$${Number(stats?.total_revenue ?? 0).toLocaleString("en-US", {
         minimumFractionDigits: 2,
@@ -500,7 +520,7 @@ export default function AdminDashboardPage() {
 
       {loadError && (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-          <span>Could not refresh the overview. Showing the last loaded values.</span>
+          <span>Some dashboard data could not be loaded.</span>
           <button type="button" onClick={() => void fetchDashboardData()} className="min-h-11 rounded-lg border border-amber-300 bg-white px-4 font-semibold hover:bg-amber-100">Retry loading</button>
         </div>
       )}
@@ -533,7 +553,7 @@ export default function AdminDashboardPage() {
               <p className="text-[11.5px] font-medium text-[#8C93A3]">Total Orders</p>
               <div className="flex items-baseline gap-1.5 mt-1 flex-wrap">
                 <span className="text-[18px] font-bold text-[#14171F] tracking-tight tabular-nums">
-                  {loading ? "..." : stats?.total_orders ?? 0}
+                  {statsLoading ? "..." : stats?.total_orders ?? 0}
                 </span>
                 <span className="text-[11px] font-semibold text-[#12A150] tabular-nums">
                   {stats?.pending_orders_count ?? 0} pending
@@ -550,7 +570,7 @@ export default function AdminDashboardPage() {
               <p className="text-[11.5px] font-medium text-[#8C93A3]">Catalog Products</p>
               <div className="flex items-baseline gap-1.5 mt-1 flex-wrap">
                 <span className="text-[18px] font-bold text-[#14171F] tracking-tight tabular-nums">
-                  {loading ? "..." : stats?.total_products ?? 0}
+                  {statsLoading ? "..." : stats?.total_products ?? 0}
                 </span>
                 <span className="text-[11px] font-semibold text-[#12A150] tabular-nums">
                   {stats?.low_stock_count ?? 0} low stock
@@ -567,7 +587,7 @@ export default function AdminDashboardPage() {
               <p className="text-[11.5px] font-medium text-[#8C93A3]">Active Accounts</p>
               <div className="flex items-baseline gap-1.5 mt-1 flex-wrap">
                 <span className="text-[18px] font-bold text-[#14171F] tracking-tight tabular-nums">
-                  {loading ? "..." : stats?.total_users ?? 0}
+                  {statsLoading ? "..." : stats?.total_users ?? 0}
                 </span>
                 <span className="text-[11px] font-semibold text-[#12A150] tabular-nums">
                   {stats?.total_categories ?? 0} categories
@@ -815,7 +835,7 @@ export default function AdminDashboardPage() {
               </Link>
             </div>
 
-            {loading ? (
+            {(tableTab === "orders" ? ordersLoading : catalogLoading) ? (
               <div className="py-14 text-center text-[#8C93A3] text-sm">
                 <div className="w-6 h-6 border-2 border-[#5B4FE9] border-t-transparent rounded-full animate-spin mx-auto mb-2" />
                 Loading live records…
@@ -1118,7 +1138,7 @@ export default function AdminDashboardPage() {
 
             {topProducts.length === 0 ? (
               <p className="text-xs text-[#8C93A3] py-6 text-center">
-                {loading ? "Loading catalog…" : "No products available yet"}
+                {catalogLoading ? "Loading catalog…" : "No products available yet"}
               </p>
             ) : (
               <div>

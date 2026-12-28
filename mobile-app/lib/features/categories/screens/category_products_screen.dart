@@ -41,8 +41,8 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
     if (scrollInfo.metrics.axis == Axis.vertical &&
         scrollInfo.metrics.pixels >= scrollInfo.metrics.maxScrollExtent - 250) {
       if (!_isLoadingMore && _displayedCount < totalLength) {
-        setState(() => _isLoadingMore = true);
-        Future.delayed(const Duration(milliseconds: 500), () {
+        _isLoadingMore = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) {
             setState(() {
               _displayedCount = (_displayedCount + 6).clamp(0, totalLength);
@@ -50,6 +50,7 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
             });
           }
         });
+        WidgetsBinding.instance.ensureVisualUpdate();
       }
     }
   }
@@ -125,9 +126,7 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
             return false;
           },
           child: CustomScrollView(
-            physics: const AlwaysScrollableScrollPhysics(
-              parent: BouncingScrollPhysics(),
-            ),
+            physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
               // App bar with back button, crisp department badge, and cart
               SliverToBoxAdapter(
@@ -385,40 +384,8 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
                   },
                 ),
 
-              // Loading spinner for next page
-              if (_isLoadingMore)
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 24),
-                    child: Center(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.2,
-                              color: Color(0xFF2563EB),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Text(
-                            'Loading more items...',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: isDark
-                                  ? Colors.grey.shade400
-                                  : Colors.grey.shade600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                )
-              else if (displayedProducts.length == categoryProducts.length &&
+              // End-of-list marker
+              if (displayedProducts.length == categoryProducts.length &&
                   categoryProducts.length >= 6)
                 SliverToBoxAdapter(
                   child: Padding(
