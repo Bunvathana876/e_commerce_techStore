@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../models/category_model.dart';
 import '../models/product_model.dart';
@@ -51,17 +53,20 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         ? currentProduct.stock.clamp(1, 99)
         : 1;
     if (_quantity < maxAllowed) {
+      HapticFeedback.selectionClick();
       setState(() => _quantity++);
     }
   }
 
   void _decrementQuantity() {
     if (_quantity > 1) {
+      HapticFeedback.selectionClick();
       setState(() => _quantity--);
     }
   }
 
   void _toggleDescription() {
+    HapticFeedback.selectionClick();
     setState(() => _isDescriptionExpanded = !_isDescriptionExpanded);
   }
 
@@ -228,7 +233,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   ? 'Remove from wishlist'
                   : 'Add to wishlist',
               child: BouncingButton(
-                onTap: () => productProvider.toggleFavorite(currentProduct.id),
+                onTap: () {
+                  HapticFeedback.lightImpact();
+                  productProvider.toggleFavorite(currentProduct.id);
+                },
+                enableHaptics: false,
                 child: Container(
                   height: 44,
                   width: 44,
@@ -247,9 +256,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     ],
                   ),
                   child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 200),
-                    transitionBuilder: (child, anim) =>
-                        ScaleTransition(scale: anim, child: child),
+                    duration: AppMotion.duration(context, AppMotion.micro),
+                    switchInCurve: AppMotion.easeOut,
+                    switchOutCurve: AppMotion.easeOut,
+                    transitionBuilder: (child, anim) => FadeTransition(
+                      opacity: anim,
+                      child: ScaleTransition(
+                        scale: Tween<double>(begin: 0.78, end: 1.0).animate(anim),
+                        child: child,
+                      ),
+                    ),
                     child: Icon(
                       currentProduct.isFavorite
                           ? Icons.favorite_rounded
@@ -296,6 +312,27 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   : Image.network(
                       currentProduct.imageUrl,
                       fit: BoxFit.contain,
+                      frameBuilder: (
+                        context,
+                        child,
+                        frame,
+                        wasSynchronouslyLoaded,
+                      ) {
+                        final fadeDuration = AppMotion.duration(
+                          context,
+                          AppMotion.imageFade,
+                        );
+                        if (wasSynchronouslyLoaded ||
+                            fadeDuration == Duration.zero) {
+                          return child;
+                        }
+                        return AnimatedOpacity(
+                          opacity: frame == null ? 0.0 : 1.0,
+                          duration: fadeDuration,
+                          curve: AppMotion.easeOut,
+                          child: child,
+                        );
+                      },
                       loadingBuilder: (context, child, progress) {
                         if (progress == null) return child;
                         return Shimmer.fromColors(
@@ -357,6 +394,62 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 ),
               ),
             ),
+
+          // Truthful live availability badge on bottom-right of image area
+          Positioned(
+            right: 20,
+            bottom: 24,
+            child: _buildStockPill(currentProduct: currentProduct, isDark: isDark),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStockPill({
+    required ProductModel currentProduct,
+    required bool isDark,
+  }) {
+    final Color dotColor;
+    final String label;
+    if (currentProduct.isOutOfStock) {
+      dotColor = AppTheme.dangerRed;
+      label = 'Out of stock';
+    } else if (currentProduct.isLowStock) {
+      dotColor = AppTheme.warningAmber;
+      label = 'Only ${currentProduct.stock} left';
+    } else {
+      dotColor = AppTheme.successGreen;
+      label = 'In stock';
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: AppTheme.cardBg(isDark).withValues(alpha: 0.94),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: AppTheme.border(isDark), width: 1.0),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 7,
+            height: 7,
+            decoration: BoxDecoration(
+              color: dotColor,
+              shape: BoxShape.circle,
+            ),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: AppTheme.textPrimary(isDark),
+            ),
+          ),
         ],
       ),
     );
@@ -755,16 +848,21 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           ],
         ),
         const SizedBox(height: 8),
-        Text(
-          description,
-          maxLines: _isDescriptionExpanded ? null : 3,
-          overflow: _isDescriptionExpanded
-              ? TextOverflow.visible
-              : TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 14,
-            height: 1.55,
-            color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF475569),
+        AnimatedSize(
+          duration: AppMotion.duration(context, AppMotion.standard),
+          curve: AppMotion.easeOut,
+          alignment: Alignment.topLeft,
+          child: Text(
+            description,
+            maxLines: _isDescriptionExpanded ? null : 3,
+            overflow: _isDescriptionExpanded
+                ? TextOverflow.visible
+                : TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 14,
+              height: 1.55,
+              color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF475569),
+            ),
           ),
         ),
         if (hasLongDescription) ...[
@@ -780,16 +878,19 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF2563EB),
+                    color: AppTheme.primaryBlue,
                   ),
                 ),
                 const SizedBox(width: 2),
-                Icon(
-                  _isDescriptionExpanded
-                      ? Icons.keyboard_arrow_up_rounded
-                      : Icons.keyboard_arrow_down_rounded,
-                  size: 16,
-                  color: const Color(0xFF2563EB),
+                AnimatedRotation(
+                  turns: _isDescriptionExpanded ? 0.5 : 0.0,
+                  duration: AppMotion.duration(context, AppMotion.micro),
+                  curve: AppMotion.easeOut,
+                  child: const Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    size: 16,
+                    color: AppTheme.primaryBlue,
+                  ),
                 ),
               ],
             ),
@@ -1605,19 +1706,22 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     final isSelected = _selectedStarFilter == star;
     return GestureDetector(
       onTap: () {
+        HapticFeedback.selectionClick();
         setState(() => _selectedStarFilter = isSelected ? null : star);
       },
       behavior: HitTestBehavior.opaque,
-      child: Container(
+      child: AnimatedContainer(
+        duration: AppMotion.duration(context, AppMotion.micro),
+        curve: AppMotion.easeOut,
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
           color: isSelected
-              ? const Color(0xFF2563EB)
+              ? AppTheme.primaryBlue
               : (isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9)),
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
             color: isSelected
-                ? const Color(0xFF2563EB)
+                ? AppTheme.primaryBlue
                 : (isDark ? const Color(0xFF253248) : const Color(0xFFE2E8F0)),
           ),
         ),
@@ -1644,21 +1748,32 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     required VoidCallback onTap,
     required bool isDark,
   }) {
+    final target = factor.clamp(0.0, 1.0);
+    final barDuration = AppMotion.duration(
+      context,
+      const Duration(milliseconds: 300),
+    );
+
     return GestureDetector(
       key: Key('rating_bar_$star'),
-      onTap: onTap,
+      onTap: () {
+        HapticFeedback.selectionClick();
+        onTap();
+      },
       behavior: HitTestBehavior.opaque,
-      child: Container(
+      child: AnimatedContainer(
+        duration: AppMotion.duration(context, AppMotion.micro),
+        curve: AppMotion.easeOut,
         margin: const EdgeInsets.symmetric(vertical: 2),
         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2.5),
         decoration: BoxDecoration(
           color: isSelected
-              ? const Color(0xFF2563EB).withValues(alpha: isDark ? 0.22 : 0.10)
+              ? AppTheme.primaryBlue.withValues(alpha: isDark ? 0.22 : 0.10)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
             color: isSelected
-                ? const Color(0xFF2563EB).withValues(alpha: 0.6)
+                ? AppTheme.primaryBlue.withValues(alpha: 0.6)
                 : Colors.transparent,
             width: 1,
           ),
@@ -1673,7 +1788,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   fontSize: 11,
                   fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
                   color: isSelected
-                      ? const Color(0xFF2563EB)
+                      ? AppTheme.primaryBlue
                       : (isDark
                             ? const Color(0xFF94A3B8)
                             : const Color(0xFF64748B)),
@@ -1686,17 +1801,24 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             Expanded(
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(4),
-                child: LinearProgressIndicator(
-                  value: factor.clamp(0.0, 1.0),
-                  minHeight: 6,
-                  backgroundColor: isDark
-                      ? const Color(0xFF1E293B)
-                      : const Color(0xFFE2E8F0),
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    isSelected
-                        ? const Color(0xFF2563EB)
-                        : const Color(0xFFF59E0B),
-                  ),
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween<double>(begin: 0.0, end: target),
+                  duration: barDuration,
+                  curve: AppMotion.easeOut,
+                  builder: (context, animatedValue, _) {
+                    return LinearProgressIndicator(
+                      value: animatedValue,
+                      minHeight: 6,
+                      backgroundColor: isDark
+                          ? const Color(0xFF1E293B)
+                          : const Color(0xFFE2E8F0),
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        isSelected
+                            ? AppTheme.primaryBlue
+                            : const Color(0xFFF59E0B),
+                      ),
+                    );
+                  },
                 ),
               ),
             ),
@@ -1709,8 +1831,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 style: TextStyle(
                   fontSize: 10.5,
                   fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                  fontFeatures: AppTheme.tabularFigures,
                   color: isSelected
-                      ? const Color(0xFF2563EB)
+                      ? AppTheme.primaryBlue
                       : (isDark
                             ? const Color(0xFF94A3B8)
                             : const Color(0xFF64748B)),
@@ -1769,6 +1892,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     label: 'Decrease quantity',
                     child: BouncingButton(
                       onTap: _decrementQuantity,
+                      enableHaptics: false,
                       child: Container(
                         height: 38,
                         width: 38,
@@ -1809,6 +1933,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                               _quantity >= currentProduct.stock
                           ? null
                           : () => _incrementQuantity(currentProduct),
+                      enableHaptics: false,
                       child: Container(
                         height: 38,
                         width: 38,
@@ -1837,9 +1962,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             Expanded(
               child: BouncingButton(
                 key: const Key('add_to_cart_button'),
+                enableHaptics: false,
                 onTap: currentProduct.isOutOfStock
                     ? null
                     : () {
+                        HapticFeedback.mediumImpact();
                         final clampedQty = _quantity.clamp(
                           1,
                           currentProduct.stock > 0 ? currentProduct.stock : 1,
@@ -1910,7 +2037,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                             size: 19,
                           ),
                           const SizedBox(width: 6),
-                          Text(
+                          AnimatedValueText(
                             currentProduct.isOutOfStock
                                 ? 'Out of Stock'
                                 : 'Add • \$${totalPrice.toStringAsFixed(2)}',
