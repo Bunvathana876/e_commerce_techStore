@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/page_transitions.dart';
 import '../../../shared/widgets/app_search_bar.dart';
@@ -83,7 +84,8 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-                  child: GestureDetector(
+                  child: BouncingButton(
+                    scaleFactor: 0.98,
                     onTap: () {
                       final allCategory =
                           categoryProvider.allCategories.firstWhere(
@@ -96,7 +98,6 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                         ),
                       );
                     },
-                    behavior: HitTestBehavior.opaque,
                     child: Container(
                       decoration: BoxDecoration(
                         color: isDark
@@ -225,20 +226,17 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                             fontSize: 15.5,
                             fontWeight: FontWeight.w800,
                             letterSpacing: -0.3,
-                            color: isDark
-                                ? Colors.white
-                                : const Color(0xFF0F172A),
+                            color: AppTheme.textPrimary(isDark),
                           ),
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text(
+                      AnimatedValueText(
                         '${categories.length} found',
                         style: TextStyle(
                           fontSize: 12,
-                          color: isDark
-                              ? const Color(0xFF94A3B8)
-                              : const Color(0xFF64748B),
+                          fontFeatures: AppTheme.tabularFigures,
+                          color: AppTheme.textMuted(isDark),
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -413,7 +411,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                   ),
                   delegate: SliverChildBuilderDelegate((context, index) {
                     final item = categories[index];
-                    return CategoryCard(
+                    final card = CategoryCard(
                       category: item,
                       onTap: () {
                         if (widget.onCategorySelected != null) {
@@ -426,6 +424,27 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                           );
                         }
                       },
+                    );
+
+                    if (AppMotion.reduceMotion(context)) {
+                      return card;
+                    }
+
+                    final duration = Duration(
+                      milliseconds: 180 + ((index % 6) * 28),
+                    );
+                    return TweenAnimationBuilder<double>(
+                      tween: Tween<double>(begin: 0.0, end: 1.0),
+                      duration: duration,
+                      curve: AppMotion.easeOut,
+                      child: card,
+                      builder: (context, value, child) => Opacity(
+                        opacity: value,
+                        child: Transform.translate(
+                          offset: Offset(0, (1.0 - value) * 10),
+                          child: child,
+                        ),
+                      ),
                     );
                   }, childCount: categories.length),
                 ),

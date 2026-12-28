@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_motion.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../shared/widgets/bouncing_button.dart';
 import '../models/category_model.dart';
 
@@ -33,51 +35,29 @@ class CategoryChipBar extends StatelessWidget {
           return BouncingButton(
             onTap: () => onSelect(category.id),
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
+              duration: AppMotion.duration(context, AppMotion.micro),
+              curve: AppMotion.easeOut,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? const Color(0xFF2563EB)
-                    : (isDark ? const Color(0xFF1E293B) : Colors.white),
+                    ? AppTheme.primaryBlue
+                    : AppTheme.cardBg(isDark),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
                   color: isSelected
-                      ? const Color(0xFF2563EB)
-                      : (isDark
-                            ? const Color(0xFF334155)
-                            : const Color(0xFFE2E8F0)),
+                      ? AppTheme.primaryBlue
+                      : AppTheme.border(isDark),
                 ),
-                boxShadow: isSelected
-                    ? [
-                        BoxShadow(
-                          color: const Color(
-                            0xFF2563EB,
-                          ).withValues(alpha: 0.25),
-                          blurRadius: 8,
-                          offset: const Offset(0, 3),
-                        ),
-                      ]
-                    : null,
               ),
-              child: Row(
-                children: [
-                  Text(category.icon, style: const TextStyle(fontSize: 14)),
-                  const SizedBox(width: 6),
-                  Text(
-                    category.name,
-                    style: TextStyle(
-                      color: isSelected
-                          ? Colors.white
-                          : (isDark
-                                ? Colors.grey.shade300
-                                : const Color(0xFF334155)),
-                      fontWeight: isSelected
-                          ? FontWeight.w700
-                          : FontWeight.w500,
-                      fontSize: 13,
-                    ),
-                  ),
-                ],
+              child: Text(
+                category.name,
+                style: TextStyle(
+                  color: isSelected
+                      ? Colors.white
+                      : AppTheme.textSecondary(isDark),
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                  fontSize: 13,
+                ),
               ),
             ),
           );
