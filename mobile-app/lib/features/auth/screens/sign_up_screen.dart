@@ -1,8 +1,10 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/routes.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/page_transitions.dart';
 import '../../../core/utils/validators.dart';
@@ -49,6 +51,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   // Validate and submit registration
   Future<void> _handleSignUp() async {
+    HapticFeedback.selectionClick();
     if (!_formKey.currentState!.validate()) return;
 
     final authProvider = context.read<AuthProvider>();
@@ -61,10 +64,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
     if (!mounted) return;
 
     if (success) {
+      HapticFeedback.mediumImpact();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Account created successfully! Welcome to Blue Panda.'),
-          backgroundColor: Color(0xFF059669),
+          backgroundColor: AppTheme.successGreen,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -85,6 +89,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   }
 
   void _navigateToLogin() {
+    HapticFeedback.selectionClick();
     Navigator.of(
       context,
     ).pushReplacement(SmoothPageRoute(page: const LoginScreen()));
@@ -141,44 +146,62 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   const SizedBox(height: 24),
 
                   // Title
-                  Text(
-                    'Sign up',
-                    style: TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w800,
-                      color: isDark ? Colors.white : const Color(0xFF0F172A),
-                      letterSpacing: -0.5,
+                  TweenAnimationBuilder<double>(
+                    tween: Tween<double>(begin: 0.0, end: 1.0),
+                    duration: AppMotion.duration(
+                      context,
+                      const Duration(milliseconds: 260),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-
-                  // Subtitle with clickable sign in link
-                  Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(
-                        'Already have an account? ',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: isDark
-                              ? const Color(0xFF94A3B8)
-                              : const Color(0xFF64748B),
-                          fontWeight: FontWeight.w500,
-                        ),
+                    curve: AppMotion.easeOut,
+                    builder: (context, value, child) => Opacity(
+                      opacity: value,
+                      child: Transform.translate(
+                        offset: Offset(0, (1.0 - value) * 10),
+                        child: child,
                       ),
-                      GestureDetector(
-                        onTap: _navigateToLogin,
-                        behavior: HitTestBehavior.opaque,
-                        child: Text(
-                          'Sign in',
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Sign up',
                           style: TextStyle(
-                            fontSize: 14,
+                            fontSize: 28,
                             fontWeight: FontWeight.w800,
-                            color: theme.colorScheme.primary,
+                            color: AppTheme.textPrimary(isDark),
+                            letterSpacing: -0.5,
                           ),
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 8),
+
+                        // Subtitle with clickable sign in link
+                        Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(
+                              'Already have an account? ',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppTheme.textSecondary(isDark),
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            GestureDetector(
+                              onTap: _navigateToLogin,
+                              behavior: HitTestBehavior.opaque,
+                              child: Text(
+                                'Sign in',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w800,
+                                  color: theme.colorScheme.primary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 28),
 
@@ -225,16 +248,29 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         _confirmPasswordFocusNode.requestFocus(),
                     validator: Validators.password,
                     suffixIcon: IconButton(
-                      icon: Icon(
-                        _obscurePassword
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
-                        color: isDark
-                            ? const Color(0xFF64748B)
-                            : const Color(0xFF94A3B8),
-                        size: 20,
+                      icon: AnimatedSwitcher(
+                        duration: AppMotion.duration(context, AppMotion.micro),
+                        switchInCurve: AppMotion.easeOut,
+                        switchOutCurve: AppMotion.easeOut,
+                        transitionBuilder: (child, anim) => FadeTransition(
+                          opacity: anim,
+                          child: ScaleTransition(
+                            scale: Tween<double>(begin: 0.82, end: 1.0)
+                                .animate(anim),
+                            child: child,
+                          ),
+                        ),
+                        child: Icon(
+                          _obscurePassword
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
+                          key: ValueKey<bool>(_obscurePassword),
+                          color: AppTheme.textMuted(isDark),
+                          size: 20,
+                        ),
                       ),
                       onPressed: () {
+                        HapticFeedback.selectionClick();
                         setState(() {
                           _obscurePassword = !_obscurePassword;
                         });
@@ -259,16 +295,29 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       _passwordController.text,
                     ),
                     suffixIcon: IconButton(
-                      icon: Icon(
-                        _obscureConfirmPassword
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
-                        color: isDark
-                            ? const Color(0xFF64748B)
-                            : const Color(0xFF94A3B8),
-                        size: 20,
+                      icon: AnimatedSwitcher(
+                        duration: AppMotion.duration(context, AppMotion.micro),
+                        switchInCurve: AppMotion.easeOut,
+                        switchOutCurve: AppMotion.easeOut,
+                        transitionBuilder: (child, anim) => FadeTransition(
+                          opacity: anim,
+                          child: ScaleTransition(
+                            scale: Tween<double>(begin: 0.82, end: 1.0)
+                                .animate(anim),
+                            child: child,
+                          ),
+                        ),
+                        child: Icon(
+                          _obscureConfirmPassword
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
+                          key: ValueKey<bool>(_obscureConfirmPassword),
+                          color: AppTheme.textMuted(isDark),
+                          size: 20,
+                        ),
                       ),
                       onPressed: () {
+                        HapticFeedback.selectionClick();
                         setState(() {
                           _obscureConfirmPassword = !_obscureConfirmPassword;
                         });
@@ -279,8 +328,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
                   // Main Create Account Action Button
                   BouncingButton(
-                    onTap: authProvider.isLoading ? () {} : _handleSignUp,
-                    child: Container(
+                    enableHaptics: false,
+                    onTap: authProvider.isLoading ? null : _handleSignUp,
+                    child: AnimatedContainer(
+                      duration: AppMotion.duration(context, AppMotion.micro),
+                      curve: AppMotion.easeOut,
                       height: 52,
                       width: double.infinity,
                       decoration: AppTheme.primaryButtonDecoration(
@@ -288,24 +340,29 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         disabled: authProvider.isLoading,
                       ),
                       alignment: Alignment.center,
-                      child: authProvider.isLoading
-                          ? const SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.2,
-                                color: Colors.white,
+                      child: AnimatedSwitcher(
+                        duration: AppMotion.duration(context, AppMotion.micro),
+                        child: authProvider.isLoading
+                            ? const SizedBox(
+                                key: ValueKey('signup-loading'),
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Text(
+                                'Create Account',
+                                key: ValueKey('signup-label'),
+                                style: TextStyle(
+                                  fontSize: 15.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                  letterSpacing: -0.2,
+                                ),
                               ),
-                            )
-                          : const Text(
-                              'Create Account',
-                              style: TextStyle(
-                                fontSize: 15.5,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white,
-                                letterSpacing: -0.2,
-                              ),
-                            ),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 24),

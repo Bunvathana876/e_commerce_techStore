@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/validators.dart';
+import '../../../shared/widgets/app_logo.dart';
 import '../../../shared/widgets/bouncing_button.dart';
 import '../providers/auth_provider.dart';
 
@@ -113,6 +116,46 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     }
   }
 
+  InputDecoration _inputDecoration({
+    required bool isDark,
+    required String label,
+    String? hint,
+    required IconData prefixIcon,
+    Widget? suffixIcon,
+  }) {
+    final radius = BorderRadius.circular(AppTheme.radiusMd);
+    final borderColor = AppTheme.border(isDark);
+    return InputDecoration(
+      labelText: label,
+      hintText: hint,
+      prefixIcon: Icon(prefixIcon, color: AppTheme.textMuted(isDark), size: 19),
+      suffixIcon: suffixIcon,
+      filled: true,
+      fillColor: AppTheme.cardBg(isDark),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+      border: OutlineInputBorder(
+        borderRadius: radius,
+        borderSide: BorderSide(color: borderColor, width: 1.0),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: radius,
+        borderSide: BorderSide(color: borderColor, width: 1.0),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: radius,
+        borderSide: const BorderSide(color: AppTheme.primaryBlue, width: 1.5),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: radius,
+        borderSide: const BorderSide(color: AppTheme.dangerRed, width: 1.0),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: radius,
+        borderSide: const BorderSide(color: AppTheme.dangerRed, width: 1.5),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -120,36 +163,58 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBg(isDark),
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: const Text('Reset Password'),
-      ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  BouncingButton(
+                    onTap: () => Navigator.of(context).maybePop(),
+                    child: Container(
+                      width: 44,
+                      height: 44,
+                      decoration: AppTheme.iconCircleDecoration(isDark),
+                      alignment: Alignment.center,
+                      child: Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        size: 16,
+                        color: AppTheme.textPrimary(isDark),
+                      ),
+                    ),
+                  ),
+                  const AppLogo(size: 40, borderRadius: 11),
+                ],
+              ),
+              const SizedBox(height: 24),
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF2563EB).withValues(alpha: 0.12),
+                  color: AppTheme.brandSoft(isDark),
                   borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: AppTheme.primaryBlue.withValues(alpha: 0.2),
+                  ),
                 ),
                 child: const Icon(
                   Icons.lock_reset_rounded,
-                  color: Color(0xFF2563EB),
-                  size: 28,
+                  color: AppTheme.primaryBlue,
+                  size: 26,
                 ),
               ),
               const SizedBox(height: 16),
               Text(
                 _tokenStep ? 'Enter Reset Code & Password' : 'Forgot Password?',
                 style: TextStyle(
-                  fontSize: 24,
+                  fontSize: 26,
                   fontWeight: FontWeight.w800,
-                  color: isDark ? Colors.white : const Color(0xFF0F172A),
+                  letterSpacing: -0.5,
+                  color: AppTheme.textPrimary(isDark),
                 ),
               ),
               const SizedBox(height: 6),
@@ -158,11 +223,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     ? 'Paste the single-use reset token from your email and choose a strong new password.'
                     : 'Enter your registered email address to receive a single-use password reset link.',
                 style: TextStyle(
-                  fontSize: 13.5,
+                  fontSize: 14,
                   height: 1.45,
-                  color: isDark
-                      ? const Color(0xFF94A3B8)
-                      : const Color(0xFF64748B),
+                  color: AppTheme.textSecondary(isDark),
                 ),
               ),
               if (_statusMessage != null) ...[
@@ -170,17 +233,17 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF10B981).withValues(alpha: 0.12),
+                    color: AppTheme.successSoft(isDark),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: const Color(0xFF10B981).withValues(alpha: 0.35),
+                      color: AppTheme.successGreen.withValues(alpha: 0.35),
                     ),
                   ),
                   child: Row(
                     children: [
                       const Icon(
                         Icons.mark_email_read_outlined,
-                        color: Color(0xFF10B981),
+                        color: AppTheme.successGreen,
                         size: 20,
                       ),
                       const SizedBox(width: 10),
@@ -201,185 +264,191 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 ),
               ],
               const SizedBox(height: 24),
-              if (!_tokenStep)
-                Form(
-                  key: _requestFormKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      TextFormField(
-                        key: const Key('forgot_password_email_field'),
-                        controller: _emailController,
-                        keyboardType: TextInputType.emailAddress,
-                        validator: Validators.email,
-                        decoration: InputDecoration(
-                          labelText: 'Email Address',
-                          hintText: 'you@example.com',
-                          prefixIcon: const Icon(Icons.email_outlined),
-                          filled: true,
-                          fillColor: AppTheme.cardBg(isDark),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                          ),
+              AnimatedSwitcher(
+                duration: AppMotion.duration(context, AppMotion.standard),
+                switchInCurve: AppMotion.easeOut,
+                switchOutCurve: AppMotion.easeOut,
+                child: !_tokenStep
+                    ? Form(
+                        key: _requestFormKey,
+                        child: Column(
+                          key: const ValueKey('request-step'),
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            TextFormField(
+                              key: const Key('forgot_password_email_field'),
+                              controller: _emailController,
+                              keyboardType: TextInputType.emailAddress,
+                              validator: Validators.email,
+                              decoration: _inputDecoration(
+                                isDark: isDark,
+                                label: 'Email Address',
+                                hint: 'you@example.com',
+                                prefixIcon: Icons.email_outlined,
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                            BouncingButton(
+                              key: const Key('send_reset_link_button'),
+                              onTap: authProvider.isLoading
+                                  ? null
+                                  : _handleSendResetLink,
+                              child: Container(
+                                height: 52,
+                                decoration: AppTheme.primaryButtonDecoration(
+                                  isDark,
+                                  disabled: authProvider.isLoading,
+                                ),
+                                alignment: Alignment.center,
+                                child: authProvider.isLoading
+                                    ? const SizedBox(
+                                        width: 22,
+                                        height: 22,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2.5,
+                                          color: Colors.white,
+                                        ),
+                                      )
+                                    : const Text(
+                                        'Send Reset Instructions',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            TextButton(
+                              key: const Key('switch_to_token_step_button'),
+                              onPressed: () {
+                                HapticFeedback.selectionClick();
+                                setState(() => _tokenStep = true);
+                              },
+                              child: const Text(
+                                'Already have a reset token? Enter it now',
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                      const SizedBox(height: 20),
-                      BouncingButton(
-                        key: const Key('send_reset_link_button'),
-                        onTap: authProvider.isLoading
-                            ? () {}
-                            : _handleSendResetLink,
-                        child: Container(
-                          height: 52,
-                          decoration: AppTheme.primaryButtonDecoration(
-                            isDark,
-                            disabled: authProvider.isLoading,
-                          ),
-                          alignment: Alignment.center,
-                          child: authProvider.isLoading
-                              ? const SizedBox(
-                                  width: 22,
-                                  height: 22,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2.5,
-                                    color: Colors.white,
-                                  ),
-                                )
-                              : const Text(
-                                  'Send Reset Instructions',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w700,
+                      )
+                    : Form(
+                        key: _resetFormKey,
+                        child: Column(
+                          key: const ValueKey('confirm-step'),
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            TextFormField(
+                              key: const Key('reset_token_field'),
+                              controller: _tokenController,
+                              validator: (val) =>
+                                  (val == null || val.trim().isEmpty)
+                                  ? 'Enter the reset token from your email'
+                                  : null,
+                              decoration: _inputDecoration(
+                                isDark: isDark,
+                                label: 'Reset Token',
+                                hint: 'Paste token from reset link',
+                                prefixIcon: Icons.vpn_key_outlined,
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            TextFormField(
+                              key: const Key('new_password_field'),
+                              controller: _newPasswordController,
+                              obscureText: _obscurePassword,
+                              validator: (val) {
+                                if (val == null || val.length < 8) {
+                                  return 'Password must be at least 8 characters';
+                                }
+                                return null;
+                              },
+                              decoration: _inputDecoration(
+                                isDark: isDark,
+                                label: 'New Password',
+                                prefixIcon: Icons.lock_outline,
+                                suffixIcon: IconButton(
+                                  onPressed: () {
+                                    HapticFeedback.selectionClick();
+                                    setState(
+                                      () =>
+                                          _obscurePassword = !_obscurePassword,
+                                    );
+                                  },
+                                  icon: Icon(
+                                    _obscurePassword
+                                        ? Icons.visibility_off_outlined
+                                        : Icons.visibility_outlined,
+                                    color: AppTheme.textMuted(isDark),
+                                    size: 20,
                                   ),
                                 ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      TextButton(
-                        key: const Key('switch_to_token_step_button'),
-                        onPressed: () => setState(() => _tokenStep = true),
-                        child: const Text('Already have a reset token? Enter it now'),
-                      ),
-                    ],
-                  ),
-                )
-              else
-                Form(
-                  key: _resetFormKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      TextFormField(
-                        key: const Key('reset_token_field'),
-                        controller: _tokenController,
-                        validator: (val) =>
-                            (val == null || val.trim().isEmpty)
-                            ? 'Enter the reset token from your email'
-                            : null,
-                        decoration: InputDecoration(
-                          labelText: 'Reset Token',
-                          hintText: 'Paste token from reset link',
-                          prefixIcon: const Icon(Icons.vpn_key_outlined),
-                          filled: true,
-                          fillColor: AppTheme.cardBg(isDark),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      TextFormField(
-                        key: const Key('new_password_field'),
-                        controller: _newPasswordController,
-                        obscureText: _obscurePassword,
-                        validator: (val) {
-                          if (val == null || val.length < 8) {
-                            return 'Password must be at least 8 characters';
-                          }
-                          return null;
-                        },
-                        decoration: InputDecoration(
-                          labelText: 'New Password',
-                          prefixIcon: const Icon(Icons.lock_outline),
-                          suffixIcon: IconButton(
-                            onPressed: () => setState(
-                              () => _obscurePassword = !_obscurePassword,
+                              ),
                             ),
-                            icon: Icon(
-                              _obscurePassword
-                                  ? Icons.visibility_off_outlined
-                                  : Icons.visibility_outlined,
+                            const SizedBox(height: 14),
+                            TextFormField(
+                              key: const Key('confirm_new_password_field'),
+                              controller: _confirmPasswordController,
+                              obscureText: _obscurePassword,
+                              validator: (val) {
+                                if (val != _newPasswordController.text) {
+                                  return 'Passwords do not match';
+                                }
+                                return null;
+                              },
+                              decoration: _inputDecoration(
+                                isDark: isDark,
+                                label: 'Confirm New Password',
+                                prefixIcon: Icons.lock_reset_outlined,
+                              ),
                             ),
-                          ),
-                          filled: true,
-                          fillColor: AppTheme.cardBg(isDark),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      TextFormField(
-                        key: const Key('confirm_new_password_field'),
-                        controller: _confirmPasswordController,
-                        obscureText: _obscurePassword,
-                        validator: (val) {
-                          if (val != _newPasswordController.text) {
-                            return 'Passwords do not match';
-                          }
-                          return null;
-                        },
-                        decoration: InputDecoration(
-                          labelText: 'Confirm New Password',
-                          prefixIcon: const Icon(Icons.lock_reset_outlined),
-                          filled: true,
-                          fillColor: AppTheme.cardBg(isDark),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      BouncingButton(
-                        key: const Key('confirm_reset_password_button'),
-                        onTap: authProvider.isLoading
-                            ? () {}
-                            : _handleConfirmReset,
-                        child: Container(
-                          height: 52,
-                          decoration: AppTheme.primaryButtonDecoration(
-                            isDark,
-                            disabled: authProvider.isLoading,
-                          ),
-                          alignment: Alignment.center,
-                          child: authProvider.isLoading
-                              ? const SizedBox(
-                                  width: 22,
-                                  height: 22,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2.5,
-                                    color: Colors.white,
-                                  ),
-                                )
-                              : const Text(
-                                  'Update Password',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                            const SizedBox(height: 20),
+                            BouncingButton(
+                              key: const Key('confirm_reset_password_button'),
+                              onTap: authProvider.isLoading
+                                  ? null
+                                  : _handleConfirmReset,
+                              child: Container(
+                                height: 52,
+                                decoration: AppTheme.primaryButtonDecoration(
+                                  isDark,
+                                  disabled: authProvider.isLoading,
                                 ),
+                                alignment: Alignment.center,
+                                child: authProvider.isLoading
+                                    ? const SizedBox(
+                                        width: 22,
+                                        height: 22,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2.5,
+                                          color: Colors.white,
+                                        ),
+                                      )
+                                    : const Text(
+                                        'Update Password',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            TextButton(
+                              onPressed: () {
+                                HapticFeedback.selectionClick();
+                                setState(() => _tokenStep = false);
+                              },
+                              child: const Text(
+                                'Need a new email? Request reset again',
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      const SizedBox(height: 12),
-                      TextButton(
-                        onPressed: () => setState(() => _tokenStep = false),
-                        child: const Text('Need a new email? Request reset again'),
-                      ),
-                    ],
-                  ),
-                ),
+              ),
             ],
           ),
         ),
